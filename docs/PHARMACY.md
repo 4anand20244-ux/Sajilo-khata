@@ -24,7 +24,7 @@ Hari Prasad Adhikari + active prescription from Dr. Ramesh Karki, and 1 supplier
 | `products` | + `isNarcotic` flag (controlled medicines → DDA controlled-drug register). |
 | `dashboard` | NEW `GET /dashboard/expiry-analytics?days=90` → near-expiry/expired counts + values + top 20 rows. NEW `GET /dashboard/controlled-register` (narcotic sale lines for inspection) and `GET /dashboard/doctor-sales` (revenue per prescriber). |
 | `payment` | Pro plan features rewritten for pharmacy (DDA invoices, FEFO, prescriptions, returns, AI, analytics). |
-| `invoices` | A4 invoice: pharmacy header (address, DDA reg, PAN, pharmacist), per-line generic + batch/expiry, Rx safety note. Thermal receipt: DDA/pharmacist lines + batch per item. |
+| `invoices` | **Thermal-only printing** (A4/Puppeteer engine removed): 80mm receipt with pharmacy header (address, DDA reg, PAN, pharmacist), patient + doctor lines, per-line batch/expiry, totals. Frontend prints via hidden-iframe dialog. |
 | `ai-assistant` | System prompt re-scoped to pharmacy (FEFO, expiry, Rx safety; never dosage advice). |
 | `admin` | One-line type fix (`extendShop` plan guard) — pre-existing `nest build` failure, also present on `master`. |
 

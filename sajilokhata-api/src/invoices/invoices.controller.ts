@@ -21,28 +21,7 @@ export class InvoicesController {
   ) { }
 
   // =====================================
-  // FULL PDF INVOICE
-  // =====================================
-  @Get(":saleId/pdf")
-  generateInvoice(
-    @Param("saleId", ParseIntPipe)
-    saleId: number,
-
-    @CurrentUser()
-    user: any,
-
-    @Res()
-    res: Response,
-  ) {
-    return this.invoicesService.generateInvoice(
-      saleId,
-      user.shopId,
-      res,
-    );
-  }
-
-  // =====================================
-  // THERMAL RECEIPT
+  // THERMAL RECEIPT (pharmacy bills print thermal only)
   // =====================================
   @Get(":saleId/thermal")
   thermalReceipt(

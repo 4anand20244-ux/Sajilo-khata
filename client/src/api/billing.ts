@@ -28,8 +28,5 @@ export const createCustomer = (data: {
   address?: string;
 }) => api.post("/customers", data);
 
-export const downloadInvoice = (saleId: number) =>
-  api.get(`/invoices/${saleId}/pdf`, { responseType: "blob" });
-
-export const downloadThermalReceipt = (saleId: number) =>
+export const downloadReceipt = (saleId: number) =>
   api.get(`/invoices/${saleId}/thermal`, { responseType: "blob" });

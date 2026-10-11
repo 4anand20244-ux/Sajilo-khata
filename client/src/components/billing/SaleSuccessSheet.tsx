@@ -6,8 +6,8 @@ import {
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet"
-import { downloadInvoice, downloadThermalReceipt } from "@/api/billing"
-import { CheckCircle2, FileText, Printer } from "lucide-react"
+import { downloadReceipt } from "@/api/billing"
+import { CheckCircle2, Printer } from "lucide-react"
 import toast from "react-hot-toast"
 import { useState } from "react"
 
@@ -24,30 +24,37 @@ type Props = {
 }
 
 export function SaleSuccessSheet({ open, onClose, sale }: Props) {
-  console.log("Rendering SaleSuccessSheet with sale:", sale)
-  const [downloading, setDownloading] = useState(false)
+  const [printing, setPrinting] = useState(false)
 
-  const handleDownload = async (type: "pdf" | "thermal") => {
+  const handlePrint = async () => {
     if (!sale) return
-     console.log("Downloading for saleId:", sale.id) // add this
-    setDownloading(true)
+    setPrinting(true)
     try {
-      const res =
-        type === "pdf"
-          ? await downloadInvoice(sale.id)
-          : await downloadThermalReceipt(sale.id)
-
+      const res = await downloadReceipt(sale.id)
       const blob = new Blob([res.data], { type: "application/pdf" })
       const url = URL.createObjectURL(blob)
-      const a = document.createElement("a")
-      a.href = url
-      a.download = `${sale.invoiceNumber}-${type}.pdf`
-      a.click()
-      URL.revokeObjectURL(url)
+
+      // Print via hidden iframe (thermal printer dialog)
+      const iframe = document.createElement("iframe")
+      iframe.style.display = "none"
+      iframe.src = url
+      iframe.onload = () => {
+        try {
+          iframe.contentWindow?.focus()
+          iframe.contentWindow?.print()
+        } catch {
+          window.open(url, "_blank")
+        }
+        setTimeout(() => {
+          URL.revokeObjectURL(url)
+          iframe.remove()
+        }, 60_000)
+      }
+      document.body.appendChild(iframe)
     } catch {
-      toast.error("Failed to download invoice")
+      toast.error("Failed to load receipt")
     } finally {
-      setDownloading(false)
+      setPrinting(false)
     }
   }
 
@@ -84,21 +91,12 @@ export function SaleSuccessSheet({ open, onClose, sale }: Props) {
 
           <div className="space-y-2">
             <Button
-              className="w-full"
-              disabled={downloading}
-              onClick={() => handleDownload("pdf")}
-            >
-              <FileText className="mr-2 h-4 w-4" />
-              Download Invoice (A4)
-            </Button>
-            <Button
-              variant="outline"
-              className="w-full"
-              disabled={downloading}
-              onClick={() => handleDownload("thermal")}
+              className="bg-gradient-primary w-full text-primary-foreground"
+              disabled={printing}
+              onClick={handlePrint}
             >
               <Printer className="mr-2 h-4 w-4" />
-              Print Receipt (Thermal)
+              {printing ? "Loading…" : "Print Receipt (Thermal)"}
             </Button>
             <Button variant="outline" className="w-full" onClick={onClose}>
               New Sale
