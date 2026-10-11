@@ -3,21 +3,21 @@ import { Star } from "lucide-react"
 
 const testimonials = [
   {
-    name: "Sita Maharjan",
-    shop: "Maharjan Cosmetics, Lalitpur",
+    name: "Sita Sharma",
+    shop: "Sharma Pharmacy, Lalitpur",
     quote:
-      "Khata management saved me hours every week. Customers actually pay on time now.",
+      "Expiry alerts saved me Rs 40,000 in dead stock last year. DDA inspection took 10 minutes — everything was on the bill.",
   },
   {
     name: "Bikash Thapa",
-    shop: "Thapa Mobile Center, Pokhara",
-    quote: "Billing is so fast. My helper learned it in 10 minutes.",
+    shop: "Thapa Medical Hall, Pokhara",
+    quote: "Billing with batch auto-pick is so fast. My helper learned it in 10 minutes.",
   },
   {
     name: "Anita Yadav",
-    shop: "Yadav Kirana, Birgunj",
+    shop: "Yadav Pharma, Birgunj",
     quote:
-      "Low-stock alerts mean I never run out of daal or tel. Profit up 22%.",
+      "Prescription records + refill history brought my monthly patients back. Bonus tracking finally shows my real margin.",
   },
 ]
 
@@ -26,7 +26,7 @@ export default function TestimonialsSection() {
     <section id="testimonials" className="mx-auto max-w-7xl px-5 py-20">
       <div className="max-w-2xl">
         <div className="text-xs font-semibold tracking-widest text-primary uppercase">
-          Loved by shop owners
+          Loved by pharmacists
         </div>
         <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
           From Kathmandu to Kakarbhitta

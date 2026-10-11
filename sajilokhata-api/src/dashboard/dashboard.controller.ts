@@ -138,4 +138,17 @@ export class DashboardController {
   expiryAnalytics(@CurrentUser() user: any, @Query("days") days?: string) {
     return this.dashboardService.expiryAnalytics(user.shopId, days ? Number(days) : 90);
   }
+
+  // =====================================
+  // PHARMACY: CONTROLLED-DRUG REGISTER + DOCTOR SALES
+  // =====================================
+  @Get("controlled-register")
+  controlledRegister(@CurrentUser() user: any) {
+    return this.dashboardService.controlledRegister(user.shopId);
+  }
+
+  @Get("doctor-sales")
+  doctorSales(@CurrentUser() user: any) {
+    return this.dashboardService.doctorSales(user.shopId);
+  }
 }

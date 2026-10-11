@@ -12,6 +12,7 @@ export type CreateSalePayload = {
   tax?: number;
   paidAmount?: number;
   customerId?: number;
+  prescriptionId?: number;
   note?: string;
 };
 

@@ -65,6 +65,11 @@ export class CreateProductDto {
     requiresPrescription?: boolean;
 
     @IsOptional()
+    @Type(() => Boolean)
+    @IsBoolean()
+    isNarcotic?: boolean;
+
+    @IsOptional()
     @IsString()
     schedule?: string;
 

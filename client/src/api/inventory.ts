@@ -23,6 +23,7 @@ export type Product = {
   requiresPrescription?: boolean;
   schedule?: string | null;
   rackLocation?: string | null;
+  isNarcotic?: boolean;
 };
 
 export type InventoryStats = {
@@ -55,6 +56,7 @@ const PHARMACY_KEYS = [
   "requiresPrescription",
   "schedule",
   "rackLocation",
+  "isNarcotic",
 ] as const;
 
 function appendProductForm(formData: FormData, data: any) {

@@ -6,19 +6,19 @@ const plans = [
   {
     name: "Starter",
     price: "Free",
-    desc: "For new shops getting started",
-    feats: ["Up to 50 products", "Basic billing", "1 user"],
+    desc: "For new pharmacies getting started",
+    feats: ["Up to 50 medicines", "Basic billing", "1 user"],
   },
   {
     name: "Business",
     price: "Rs 499",
     suffix: "/mo",
     featured: true,
-    desc: "Most popular for kirana & cosmetic",
+    desc: "Most popular for retail pharmacies",
     feats: [
-      "Unlimited products",
-      "Khata + reminders",
-      "QR payments",
+      "Unlimited medicines & batches",
+      "Expiry + Rx management",
+      "Khata + prescriptions",
       "Up to 5 staff",
     ],
   },
@@ -29,8 +29,8 @@ const plans = [
     desc: "For wholesalers & multi-outlet",
     feats: [
       "Multi-outlet",
-      "Advanced analytics",
-      "API access",
+      "Controlled-drug register",
+      "Doctor-wise analytics",
       "Priority support",
     ],
   },
@@ -45,7 +45,7 @@ export default function PricingSection() {
             Pricing
           </div>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-            Fair pricing for every shop
+            Fair pricing for every pharmacy
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
             No hidden fees. Cancel anytime. All prices in NPR.

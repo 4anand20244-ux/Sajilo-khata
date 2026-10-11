@@ -51,4 +51,10 @@ export class CreateSaleDto {
   @IsOptional()
   @IsString()
   note?: string;
+
+  // ── Pharmacy: required when the sale contains Rx medicines ──
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  prescriptionId?: number;
 }

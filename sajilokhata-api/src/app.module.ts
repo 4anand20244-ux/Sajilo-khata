@@ -20,6 +20,8 @@ import { ImagekitModule } from './imagekit/imagekit.module';
 import { InvoicesModule } from './invoices/invoices.module';
 import { KhataTransactionsModule } from './khata-transactions/khata-transactions.module';
 import { MedicineBatchesModule } from './medicine-batches/medicine-batches.module';
+import { PrescriptionsModule } from './prescriptions/prescriptions.module';
+import { SupplierReturnsModule } from './supplier-returns/supplier-returns.module';
 import { PaymentModule } from './payment/payment.module';
 import { ProductsModule } from './products/products.module';
 import { PurchasesModule } from './purchases/purchases.module';
@@ -68,6 +70,8 @@ import { AdminModule } from './admin/admin.module';
     ImagekitModule,
     KhataTransactionsModule,
     MedicineBatchesModule,
+    PrescriptionsModule,
+    SupplierReturnsModule,
     StockMovementsModule,
     DashboardModule,
     InvoicesModule,

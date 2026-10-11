@@ -64,4 +64,9 @@ export class PurchaseItem {
 
   @Column({ name: 'expiry_date', type: 'date', nullable: true })
   expiryDate: string;
+
+  // ── Bonus / free quantity from distributor scheme (e.g. 10+1) ──
+  // Adds to stock but not to cost.
+  @Column({ name: 'free_quantity', type: 'int', default: 0 })
+  freeQuantity: number;
 }

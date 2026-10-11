@@ -56,6 +56,11 @@ export class Product {
     @Column({ default: false })
     requiresPrescription: boolean;
 
+    // Controlled / narcotic medicine (DDA Schedule H-type tracking).
+    // Narcotic sales appear in the controlled-drugs register report.
+    @Column({ default: false })
+    isNarcotic: boolean;
+
     @Column({ type: 'varchar', default: 'OTC' })
     schedule: string; // OTC|Rx
 

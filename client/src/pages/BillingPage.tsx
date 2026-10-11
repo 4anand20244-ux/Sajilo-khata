@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 
 import { Search, User, X } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import type { RootState } from "@/store/store"
 import { useDispatch, useSelector } from "react-redux"
@@ -23,6 +23,7 @@ import {
 } from "@/store/slices/cartSlice"
 
 import { createSale } from "@/api/billing"
+import { getValidPrescriptions } from "@/api/prescriptions"
 
 import { BillingSummary } from "@/components/billing/BillingSummary"
 import { CartItem } from "@/components/billing/CartItem"
@@ -58,6 +59,10 @@ export default function BillingPage() {
   const [customer, setCustomer] = useState<Customer | null>(null)
   const [customerSheetOpen, setCustomerSheetOpen] = useState(false)
 
+  // Prescription (required for Rx medicines — DDA rule)
+  const [prescriptionId, setPrescriptionId] = useState("")
+  const [validRx, setValidRx] = useState<any[]>([])
+
   // Sale success
   const [completedSale, setCompletedSale] = useState<CompletedSale | null>(null)
   const [successOpen, setSuccessOpen] = useState(false)
@@ -73,6 +78,15 @@ export default function BillingPage() {
   const total = subtotal - discount + tax
   const hasRx = cart.some((i) => (i as any).requiresPrescription)
 
+  useEffect(() => {
+    if (hasRx) loadValidRx(customer?.id)
+    else {
+      setValidRx([])
+      setPrescriptionId("")
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasRx, customer?.id])
+
   const handleCompleteSale = async () => {
     if (cart.length === 0) {
       toast.error("Cart is empty")
@@ -82,6 +96,11 @@ export default function BillingPage() {
     if (method === "credit" && !customer) {
       toast.error("Please select a customer for Khata sales")
       setCustomerSheetOpen(true)
+      return
+    }
+
+    if (hasRx && !prescriptionId) {
+      toast.error("Rx medicines need a valid prescription — please select one")
       return
     }
 
@@ -98,6 +117,7 @@ export default function BillingPage() {
         tax: tax || undefined,
         paidAmount: method === "credit" ? 0 : total,
         customerId: customer?.id,
+        prescriptionId: prescriptionId ? Number(prescriptionId) : undefined,
       })
       const sale = res.data?.data ?? res.data
       setCompletedSale(sale)
@@ -106,12 +126,28 @@ export default function BillingPage() {
       setDiscount(0)
       setTax(0)
       setCustomer(null)
+      setPrescriptionId("")
       toast.success("Sale completed!")
     } catch (err: any) {
       const msg = err?.response?.data?.message ?? "Failed to complete sale"
       toast.error(Array.isArray(msg) ? msg[0] : msg)
     } finally {
       setLoading(false)
+    }
+  }
+
+  // Load valid prescriptions when the cart contains Rx medicines
+  const loadValidRx = async (customerId?: number) => {
+    try {
+      const res = await getValidPrescriptions(customerId)
+      const list = res.data.data ?? res.data ?? []
+      setValidRx(list)
+      // Keep selection only if still valid
+      setPrescriptionId((prev) =>
+        prev && list.some((r: any) => String(r.id) === String(prev)) ? prev : ""
+      )
+    } catch {
+      setValidRx([])
     }
   }
 
@@ -135,8 +171,34 @@ export default function BillingPage() {
 
       {hasRx && (
         <div className="mb-4 rounded-lg border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-800">
-          This sale contains <strong>Rx (prescription)</strong> medicines. Please
-          verify the patient's prescription before completing the sale.
+          <p className="mb-2">
+            This sale contains <strong>Rx (prescription)</strong> medicines. A valid
+            prescription is <strong>required</strong> (DDA rule).
+          </p>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <select
+              className="flex h-9 flex-1 rounded-md border border-yellow-300 bg-white px-3 text-sm text-foreground"
+              value={prescriptionId}
+              onChange={(e) => setPrescriptionId(e.target.value)}
+            >
+              <option value="">Select prescription…</option>
+              {validRx.map((r: any) => (
+                <option key={r.id} value={r.id}>
+                  #{r.id} · {r.customer?.name ?? "Walk-in"}
+                  {r.doctorName ? ` · ${r.doctorName}` : ""}
+                  {r.validTill ? ` · till ${r.validTill}` : ""}
+                </option>
+              ))}
+            </select>
+            {validRx.length === 0 && (
+              <span className="text-xs">
+                No valid prescriptions{customer ? ` for ${customer.name}` : ""}.{" "}
+                <a href="/dashboard/prescriptions" className="underline">
+                  Add one →
+                </a>
+              </span>
+            )}
+          </div>
         </div>
       )}
 

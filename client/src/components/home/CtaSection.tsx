@@ -9,10 +9,10 @@ export default function CTASection() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,oklch(1_0_0/0.2),transparent_50%)]" />
         <div className="relative">
           <h2 className="mx-auto max-w-2xl font-display text-3xl leading-tight font-bold tracking-tight text-primary-foreground sm:text-4xl">
-            Ready to modernize your shop?
+            Ready to modernize your pharmacy?
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-primary-foreground/90">
-            Join thousands of Nepali businesses growing with Sajilo khata.
+            Join pharmacies across Nepal running DDA-ready billing with Sajilo Pharmacy.
           </p>
           <Link
             to="/dashboard"

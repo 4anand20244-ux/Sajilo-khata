@@ -11,23 +11,23 @@ import {
 const features = [
   {
     icon: Package,
-    title: "Smart inventory",
-    desc: "Track stock, expiry and low-quantity alerts. Barcode + image support.",
+    title: "Batch & expiry control",
+    desc: "FEFO auto-pick, near-expiry alerts, expired sales blocked. Never lose stock to dustbins.",
   },
   {
     icon: Receipt,
-    title: "Lightning billing",
-    desc: "POS-style billing in seconds. QR + cash + credit, all on one screen.",
+    title: "DDA-ready billing",
+    desc: "Bills with batch, expiry, DDA reg & pharmacist. QR + cash + credit on one screen.",
   },
   {
     icon: BookUser,
-    title: "Digital khata",
-    desc: "Replace paper ledgers. SMS reminders to customers with one tap.",
+    title: "Prescriptions & khata",
+    desc: "Rx records with doctor & patient, refill history, dues ledger — no paper registers.",
   },
   {
     icon: BarChart3,
-    title: "Analytics that matter",
-    desc: "See your top products, profit trends and busiest hours, beautifully.",
+    title: "Expiry & profit analytics",
+    desc: "See expiring value, recovered returns, top medicines and doctor-wise sales.",
   },
   {
     icon: QrCode,
@@ -37,7 +37,7 @@ const features = [
   {
     icon: Smartphone,
     title: "Mobile-first",
-    desc: "Run your shop from a phone, tablet or laptop. Syncs across devices.",
+    desc: "Run your pharmacy from a phone, tablet or laptop. Syncs across devices.",
   },
 ]
 
@@ -46,14 +46,14 @@ export default function FeaturesSection() {
     <section id="features" className="mx-auto max-w-7xl px-5 py-20">
       <div className="max-w-2xl">
         <div className="text-xs font-semibold tracking-widest text-primary uppercase">
-          Why Sajilo khata
+          Why Sajilo Pharmacy
         </div>
         <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          Everything your shop needs. Nothing it doesn't.
+          Everything your pharmacy needs. Nothing it doesn't.
         </h2>
         <p className="mt-3 text-muted-foreground">
-          Designed with shop owners across Nepal — from Birgunj to Pokhara to
-          Itahari. Simple enough for first-time users, powerful enough to scale.
+          Designed with pharmacists across Nepal — from Birgunj to Pokhara to
+          Itahari. Simple enough for first-time users, compliant enough for DDA inspection.
         </p>
       </div>
       <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

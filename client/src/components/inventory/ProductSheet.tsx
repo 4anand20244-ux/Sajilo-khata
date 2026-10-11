@@ -56,6 +56,7 @@ type FormValues = {
   requiresPrescription: boolean
   schedule: string
   rackLocation: string
+  isNarcotic: boolean
 }
 
 const defaultValues: FormValues = {
@@ -75,6 +76,7 @@ const defaultValues: FormValues = {
   requiresPrescription: false,
   schedule: "OTC",
   rackLocation: "",
+  isNarcotic: false,
 }
 
 export default function AddProductSheet({
@@ -174,6 +176,7 @@ export default function AddProductSheet({
         requiresPrescription: !!product.requiresPrescription,
         schedule: product.schedule || (product.requiresPrescription ? "Rx" : "OTC"),
         rackLocation: product.rackLocation || "",
+        isNarcotic: !!product.isNarcotic,
       })
       setPreview(product.imageUrl || "")
       setImageFile(null)
@@ -224,6 +227,7 @@ export default function AddProductSheet({
         requiresPrescription: !!data.requiresPrescription,
         schedule: data.requiresPrescription ? "Rx" : data.schedule || "OTC",
         rackLocation: data.rackLocation || undefined,
+        isNarcotic: !!data.isNarcotic,
       }
 
       if (product) {
@@ -461,6 +465,15 @@ export default function AddProductSheet({
                 Requires prescription
               </label>
             </div>
+
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+              <input
+                type="checkbox"
+                className="h-4 w-4 accent-destructive"
+                {...register("isNarcotic")}
+              />
+              Controlled / narcotic medicine (tracked in DDA register)
+            </label>
 
             {/* Image upload */}
             <Field label="Product Image">

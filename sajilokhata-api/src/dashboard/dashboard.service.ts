@@ -210,6 +210,61 @@ export class DashboardService {
   }
 
   // =====================================
+  // PHARMACY: CONTROLLED-DRUG REGISTER
+  // Every narcotic sale line, newest first — for DDA inspection readiness.
+  // =====================================
+  async controlledRegister(shopId: number, limit = 100) {
+    const sales = await this.saleRepo.find({
+      where: { shop: { id: shopId } },
+      relations: { items: { product: true }, customer: true, prescription: true },
+      order: { createdAt: 'DESC' },
+      take: 500,
+    });
+    const rows: any[] = [];
+    for (const s of sales) {
+      for (const item of s.items ?? []) {
+        if ((item.product as any)?.isNarcotic) {
+          rows.push({
+            date: s.createdAt,
+            invoiceNumber: s.invoiceNumber,
+            medicine: item.product.name,
+            quantity: item.quantity,
+            batchNo: (item as any).batchNo ?? null,
+            patient: s.customer?.name ?? 'Walk-in',
+            doctor: (s.prescription as any)?.doctorName ?? null,
+            prescriptionId: (s as any).prescription?.id ?? s.prescription?.id ?? null,
+          });
+          if (rows.length >= limit) return rows;
+        }
+      }
+    }
+    return rows;
+  }
+
+  // =====================================
+  // PHARMACY: DOCTOR-WISE SALES
+  // Which prescribers drive revenue (from linked prescriptions).
+  // =====================================
+  async doctorSales(shopId: number) {
+    const sales = await this.saleRepo.find({
+      where: { shop: { id: shopId } },
+      relations: { prescription: true },
+    });
+    const map = new Map<string, { prescriptions: number; revenue: number }>();
+    for (const s of sales) {
+      const doc = (s.prescription as any)?.doctorName;
+      if (!doc) continue;
+      const e = map.get(doc) ?? { prescriptions: 0, revenue: 0 };
+      e.prescriptions += 1;
+      e.revenue += Number(s.totalAmount);
+      map.set(doc, e);
+    }
+    return [...map.entries()]
+      .map(([doctor, d]) => ({ doctor, ...d }))
+      .sort((a, b) => b.revenue - a.revenue);
+  }
+
+  // =====================================
   // SALES CHART
   // =====================================
   async salesChart(shopId: number) {

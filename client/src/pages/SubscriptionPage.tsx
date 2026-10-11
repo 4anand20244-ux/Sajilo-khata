@@ -90,7 +90,7 @@ export default function SubscriptionPage() {
         <h1 className="text-3xl font-bold">Subscription</h1>
 
         <p className="mt-2 text-muted-foreground">
-          Manage your Sajilo Khata subscription
+          Manage your Sajilo Pharmacy subscription
         </p>
       </div>
 
@@ -137,7 +137,7 @@ export default function SubscriptionPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Crown className="h-5 w-5 text-yellow-500" />
-              Sajilo Khata Pro
+              Sajilo Pharmacy Pro
             </CardTitle>
 
             <CardDescription>Unlock all premium features</CardDescription>

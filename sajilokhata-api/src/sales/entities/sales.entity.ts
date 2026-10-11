@@ -11,6 +11,7 @@ import {
 } from "typeorm";
 
 import { Customer } from "../../customers/entities";
+import { Prescription } from "../../prescriptions/entities";
 import { Shop } from "../../shops/entities/shop.entity";
 import { User } from "../../users/entities/user.entity";
 import { SaleItem } from "./sale-items.entity";
@@ -56,6 +57,14 @@ export class Sale {
   })
   @JoinColumn({ name: "customer_id" })
   customer: Customer;
+
+  // ── Pharmacy: prescription this Rx sale was dispensed against ──
+  @ManyToOne(() => Prescription, (rx) => rx.sales, {
+    nullable: true,
+    onDelete: "SET NULL",
+  })
+  @JoinColumn({ name: "prescription_id" })
+  prescription: Prescription;
 
   @OneToMany(() => SaleItem, (saleItem) => saleItem.sale, {
     cascade: true,

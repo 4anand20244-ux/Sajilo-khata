@@ -12,6 +12,7 @@ import { Transactional } from "typeorm-transactional";
 import { Customer } from "../customers/entities";
 import { KhataTransaction } from "../khata-transactions/entities";
 import { MedicineBatch } from "../medicine-batches/entities";
+import { Prescription } from "../prescriptions/entities";
 import { Product } from "../products/entities";
 import { Shop } from "../shops/entities";
 import { StockMovement } from "../stock-movements/entities";
@@ -49,6 +50,9 @@ export class SalesService {
         @InjectRepository(MedicineBatch)
         private batchRepo: Repository<MedicineBatch>,
 
+        @InjectRepository(Prescription)
+        private rxRepo: Repository<Prescription>,
+
         private readonly auditLogService: AuditLogService,
     ) { }
 
@@ -78,8 +82,39 @@ export class SalesService {
             customer = found;
         }
 
+        // ── Pharmacy: validate prescription (if supplied) ──
+        let prescription: Prescription | null = null;
+        if (dto.prescriptionId) {
+            prescription = await this.rxRepo.findOne({
+                where: { id: dto.prescriptionId, shop: { id: shopId } },
+            });
+            if (!prescription) throw new NotFoundException("Prescription not found for this shop");
+            if (prescription.status !== 'active') {
+                throw new BadRequestException("This prescription is no longer active");
+            }
+            if (prescription.validTill && prescription.validTill < new Date().toISOString().split('T')[0]) {
+                throw new BadRequestException("This prescription has expired");
+            }
+        }
+
         let subtotal = 0;
         const saleItems: SaleItem[] = [];
+
+        // ── Pharmacy: Rx medicines legally require a prescription (DDA) ──
+        for (const item of dto.items) {
+            const p = await this.productRepo.findOne({
+                where: { id: item.productId, shop: { id: shopId } },
+                select: { id: true, requiresPrescription: true, schedule: true, name: true } as any,
+            });
+            if (p && (p.requiresPrescription || (p as any).schedule === 'Rx')) {
+                if (!prescription) {
+                    throw new BadRequestException(
+                        `${p.name} is a prescription (Rx) medicine. Please attach a valid prescription to complete this sale.`,
+                    );
+                }
+                break;
+            }
+        }
 
         for (const item of dto.items) {
             const product = await this.productRepo.findOne({
@@ -277,6 +312,10 @@ export class SalesService {
                 ? ({ id: customer.id } as Customer)
                 : undefined,
 
+            prescription: prescription
+                ? ({ id: prescription.id } as Prescription)
+                : undefined,
+
             invoiceNumber,
             subtotal,
             discount,
@@ -392,6 +431,7 @@ export class SalesService {
         const qb = this.saleRepo
             .createQueryBuilder('sale')
             .leftJoinAndSelect('sale.customer', 'customer')
+            .leftJoinAndSelect('sale.prescription', 'prescription')
             .leftJoinAndSelect('sale.items', 'items')
             .leftJoinAndSelect('items.product', 'product')
             .where('sale.shop_id = :shopId', { shopId })
@@ -510,6 +550,7 @@ export class SalesService {
             },
             relations: {
                 customer: true,
+                prescription: true,
                 items: { product: true },
             },
         });

@@ -6,6 +6,7 @@ import { SalesService } from './sales.service';
 
 import { Sale, SaleItem } from './entities';
 import { MedicineBatch } from '../medicine-batches/entities';
+import { Prescription } from '../prescriptions/entities';
 import { Product } from '../products/entities';
 import { Customer } from '../customers/entities';
 import { Shop } from '../shops/entities';
@@ -25,6 +26,7 @@ import { PurchaseItem } from '../purchases/entities';
       KhataTransaction,
       PurchaseItem,
       MedicineBatch,
+      Prescription,
     ]),
   ],
   controllers: [SalesController],

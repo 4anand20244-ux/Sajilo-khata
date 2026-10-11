@@ -33,4 +33,10 @@ export class CreatePurchaseItemDto {
     @IsOptional()
     @IsDateString()
     expiryDate?: string;
+
+    // Bonus / free strips-pcs from distributor (adds stock, not cost)
+    @IsOptional()
+    @Type(() => Number)
+    @IsNumber()
+    freeQty?: number;
 }

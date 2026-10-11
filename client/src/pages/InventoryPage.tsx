@@ -323,6 +323,11 @@ export default function InventoryPage() {
                                       Rx
                                     </Badge>
                                   )}
+                                  {(p as any).isNarcotic && (
+                                    <Badge variant="destructive" className="text-[10px] bg-purple-600">
+                                      Controlled
+                                    </Badge>
+                                  )}
                                   {p.dosageForm && (
                                     <Badge variant="outline" className="text-[10px] capitalize">
                                       {p.dosageForm}

@@ -18,6 +18,8 @@ import BillingPage from "@/pages/BillingPage"
 import CategoriesPage from "@/pages/CategoriesPage"
 import CustomersPage from "@/pages/CustomersPage"
 import ExpiryPage from "@/pages/ExpiryPage"
+import PrescriptionsPage from "@/pages/PrescriptionsPage"
+import ReturnsPage from "@/pages/ReturnsPage"
 import InventoryPage from "@/pages/InventoryPage"
 import SettingsPage from "@/pages/SettingsPage"
 import StaffPage from "@/pages/StaffPage"
@@ -91,6 +93,8 @@ export const router = createBrowserRouter([
       { path: "/dashboard", element: <DashboardPage /> },
       { path: "/dashboard/inventory", element: <InventoryPage /> },
       { path: "/dashboard/expiry", element: <ExpiryPage /> },
+      { path: "/dashboard/prescriptions", element: <PrescriptionsPage /> },
+      { path: "/dashboard/returns", element: <ReturnsPage /> },
 
       { path: "/dashboard/billing", element: <BillingPage /> },
       { path: "/dashboard/sales", element: <SalesPage /> },

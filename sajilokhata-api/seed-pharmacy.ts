@@ -19,12 +19,14 @@ import { Customer } from './src/customers/entities/customer.entity';
 import { Expense } from './src/expenses/entities/expense.entity';
 import { KhataTransaction } from './src/khata-transactions/entities/khata-transaction.entity';
 import { MedicineBatch } from './src/medicine-batches/entities/medicine-batch.entity';
+import { Prescription } from './src/prescriptions/entities/prescription.entity';
 import { Product } from './src/products/entities/product.entity';
 import { Purchase, PurchaseItem } from './src/purchases/entities';
 import { SaleItem } from './src/sales/entities/sale-items.entity';
 import { Sale } from './src/sales/entities/sales.entity';
 import { Shop } from './src/shops/entities/shop.entity';
 import { StockMovement } from './src/stock-movements/entities/stock-movement.entity';
+import { SupplierReturn } from './src/supplier-returns/entities/supplier-return.entity';
 import { User } from './src/users/entities/user.entity';
 
 const AppDataSource = new DataSource({
@@ -32,7 +34,7 @@ const AppDataSource = new DataSource({
   url: process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false },
   entities: [
-    User, Shop, Category, Product, MedicineBatch,
+    User, Shop, Category, Product, MedicineBatch, Prescription, SupplierReturn,
     Customer, Sale, SaleItem,
     KhataTransaction, Expense, StockMovement, Purchase, PurchaseItem,
   ],
@@ -71,6 +73,7 @@ const MEDICINES: any[] = [
   { name: 'Ibuprofen 400mg', genericName: 'Ibuprofen', brandName: 'Brufen', strength: '400mg', dosageForm: 'tablet', packSize: 10, manufacturer: 'Dabur Nepal', schedule: 'OTC', requiresPrescription: false, purchasePrice: 2.5, sellingPrice: 4, stock: 350, lowStockLimit: 50, batchNo: 'IBU-2311', mfg: minusDays(250), exp: plusDays(80) },
   { name: 'Cough Syrup 100ml', genericName: 'Dextromethorphan', brandName: 'Benadryl', strength: '100ml', dosageForm: 'syrup', packSize: 1, manufacturer: 'Nepal Pharma', schedule: 'OTC', requiresPrescription: false, purchasePrice: 85, sellingPrice: 110, stock: 80, lowStockLimit: 15, batchNo: 'CSY-2404', mfg: minusDays(60), exp: plusDays(550) },
   { name: 'Metformin 500mg', genericName: 'Metformin', brandName: 'Glycomet', strength: '500mg', dosageForm: 'tablet', packSize: 10, manufacturer: 'Asian Pharma', schedule: 'Rx', requiresPrescription: true, purchasePrice: 1.8, sellingPrice: 3, stock: 700, lowStockLimit: 100, batchNo: 'MET-2402', mfg: minusDays(180), exp: plusDays(350) },
+  { name: 'Clonazepam 0.5mg', genericName: 'Clonazepam', brandName: 'Clonotril', strength: '0.5mg', dosageForm: 'tablet', packSize: 10, manufacturer: 'Nepal Pharma', schedule: 'Rx', requiresPrescription: true, isNarcotic: true, purchasePrice: 4, sellingPrice: 7, stock: 100, lowStockLimit: 10, batchNo: 'CLN-2401', mfg: minusDays(90), exp: plusDays(450) },
 ];
 
 async function main() {
@@ -82,6 +85,9 @@ async function main() {
   const catRepo = AppDataSource.getRepository(Category);
   const prodRepo = AppDataSource.getRepository(Product);
   const batchRepo = AppDataSource.getRepository(MedicineBatch);
+  const customerRepo = AppDataSource.getRepository(Customer);
+  const rxRepo = AppDataSource.getRepository(Prescription);
+  const returnRepo = AppDataSource.getRepository(SupplierReturn);
 
   const expiresAt = new Date();
   expiresAt.setDate(expiresAt.getDate() + 30);
@@ -139,7 +145,38 @@ async function main() {
       sellingPrice: m.sellingPrice,
       supplierName: m.manufacturer,
     } as any);
+    if (m.name === 'Azithromycin 500mg') {
+      // Demo: part of the expired batch already sent back to the distributor.
+      await returnRepo.save({
+        shop,
+        product,
+        supplierName: m.manufacturer,
+        batchNo,
+        quantity: 10,
+        reason: 'expiry',
+        amount: 10 * m.purchasePrice,
+        note: 'Demo return — expired stock credit',
+      } as any);
+    }
   }
+
+  // Demo patient + prescription (for Rx POS demo)
+  const patient = await customerRepo.save({
+    name: 'Hari Prasad Adhikari',
+    phone: '9846011122',
+    address: 'Pokhara-8',
+    shop,
+  } as any);
+  const validTill = new Date();
+  validTill.setDate(validTill.getDate() + 30);
+  await rxRepo.save({
+    shop,
+    customer: patient,
+    doctorName: 'Dr. Ramesh Karki',
+    validTill: validTill.toISOString().split('T')[0],
+    status: 'active',
+    note: 'Monthly refill — hypertension',
+  } as any);
 
   console.log('Done. Login: demo@sajilopharmacy.com / demo1234');
   await AppDataSource.destroy();

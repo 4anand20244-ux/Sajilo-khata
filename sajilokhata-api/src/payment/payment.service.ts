@@ -153,11 +153,12 @@ export class PaymentService {
             price: this.amount,
             durationDays: this.durationDays,
             features: [
-                "Unlimited billing & invoices",
-                "Full inventory management",
-                "Khata & customer ledger",
-                "AI assistant",
-                "Sales analytics",
+                "Unlimited pharmacy billing & DDA invoices",
+                "Medicine, batch & expiry management (FEFO)",
+                "Prescription records & patient ledger",
+                "Supplier returns & bonus tracking",
+                "AI pharmacy assistant",
+                "Sales, expiry & doctor-wise analytics",
                 "Priority support",
             ],
         };

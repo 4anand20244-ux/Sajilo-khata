@@ -62,6 +62,7 @@ export class PurchasesService {
 
       const itemTotal = item.unitPrice * item.quantity;
       subtotal += itemTotal;
+      const freeQty = (item as any).freeQty ?? 0;
 
       const purchaseItem = this.purchaseItemRepo.create({
         product: { id: product.id },
@@ -71,12 +72,13 @@ export class PurchasesService {
         batchNo: (item as any).batchNo,
         mfgDate: (item as any).mfgDate,
         expiryDate: (item as any).expiryDate,
+        freeQuantity: freeQty,
       });
 
       items.push(purchaseItem);
 
-      // stock increase
-      product.stock += item.quantity;
+      // stock increase (paid qty + bonus/free qty — free adds stock, not cost)
+      product.stock += item.quantity + freeQty;
       product.purchasePrice = item.unitPrice;
       await this.productRepo.save(product);
 
@@ -89,8 +91,9 @@ export class PurchasesService {
             batchNo: (item as any).batchNo,
           },
         });
+        const batchQty = item.quantity + freeQty;
         if (existing) {
-          existing.quantity += item.quantity;
+          existing.quantity += batchQty;
           if ((item as any).expiryDate) existing.expiryDate = (item as any).expiryDate;
           if ((item as any).mfgDate) existing.mfgDate = (item as any).mfgDate;
           await this.batchRepo.save(existing);
@@ -101,7 +104,7 @@ export class PurchasesService {
             batchNo: (item as any).batchNo,
             mfgDate: (item as any).mfgDate,
             expiryDate: (item as any).expiryDate,
-            quantity: item.quantity,
+            quantity: batchQty,
             purchasePrice: item.unitPrice,
             sellingPrice: product.sellingPrice,
             supplierName: dto.supplierName,

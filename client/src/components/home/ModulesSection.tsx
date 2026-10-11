@@ -10,20 +10,20 @@ import {
 } from "lucide-react"
 
 const shopTypes = [
-  "Kirana shops",
-  "Cosmetic stores",
-  "Mobile shops",
-  "Hardware stores",
-  "Small marts",
-  "Wholesalers",
+  "Retail pharmacies",
+  "Hospital pharmacies",
+  "Clinic dispensaries",
+  "Ayurvedic stores",
+  "Veterinary shops",
+  "Pharma wholesalers",
 ]
 
 const modules = [
-  ["Inventory", Package],
-  ["Billing / POS", Receipt],
-  ["Khata / Credit", BookUser],
-  ["Analytics", BarChart3],
-  ["Suppliers", Shield],
+  ["Medicines / Batches", Package],
+  ["Pharmacy POS", Receipt],
+  ["Prescriptions / Khata", BookUser],
+  ["Expiry Analytics", BarChart3],
+  ["Supplier Returns", Shield],
   ["Staff", Zap],
 ] as const
 
@@ -34,14 +34,14 @@ export default function ModulesSection() {
         <div className="grid items-start gap-10 lg:grid-cols-2">
           <div>
             <div className="text-xs font-semibold tracking-widest text-primary uppercase">
-              Built for every shop
+              Built for every pharmacy
             </div>
             <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-              One app. Every type of business.
+              One app. Every type of medicine business.
             </h2>
             <p className="mt-3 text-muted-foreground">
-              Whether you sell daal-chamal, cosmetics, mobiles, or hardware —
-              Sajilo khata adapts to your workflow.
+              Whether you run a retail counter, hospital pharmacy, or wholesale
+              distributorship — Sajilo Pharmacy adapts to your workflow.
             </p>
             <div className="mt-6 grid grid-cols-2 gap-2">
               {shopTypes.map((s) => (
