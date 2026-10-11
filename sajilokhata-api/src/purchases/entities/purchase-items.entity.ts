@@ -54,4 +54,14 @@ export class PurchaseItem {
     scale: 2,
   })
   subtotal: number;
+
+  // ── Pharmacy batch info ──
+  @Column({ name: 'batch_no', nullable: true })
+  batchNo: string;
+
+  @Column({ name: 'mfg_date', type: 'date', nullable: true })
+  mfgDate: string;
+
+  @Column({ name: 'expiry_date', type: 'date', nullable: true })
+  expiryDate: string;
 }

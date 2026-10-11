@@ -44,6 +44,10 @@ export class ProductsController {
 
         @Query("sortBy") sortBy?: string,
         @Query("sortOrder") sortOrder?: "ASC" | "DESC",
+
+        @Query("schedule") schedule?: string,
+        @Query("requiresPrescription") requiresPrescription?: string,
+        @Query("dosageForm") dosageForm?: string,
     ) {
         return this.productService.findAll(user.shopId, {
             page,
@@ -53,6 +57,9 @@ export class ProductsController {
             stockFilter,
             sortBy,
             sortOrder,
+            schedule,
+            requiresPrescription,
+            dosageForm,
         });
     }
 

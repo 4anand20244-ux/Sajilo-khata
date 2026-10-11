@@ -9,6 +9,7 @@ import { AiAssistantModule } from "../ai-assistant/ai-assistant.module";
 
 import { Expense } from "../expenses/entities";
 import { KhataTransaction } from "../khata-transactions/entities";
+import { MedicineBatch } from "../medicine-batches/entities";
 import { Product } from "../products/entities";
 import { Purchase } from "../purchases/entities";
 import { Sale } from "../sales/entities";
@@ -21,6 +22,7 @@ import { Sale } from "../sales/entities";
       Expense,
       Product,
       KhataTransaction,
+      MedicineBatch,
     ]),
     AiAssistantModule,
   ],

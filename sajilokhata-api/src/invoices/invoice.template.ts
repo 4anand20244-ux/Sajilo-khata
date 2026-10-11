@@ -1,14 +1,25 @@
 import { Sale } from "../sales/entities";
 
 export function buildInvoiceHtml(sale: Sale): string {
-  const items = sale.items.map(item => `
+  const shop: any = sale.shop ?? {};
+  const items = sale.items.map(item => {
+    const p: any = item.product ?? {};
+    const generic = p.genericName ? `<div class="generic">${p.genericName}${p.strength ? ` ${p.strength}` : ''}</div>` : '';
+    const batch = (item as any).batchNo
+      ? `<div class="batch">Batch: ${(item as any).batchNo}${(item as any).expiryDate ? ` · Exp: ${new Date((item as any).expiryDate).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}` : ''}</div>`
+      : '';
+    return `
     <tr>
-      <td>${item.product.name}</td>
+      <td><div class="item-name">${p.name ?? item.product?.name ?? 'Item'}</div>${generic}${batch}</td>
       <td class="center">${item.quantity}</td>
       <td class="right">Rs. ${Number(item.unitPrice).toFixed(2)}</td>
       <td class="right">Rs. ${Number(item.subtotal).toFixed(2)}</td>
-    </tr>
-  `).join("");
+    </tr>`;
+  }).join("");
+
+  const rxNote = sale.items.some((i: any) => (i.product as any)?.requiresPrescription)
+    ? `<div class="rx-note">Rx medicines dispensed against prescription. Follow dosage as directed by your doctor/pharmacist.</div>`
+    : "";
 
   return `<!DOCTYPE html>
 <html>
@@ -121,6 +132,20 @@ export function buildInvoiceHtml(sale: Sale): string {
       color: #374151;
     }
 
+    .item-name { font-weight: 600; color: #111827; }
+    .generic { font-size: 11px; color: #6b7280; margin-top: 2px; }
+    .batch { font-size: 11px; color: #6b7280; margin-top: 2px; }
+    .rx-note {
+      background: #fef9c3;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #92400e;
+      margin-bottom: 24px;
+    }
+    .reg-line { font-size: 11px; color: #6b7280; margin-top: 4px; }
+
     td.right { text-align: right; }
     td.center { text-align: center; }
 
@@ -176,7 +201,10 @@ export function buildInvoiceHtml(sale: Sale): string {
   <div class="header">
     <div>
       <div class="shop-name">${sale.shop.name}</div>
-      <div class="shop-tagline">Tax Invoice</div>
+      <div class="shop-tagline">Pharmacy Tax Invoice</div>
+      ${shop.address ? `<div class="reg-line">${shop.address}${shop.phone ? ` · ${shop.phone}` : ''}</div>` : ''}
+      ${shop.ddaRegNo || shop.panNo ? `<div class="reg-line">${shop.ddaRegNo ? `DDA Reg: ${shop.ddaRegNo}` : ''}${shop.ddaRegNo && shop.panNo ? ' · ' : ''}${shop.panNo ? `PAN: ${shop.panNo}` : ''}</div>` : ''}
+      ${shop.pharmacistName ? `<div class="reg-line">Pharmacist: ${shop.pharmacistName}${shop.pharmacistRegNo ? ` (${shop.pharmacistRegNo})` : ''}</div>` : ''}
     </div>
     <div class="invoice-badge">
       <div class="label">Invoice No.</div>
@@ -203,7 +231,7 @@ export function buildInvoiceHtml(sale: Sale): string {
   <table>
     <thead>
       <tr>
-        <th>Item</th>
+        <th>Medicine (Batch / Expiry)</th>
         <th class="center">Qty</th>
         <th class="right">Unit Price</th>
         <th class="right">Total</th>
@@ -213,6 +241,8 @@ export function buildInvoiceHtml(sale: Sale): string {
       ${items}
     </tbody>
   </table>
+
+  ${rxNote}
 
   <div class="totals-wrapper">
     <div class="totals">

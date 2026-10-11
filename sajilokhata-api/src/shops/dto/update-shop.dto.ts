@@ -12,4 +12,20 @@ export class UpdateShopDto {
   @IsString()
   @IsOptional()
   phone?: string;
+
+  @IsString()
+  @IsOptional()
+  ddaRegNo?: string;
+
+  @IsString()
+  @IsOptional()
+  pharmacistName?: string;
+
+  @IsString()
+  @IsOptional()
+  pharmacistRegNo?: string;
+
+  @IsString()
+  @IsOptional()
+  panNo?: string;
 }

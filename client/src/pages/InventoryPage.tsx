@@ -15,6 +15,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { useDebounce } from "@/hooks/useDebounce"
+import { formatStripPcs } from "@/lib/format"
 import { useCategories } from "@/query/useCategories"
 import { useInventoryStats, useProducts } from "@/query/useInventory"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
@@ -36,6 +37,7 @@ export default function InventoryPage() {
   const limit = 10
   const [search, setSearch] = useState("")
   const [stockFilter, setStockFilter] = useState("")
+  const [scheduleFilter, setScheduleFilter] = useState("")
   const [sortBy, setSortBy] = useState("createdAt")
   const [sortOrder, setSortOrder] = useState<"ASC" | "DESC">("DESC")
 
@@ -50,6 +52,7 @@ export default function InventoryPage() {
     search: debouncedSearch,
     categoryId,
     stockFilter,
+    schedule: scheduleFilter || undefined,
     sortBy,
     sortOrder,
     page,
@@ -63,7 +66,7 @@ export default function InventoryPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] })
       queryClient.invalidateQueries({ queryKey: ["inventory-stats"] })
-      toast.success("Product deleted!")
+      toast.success("Medicine deleted!")
     },
     onError: () => {
       toast.error("Failed to delete product")
@@ -74,7 +77,7 @@ export default function InventoryPage() {
   const handleDelete = (id: number) => {
     // ✅ was (id: string)
     const ok = window.confirm(
-      "Delete this product? This action cannot be undone."
+      "Delete this medicine? This action cannot be undone."
     )
     if (!ok) return
     deleteMutation.mutate(id)
@@ -85,6 +88,7 @@ export default function InventoryPage() {
     setSearch("")
     setCategoryId("")
     setStockFilter("")
+    setScheduleFilter("")
     setSortBy("createdAt")
     setSortOrder("DESC")
     setPage(1)
@@ -95,11 +99,11 @@ export default function InventoryPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-bold">Inventory</h1>
+          <h1 className="font-display text-2xl font-bold">Medicines</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {statsLoading
               ? "Loading…"
-              : `${stats?.total ?? 0} products · Rs ${stats?.stockValue?.toLocaleString() ?? 0} stock value`}
+              : `${stats?.total ?? 0} medicines · Rs ${stats?.stockValue?.toLocaleString() ?? 0} stock value`}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -108,7 +112,7 @@ export default function InventoryPage() {
             className="bg-gradient-primary shadow-glow gap-1.5 text-primary-foreground"
             onClick={() => setAddOpen(true)}
           >
-            <Plus className="h-4 w-4" /> Add product
+            <Plus className="h-4 w-4" /> Add medicine
           </Button>
         </div>
       </div>
@@ -125,8 +129,9 @@ export default function InventoryPage() {
               </Card>
             ))
           : [
-              { l: "Total products", v: stats?.total ?? 0, tone: null },
+              { l: "Total medicines", v: stats?.total ?? 0, tone: null },
               { l: "Low stock", v: stats?.lowStock ?? 0, tone: "danger" },
+              { l: "Rx medicines", v: (stats as any)?.rxCount ?? 0, tone: null },
               { l: "Categories", v: categories.length, tone: null },
             ].map((s) => (
               <Card key={s.l}>
@@ -164,7 +169,7 @@ export default function InventoryPage() {
               <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 className="pl-9"
-                placeholder="Search products, SKU…"
+                placeholder="Search generic, brand, manufacturer…"
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value)
@@ -201,6 +206,18 @@ export default function InventoryPage() {
               <option value="">All stock</option>
               <option value="low">Low stock</option>
               <option value="out">Out of stock</option>
+            </select>
+            <select
+              className="rounded-lg border border-input bg-background px-3 py-2 text-sm"
+              value={scheduleFilter}
+              onChange={(e) => {
+                setScheduleFilter(e.target.value)
+                setPage(1)
+              }}
+            >
+              <option value="">OTC + Rx</option>
+              <option value="OTC">OTC only</option>
+              <option value="Rx">Rx only</option>
             </select>
             {/* Sort By */}
             <select
@@ -241,7 +258,7 @@ export default function InventoryPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Product</TableHead>
+                    <TableHead>Medicine</TableHead>
                     <TableHead>Barcode</TableHead>
                     <TableHead>Category</TableHead>
                     <TableHead className="text-right">Buy</TableHead>
@@ -266,7 +283,7 @@ export default function InventoryPage() {
                         colSpan={7}
                         className="h-24 text-center text-muted-foreground"
                       >
-                        No products found.
+                        No medicines found.
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -294,14 +311,24 @@ export default function InventoryPage() {
                               <div>
                                 <p className="font-medium">{p.name}</p>
                                 <p className="text-xs text-muted-foreground">
-                                  Margin{" "}
-                                  {Math.round(
+                                  {[p.genericName, p.strength].filter(Boolean).join(" · ") || `Margin ${Math.round(
                                     ((p.sellingPrice - p.purchasePrice) /
                                       p.sellingPrice) *
                                       100
-                                  )}
-                                  %
+                                  )}%`}
                                 </p>
+                                <div className="mt-1 flex gap-1">
+                                  {(p.requiresPrescription || p.schedule === "Rx") && (
+                                    <Badge variant="destructive" className="text-[10px]">
+                                      Rx
+                                    </Badge>
+                                  )}
+                                  {p.dosageForm && (
+                                    <Badge variant="outline" className="text-[10px] capitalize">
+                                      {p.dosageForm}
+                                    </Badge>
+                                  )}
+                                </div>
                               </div>
                             </div>
                           </TableCell>
@@ -329,8 +356,9 @@ export default function InventoryPage() {
                                 className={
                                   low ? "font-semibold text-destructive" : ""
                                 }
+                                title={`${p.stock} pcs`}
                               >
-                                {p.stock}
+                                {formatStripPcs(p.stock, (p as any).packSize)}
                               </span>
                             </div>
                           </TableCell>

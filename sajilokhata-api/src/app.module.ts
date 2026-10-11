@@ -19,6 +19,7 @@ import { ExpensesModule } from './expenses/expenses.module';
 import { ImagekitModule } from './imagekit/imagekit.module';
 import { InvoicesModule } from './invoices/invoices.module';
 import { KhataTransactionsModule } from './khata-transactions/khata-transactions.module';
+import { MedicineBatchesModule } from './medicine-batches/medicine-batches.module';
 import { PaymentModule } from './payment/payment.module';
 import { ProductsModule } from './products/products.module';
 import { PurchasesModule } from './purchases/purchases.module';
@@ -66,6 +67,7 @@ import { AdminModule } from './admin/admin.module';
     ExpensesModule,
     ImagekitModule,
     KhataTransactionsModule,
+    MedicineBatchesModule,
     StockMovementsModule,
     DashboardModule,
     InvoicesModule,

@@ -13,6 +13,16 @@ export type Product = {
   stock: number;
   lowStockLimit: number;
   imageUrl?: string;
+  // ── Pharmacy fields ──
+  genericName?: string | null;
+  brandName?: string | null;
+  strength?: string | null;
+  dosageForm?: string | null;
+  packSize?: number | null;
+  manufacturer?: string | null;
+  requiresPrescription?: boolean;
+  schedule?: string | null;
+  rackLocation?: string | null;
 };
 
 export type InventoryStats = {
@@ -21,7 +31,47 @@ export type InventoryStats = {
   expiringSoon: number;
   categories: number;
   stockValue: number;
+  rxCount?: number;
+  otcCount?: number;
 };
+
+export const DOSAGE_FORMS = [
+  "tablet",
+  "capsule",
+  "syrup",
+  "injection",
+  "drops",
+  "ointment",
+  "other",
+] as const;
+
+const PHARMACY_KEYS = [
+  "genericName",
+  "brandName",
+  "strength",
+  "dosageForm",
+  "packSize",
+  "manufacturer",
+  "requiresPrescription",
+  "schedule",
+  "rackLocation",
+] as const;
+
+function appendProductForm(formData: FormData, data: any) {
+  formData.append("name", data.name ?? "");
+  if (data.barcode) formData.append("barcode", data.barcode);
+  if (data.categoryId) formData.append("categoryId", String(data.categoryId));
+  formData.append("purchasePrice", String(data.purchasePrice ?? 0));
+  formData.append("sellingPrice", String(data.sellingPrice ?? 0));
+  formData.append("stock", String(data.stock ?? 0));
+  formData.append("lowStockLimit", String(data.lowStockLimit ?? 0));
+  for (const key of PHARMACY_KEYS) {
+    const v = data[key];
+    if (v !== undefined && v !== null && v !== "") {
+      formData.append(key, String(v));
+    }
+  }
+}
 
 
 export const getProducts = (params?: {
@@ -30,6 +80,9 @@ export const getProducts = (params?: {
   stockFilter?: string;
   sortBy?: string;
   sortOrder?: "ASC" | "DESC";
+  schedule?: string;
+  requiresPrescription?: string;
+  dosageForm?: string;
   page?: number;
   limit?: number;
 }) => {
@@ -46,14 +99,7 @@ export const getInventoryStats = () =>
 
 export const createProduct = async (data: any, imageFile?: File) => {
   const formData = new FormData();
-  formData.append("name", data.name);
-  formData.append("barcode", data.barcode);
-  formData.append("categoryId", String(data.categoryId)); // FIX
-  formData.append("purchasePrice", String(data.purchasePrice));
-  formData.append("sellingPrice", String(data.sellingPrice));
-  formData.append("stock", String(data.stock));
-  formData.append("lowStockLimit", String(data.lowStockLimit));
-  // if (data.expiryDate) formData.append("expiryDate", data.expiryDate);
+  appendProductForm(formData, data);
   if (imageFile) formData.append("image", imageFile);
 
   const response = await api.post("/products", formData, {
@@ -64,14 +110,7 @@ export const createProduct = async (data: any, imageFile?: File) => {
 
 export const updateProduct = async (id: number, data: any, image?: File) => {
   const formData = new FormData();
-  formData.append("name", data.name);
-  formData.append("barcode", data.barcode);
-  formData.append("categoryId", String(data.categoryId));
-  formData.append("purchasePrice", String(data.purchasePrice));
-  formData.append("sellingPrice", String(data.sellingPrice));
-  formData.append("stock", String(data.stock));
-  formData.append("lowStockLimit", String(data.lowStockLimit));
-  // if (data.expiryDate) formData.append("expiryDate", data.expiryDate);
+  appendProductForm(formData, data);
   if (image) formData.append("image", image);
 
   const response = await api.put(`/products/${id}`, formData, {

@@ -21,6 +21,9 @@ export function useProducts(filters: {
   stockFilter?: string;
   sortBy?: string;
   sortOrder?: "ASC" | "DESC";
+  schedule?: string;
+  requiresPrescription?: string;
+  dosageForm?: string;
   page?: number;
   limit?: number;
 }) {

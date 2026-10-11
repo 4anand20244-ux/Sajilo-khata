@@ -7,6 +7,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 
 import { Product } from "../products/entities";
+import { MedicineBatch } from "../medicine-batches/entities";
 import { Shop } from "../shops/entities";
 import { Purchase, PurchaseItem } from "./entities";
 import { StockMovement } from "../stock-movements/entities";
@@ -29,6 +30,9 @@ export class PurchasesService {
 
     @InjectRepository(StockMovement)
     private stockMovementRepo: Repository<StockMovement>,
+
+    @InjectRepository(MedicineBatch)
+    private batchRepo: Repository<MedicineBatch>,
   ) {}
 
   // =========================
@@ -64,6 +68,9 @@ export class PurchasesService {
         quantity: item.quantity,
         unitPrice: item.unitPrice,
         subtotal: itemTotal,
+        batchNo: (item as any).batchNo,
+        mfgDate: (item as any).mfgDate,
+        expiryDate: (item as any).expiryDate,
       });
 
       items.push(purchaseItem);
@@ -72,6 +79,35 @@ export class PurchasesService {
       product.stock += item.quantity;
       product.purchasePrice = item.unitPrice;
       await this.productRepo.save(product);
+
+      // ── Pharmacy: track batch when batchNo supplied ──
+      if ((item as any).batchNo) {
+        const existing = await this.batchRepo.findOne({
+          where: {
+            product: { id: product.id },
+            shop: { id: shopId },
+            batchNo: (item as any).batchNo,
+          },
+        });
+        if (existing) {
+          existing.quantity += item.quantity;
+          if ((item as any).expiryDate) existing.expiryDate = (item as any).expiryDate;
+          if ((item as any).mfgDate) existing.mfgDate = (item as any).mfgDate;
+          await this.batchRepo.save(existing);
+        } else {
+          await this.batchRepo.save({
+            shop: { id: shopId },
+            product: { id: product.id },
+            batchNo: (item as any).batchNo,
+            mfgDate: (item as any).mfgDate,
+            expiryDate: (item as any).expiryDate,
+            quantity: item.quantity,
+            purchasePrice: item.unitPrice,
+            sellingPrice: product.sellingPrice,
+            supplierName: dto.supplierName,
+          });
+        }
+      }
 
       await this.stockMovementRepo.save({
         shop: { id: shopId },

@@ -1,4 +1,4 @@
-import { IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
 import { Type } from "class-transformer";
 export class UpdateProductDto {
     @IsOptional()
@@ -37,4 +37,42 @@ export class UpdateProductDto {
     @Type(() => Number)
     @IsNumber()
     lowStockLimit?: number;
+
+    @IsOptional()
+    @IsString()
+    genericName?: string;
+
+    @IsOptional()
+    @IsString()
+    brandName?: string;
+
+    @IsOptional()
+    @IsString()
+    strength?: string;
+
+    @IsOptional()
+    @IsString()
+    dosageForm?: string;
+
+    @IsOptional()
+    @Type(() => Number)
+    @IsNumber()
+    packSize?: number;
+
+    @IsOptional()
+    @IsString()
+    manufacturer?: string;
+
+    @IsOptional()
+    @Type(() => Boolean)
+    @IsBoolean()
+    requiresPrescription?: boolean;
+
+    @IsOptional()
+    @IsString()
+    schedule?: string;
+
+    @IsOptional()
+    @IsString()
+    rackLocation?: string;
 }

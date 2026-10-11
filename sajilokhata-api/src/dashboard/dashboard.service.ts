@@ -8,6 +8,7 @@ import { Sale } from "../sales/entities";
 import { Purchase } from "../purchases/entities";
 import { Expense } from "../expenses/entities";
 import { Product } from "../products/entities";
+import { MedicineBatch } from "../medicine-batches/entities";
 import { KhataTransaction } from "../khata-transactions/entities";
 
 @Injectable()
@@ -24,6 +25,9 @@ export class DashboardService {
 
     @InjectRepository(Product)
     private productRepo: Repository<Product>,
+
+    @InjectRepository(MedicineBatch)
+    private batchRepo: Repository<MedicineBatch>,
 
     @InjectRepository(KhataTransaction)
     private khataRepo: Repository<KhataTransaction>,
@@ -150,6 +154,58 @@ export class DashboardService {
 
       lowStockCount:
         lowStockProducts.length,
+    };
+  }
+
+  // =====================================
+  // PHARMACY: EXPIRY ANALYTICS
+  // =====================================
+  async expiryAnalytics(shopId: number, days = 90) {
+    const today = new Date().toISOString().split('T')[0];
+    const limit = new Date();
+    limit.setDate(limit.getDate() + days);
+    const limitISO = limit.toISOString().split('T')[0];
+
+    const near = await this.batchRepo
+      .createQueryBuilder('b')
+      .leftJoin('b.product', 'product')
+      .select('COUNT(b.id)', 'count')
+      .addSelect('COALESCE(SUM(b.quantity * COALESCE(b.purchasePrice, 0)), 0)', 'value')
+      .where('b.shop_id = :shopId', { shopId })
+      .andWhere('b.expiryDate >= :today AND b.expiryDate <= :limit AND b.quantity > 0', { today, limit: limitISO })
+      .getRawOne();
+
+    const expired = await this.batchRepo
+      .createQueryBuilder('b')
+      .select('COUNT(b.id)', 'count')
+      .addSelect('COALESCE(SUM(b.quantity * COALESCE(b.purchasePrice, 0)), 0)', 'value')
+      .where('b.shop_id = :shopId', { shopId })
+      .andWhere('b.expiryDate < :today AND b.quantity > 0', { today })
+      .getRawOne();
+
+    const rows = await this.batchRepo
+      .createQueryBuilder('b')
+      .leftJoinAndSelect('b.product', 'product')
+      .where('b.shop_id = :shopId', { shopId })
+      .andWhere('b.expiryDate <= :limit AND b.quantity > 0', { limit: limitISO })
+      .orderBy('b.expiryDate', 'ASC')
+      .take(20)
+      .getMany();
+
+    return {
+      nearExpiryCount: Number(near?.count ?? 0),
+      nearExpiryValue: Number(near?.value ?? 0),
+      expiredCount: Number(expired?.count ?? 0),
+      expiredValue: Number(expired?.value ?? 0),
+      items: rows.map((b) => ({
+        batchId: b.id,
+        batchNo: b.batchNo,
+        expiryDate: b.expiryDate,
+        quantity: b.quantity,
+        productId: (b.product as any)?.id,
+        productName: (b.product as any)?.name,
+        expired: b.expiryDate != null && b.expiryDate < today,
+      })),
     };
   }
 

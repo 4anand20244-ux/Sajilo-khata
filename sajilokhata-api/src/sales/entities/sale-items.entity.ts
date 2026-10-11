@@ -56,4 +56,11 @@ export class SaleItem {
     scale: 2,
   })
   profit: number;
+
+  // ── Pharmacy: batch snapshot for DDA invoice ──
+  @Column({ name: 'batch_no', nullable: true })
+  batchNo: string;
+
+  @Column({ name: 'expiry_date', type: 'date', nullable: true })
+  expiryDate: string;
 }

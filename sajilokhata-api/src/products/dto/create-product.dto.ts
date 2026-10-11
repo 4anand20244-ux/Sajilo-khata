@@ -1,4 +1,4 @@
-import { IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
 import { Type } from 'class-transformer';
 export class CreateProductDto {
     @IsString()
@@ -32,4 +32,43 @@ export class CreateProductDto {
     @Type(() => Number)
     @IsNumber()
     lowStockLimit?: number;
+
+    // ── Pharmacy fields (all optional for backward compat) ──
+    @IsOptional()
+    @IsString()
+    genericName?: string;
+
+    @IsOptional()
+    @IsString()
+    brandName?: string;
+
+    @IsOptional()
+    @IsString()
+    strength?: string;
+
+    @IsOptional()
+    @IsString()
+    dosageForm?: string;
+
+    @IsOptional()
+    @Type(() => Number)
+    @IsNumber()
+    packSize?: number;
+
+    @IsOptional()
+    @IsString()
+    manufacturer?: string;
+
+    @IsOptional()
+    @Type(() => Boolean)
+    @IsBoolean()
+    requiresPrescription?: boolean;
+
+    @IsOptional()
+    @IsString()
+    schedule?: string;
+
+    @IsOptional()
+    @IsString()
+    rackLocation?: string;
 }

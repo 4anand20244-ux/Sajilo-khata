@@ -66,6 +66,10 @@ export default function SettingsPage() {
   const [shopName, setShopName] = useState("")
   const [shopAddress, setShopAddress] = useState("")
   const [shopPhone, setShopPhone] = useState("")
+  const [ddaRegNo, setDdaRegNo] = useState("")
+  const [pharmacistName, setPharmacistName] = useState("")
+  const [pharmacistRegNo, setPharmacistRegNo] = useState("")
+  const [panNo, setPanNo] = useState("")
   const [savingShop, setSavingShop] = useState(false)
 
   // Password form
@@ -97,6 +101,10 @@ export default function SettingsPage() {
       setShopName(data.shop.name)
       setShopAddress(data.shop.address)
       setShopPhone(data.shop.phone)
+      setDdaRegNo(data.shop.ddaRegNo ?? "")
+      setPharmacistName(data.shop.pharmacistName ?? "")
+      setPharmacistRegNo(data.shop.pharmacistRegNo ?? "")
+      setPanNo(data.shop.panNo ?? "")
     } catch {
       toast.error("Failed to load profile")
     } finally {
@@ -126,11 +134,15 @@ export default function SettingsPage() {
         name: shopName,
         address: shopAddress,
         phone: shopPhone,
+        ddaRegNo: ddaRegNo || undefined,
+        pharmacistName: pharmacistName || undefined,
+        pharmacistRegNo: pharmacistRegNo || undefined,
+        panNo: panNo || undefined,
       })
       setProfile((prev) =>
         prev ? { ...prev, shop: { ...prev.shop, ...updated } } : prev
       )
-      toast.success("Shop details updated")
+      toast.success("Pharmacy details updated")
     } catch (err: any) {
       toast.error(
         err?.response?.data?.message || "Failed to update shop details"
@@ -429,10 +441,10 @@ export default function SettingsPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Store className="h-5 w-5" />
-                Shop Information
+                Pharmacy Information
               </CardTitle>
               <CardDescription>
-                Update your business name, address, and contact number
+                DDA registration, pharmacist & PAN — printed on every invoice
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -481,13 +493,57 @@ export default function SettingsPage() {
 
                 <Separator />
 
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="ddaRegNo">DDA Registration No.</Label>
+                    <Input
+                      id="ddaRegNo"
+                      value={ddaRegNo}
+                      onChange={(e) => setDdaRegNo(e.target.value)}
+                      placeholder="e.g. DDA-12345"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="panNo">PAN / VAT No.</Label>
+                    <Input
+                      id="panNo"
+                      value={panNo}
+                      onChange={(e) => setPanNo(e.target.value)}
+                      placeholder="e.g. 123456789"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="pharmacistName">Pharmacist Name</Label>
+                    <Input
+                      id="pharmacistName"
+                      value={pharmacistName}
+                      onChange={(e) => setPharmacistName(e.target.value)}
+                      placeholder="Registered pharmacist"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="pharmacistRegNo">Pharmacist Reg. No.</Label>
+                    <Input
+                      id="pharmacistRegNo"
+                      value={pharmacistRegNo}
+                      onChange={(e) => setPharmacistRegNo(e.target.value)}
+                      placeholder="e.g. NPC-XXXX"
+                    />
+                  </div>
+                </div>
+
+                <Separator />
+
                 <Button type="submit" disabled={savingShop} className="w-full">
                   {savingShop ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   ) : (
                     <Save className="mr-2 h-4 w-4" />
                   )}
-                  Update Shop Details
+                  Update Pharmacy Details
                 </Button>
               </form>
             </CardContent>

@@ -47,7 +47,15 @@ type FormValues = {
   sellingPrice: number
   stock: number
   lowStockLimit: number
-  expiryDate: string
+  genericName: string
+  brandName: string
+  strength: string
+  dosageForm: string
+  packSize: number
+  manufacturer: string
+  requiresPrescription: boolean
+  schedule: string
+  rackLocation: string
 }
 
 const defaultValues: FormValues = {
@@ -58,7 +66,15 @@ const defaultValues: FormValues = {
   sellingPrice: 0,
   stock: 0,
   lowStockLimit: 0,
-  expiryDate: "",
+  genericName: "",
+  brandName: "",
+  strength: "",
+  dosageForm: "tablet",
+  packSize: 1,
+  manufacturer: "",
+  requiresPrescription: false,
+  schedule: "OTC",
+  rackLocation: "",
 }
 
 export default function AddProductSheet({
@@ -149,7 +165,15 @@ export default function AddProductSheet({
         sellingPrice: product.sellingPrice,
         stock: product.stock,
         lowStockLimit: product.lowStockLimit,
-        expiryDate: product.expiryDate || "",
+        genericName: product.genericName || "",
+        brandName: product.brandName || "",
+        strength: product.strength || "",
+        dosageForm: product.dosageForm || "tablet",
+        packSize: product.packSize || 1,
+        manufacturer: product.manufacturer || "",
+        requiresPrescription: !!product.requiresPrescription,
+        schedule: product.schedule || (product.requiresPrescription ? "Rx" : "OTC"),
+        rackLocation: product.rackLocation || "",
       })
       setPreview(product.imageUrl || "")
       setImageFile(null)
@@ -191,15 +215,23 @@ export default function AddProductSheet({
         sellingPrice: data.sellingPrice,
         stock: data.stock,
         lowStockLimit: data.lowStockLimit,
-        expiryDate: data.expiryDate || undefined,
+        genericName: data.genericName || undefined,
+        brandName: data.brandName || undefined,
+        strength: data.strength || undefined,
+        dosageForm: data.dosageForm || undefined,
+        packSize: data.packSize || 1,
+        manufacturer: data.manufacturer || undefined,
+        requiresPrescription: !!data.requiresPrescription,
+        schedule: data.requiresPrescription ? "Rx" : data.schedule || "OTC",
+        rackLocation: data.rackLocation || undefined,
       }
 
       if (product) {
         await updateProduct(product.id, payload, imageFile || undefined)
-        toast.success("Product updated successfully!")
+        toast.success("Medicine updated successfully!")
       } else {
         await createProduct(payload, imageFile || undefined)
-        toast.success("Product added successfully!")
+        toast.success("Medicine added successfully!")
       }
 
       await queryClient.invalidateQueries({ queryKey: ["products"] })
@@ -244,9 +276,9 @@ export default function AddProductSheet({
             <Package className="h-5 w-5" />
           </div>
           <div>
-            <SheetTitle>{product ? "Edit Product" : "Add Product"}</SheetTitle>
+            <SheetTitle>{product ? "Edit Medicine" : "Add Medicine"}</SheetTitle>
             <SheetDescription className="text-xs">
-              Fill in the details below
+              Generic, strength, pack & prescription details
             </SheetDescription>
           </div>
         </SheetHeader>
@@ -270,11 +302,11 @@ export default function AddProductSheet({
               Basic Info
             </h3>
 
-            <Field label="Product Name" error={errors.name?.message} required>
+            <Field label="Medicine Name" error={errors.name?.message} required>
               <Input
-                placeholder="e.g. Wai Wai Chicken Noodles"
+                placeholder="e.g. Paracetamol 500mg"
                 {...register("name", {
-                  required: "Product name is required",
+                  required: "Medicine name is required",
                   minLength: {
                     value: 2,
                     message: "Name must be at least 2 characters",
@@ -357,13 +389,78 @@ export default function AddProductSheet({
               </Field>
             </div>
 
-            {/* Expiry Date */}
-            <Field
-              label="Expiry Date (Optional)"
-              error={errors.expiryDate?.message}
-            >
-              <Input type="date" {...register("expiryDate")} />
+            {/* Pharmacy details — batch/expiry is tracked per purchase & batch entry */}
+            <div className="grid grid-cols-2 gap-4">
+              <Field label="Generic Name">
+                <Input
+                  placeholder="e.g. Paracetamol"
+                  {...register("genericName")}
+                />
+              </Field>
+              <Field label="Brand Name">
+                <Input placeholder="e.g. Crocin" {...register("brandName")} />
+              </Field>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <Field label="Strength">
+                <Input placeholder="e.g. 500mg" {...register("strength")} />
+              </Field>
+              <Field label="Dosage Form">
+                <select
+                  className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                  {...register("dosageForm")}
+                >
+                  {["tablet", "capsule", "syrup", "injection", "drops", "ointment", "other"].map((f) => (
+                    <option key={f} value={f}>
+                      {f}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <Field label="Pcs per Strip/Pack">
+                <Input
+                  type="number"
+                  min={1}
+                  step={1}
+                  placeholder="10"
+                  {...register("packSize", { valueAsNumber: true, min: 1 })}
+                />
+              </Field>
+              <Field label="Rack Location">
+                <Input placeholder="e.g. A-3" {...register("rackLocation")} />
+              </Field>
+            </div>
+
+            <Field label="Manufacturer">
+              <Input
+                placeholder="e.g. Deurali-Janta"
+                {...register("manufacturer")}
+              />
             </Field>
+
+            <div className="grid grid-cols-2 items-end gap-4">
+              <Field label="Schedule">
+                <select
+                  className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                  {...register("schedule")}
+                >
+                  <option value="OTC">OTC</option>
+                  <option value="Rx">Rx</option>
+                </select>
+              </Field>
+              <label className="flex cursor-pointer items-center gap-2 pb-2 text-sm font-medium">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 accent-primary"
+                  {...register("requiresPrescription")}
+                />
+                Requires prescription
+              </label>
+            </div>
 
             {/* Image upload */}
             <Field label="Product Image">
@@ -554,8 +651,8 @@ export default function AddProductSheet({
             {isSubmitting
               ? "Saving..."
               : product
-                ? "Update Product"
-                : "Add Product"}
+                ? "Update Medicine"
+                : "Add Medicine"}
           </Button>
         </div>
       </SheetContent>

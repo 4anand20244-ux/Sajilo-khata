@@ -53,6 +53,9 @@ export class ProductsService {
       stockFilter?: string;
       sortBy?: string;
       sortOrder?: "ASC" | "DESC";
+      schedule?: string;
+      requiresPrescription?: string;
+      dosageForm?: string;
     },
   ) {
     const page = Number(filters.page) || 1;
@@ -68,13 +71,29 @@ export class ProductsService {
         `
     (
       LOWER(product.name) LIKE LOWER(:search)
+      OR LOWER(product.genericName) LIKE LOWER(:search)
+      OR LOWER(product.brandName) LIKE LOWER(:search)
+      OR LOWER(product.manufacturer) LIKE LOWER(:search)
       OR product.barcode = :exactBarcode
     )
   `,
         {
           search: `%${filters.search}%`,
+          exactBarcode: filters.search,
         },
       );
+    }
+
+    if (filters.schedule) {
+      qb.andWhere("product.schedule = :schedule", { schedule: filters.schedule });
+    }
+
+    if (filters.requiresPrescription === 'true' || filters.requiresPrescription === 'false') {
+      qb.andWhere("product.requiresPrescription = :rx", { rx: filters.requiresPrescription === 'true' });
+    }
+
+    if (filters.dosageForm) {
+      qb.andWhere("product.dosageForm = :dosageForm", { dosageForm: filters.dosageForm });
     }
 
     if (filters.category) {
@@ -154,8 +173,9 @@ export class ProductsService {
       (sum, p) => sum + Number(p.purchasePrice) * p.stock,
       0,
     );
+    const rxCount = products.filter((p) => p.requiresPrescription).length;
 
-    return { total, lowStock, expiringSoon: 0, categories, stockValue };
+    return { total, lowStock, expiringSoon: 0, categories, stockValue, rxCount, otcCount: total - rxCount };
   }
 
   async findOne(id: number, shopId: number) {

@@ -1,6 +1,7 @@
 import {
   Controller,
-  Get
+  Get,
+  Query,
 } from "@nestjs/common";
 
 
@@ -128,5 +129,13 @@ export class DashboardController {
   @Get("ai-insights")
   aiInsights(@CurrentUser() user: any) {
     return this.insightsService.getInsights(user.shopId);
+  }
+
+  // =====================================
+  // PHARMACY: EXPIRY ANALYTICS
+  // =====================================
+  @Get("expiry-analytics")
+  expiryAnalytics(@CurrentUser() user: any, @Query("days") days?: string) {
+    return this.dashboardService.expiryAnalytics(user.shopId, days ? Number(days) : 90);
   }
 }

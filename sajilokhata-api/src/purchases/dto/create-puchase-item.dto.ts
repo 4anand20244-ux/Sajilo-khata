@@ -1,7 +1,10 @@
 import { Type } from "class-transformer";
 import {
+    IsDateString,
     IsNumber,
-    IsPositive
+    IsOptional,
+    IsPositive,
+    IsString,
 } from "class-validator";
 
 export class CreatePurchaseItemDto {
@@ -17,4 +20,17 @@ export class CreatePurchaseItemDto {
     @Type(() => Number)
     @IsNumber()
     unitPrice: number;
+
+    // ── Pharmacy batch (optional; when present a medicine batch row is created) ──
+    @IsOptional()
+    @IsString()
+    batchNo?: string;
+
+    @IsOptional()
+    @IsDateString()
+    mfgDate?: string;
+
+    @IsOptional()
+    @IsDateString()
+    expiryDate?: string;
 }

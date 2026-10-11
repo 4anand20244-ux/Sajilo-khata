@@ -161,7 +161,7 @@ export class AdminService {
             : now;
 
         shop.expiresAt = new Date(baseDate.getTime() + durationDays * 24 * 60 * 60 * 1000);
-        if (plan) shop.plan = plan;
+        if (plan === 'trial' || plan === 'pro') shop.plan = plan;
 
         await this.shopRepo.save(shop);
         return { message: `Shop extended by ${durationDays} days`, expiresAt: shop.expiresAt };

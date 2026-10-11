@@ -11,6 +11,7 @@ import { Brackets, Repository } from "typeorm";
 import { Transactional } from "typeorm-transactional";
 import { Customer } from "../customers/entities";
 import { KhataTransaction } from "../khata-transactions/entities";
+import { MedicineBatch } from "../medicine-batches/entities";
 import { Product } from "../products/entities";
 import { Shop } from "../shops/entities";
 import { StockMovement } from "../stock-movements/entities";
@@ -44,6 +45,9 @@ export class SalesService {
 
         @InjectRepository(KhataTransaction)
         private khataRepo: Repository<KhataTransaction>,
+
+        @InjectRepository(MedicineBatch)
+        private batchRepo: Repository<MedicineBatch>,
 
         private readonly auditLogService: AuditLogService,
     ) { }
@@ -91,6 +95,128 @@ export class SalesService {
                 );
             }
 
+            if ((item as any).batchNo) {
+                // Explicit batch requested from POS — validate it has stock and is not expired.
+                const today = new Date().toISOString().split('T')[0];
+                const batch = await this.batchRepo.findOne({
+                    where: {
+                        product: { id: product.id },
+                        shop: { id: shopId },
+                        batchNo: (item as any).batchNo,
+                    },
+                });
+                if (!batch) {
+                    throw new NotFoundException(
+                        `Batch ${(item as any).batchNo} not found for ${product.name}`,
+                    );
+                }
+                if (batch.expiryDate && batch.expiryDate < today) {
+                    throw new BadRequestException(
+                        `${product.name} batch ${batch.batchNo} is expired (${batch.expiryDate}) and cannot be sold`,
+                    );
+                }
+                if (batch.quantity < item.quantity) {
+                    throw new BadRequestException(
+                        `${product.name} batch ${batch.batchNo} has only ${batch.quantity} pcs in stock`,
+                    );
+                }
+                batch.quantity -= item.quantity;
+                await this.batchRepo.save(batch);
+
+                const itemSubtotal = item.unitPrice * item.quantity;
+                subtotal += itemSubtotal;
+                const profit =
+                    (item.unitPrice - Number(product.purchasePrice)) *
+                    item.quantity;
+                const saleItem = this.saleItemRepo.create({
+                    product: { id: product.id } as Product,
+                    quantity: item.quantity,
+                    unitPrice: item.unitPrice,
+                    purchasePrice: product.purchasePrice,
+                    subtotal: itemSubtotal,
+                    profit,
+                    batchNo: batch.batchNo,
+                    expiryDate: batch.expiryDate,
+                });
+                saleItems.push(saleItem);
+
+                product.stock -= item.quantity;
+                await this.productRepo.save(product);
+
+                await this.stockMovementRepo.save({
+                    shop: { id: shopId } as Shop,
+                    product: { id: product.id } as Product,
+                    type: "out",
+                    quantity: item.quantity,
+                    referenceType: "sale",
+                });
+                continue;
+            }
+
+            // FEFO: consume oldest-expiring batches first (skip expired).
+            // Falls back to unbatched (legacy) stock when batch qty is short.
+            const today = new Date().toISOString().split('T')[0];
+            const batches = await this.batchRepo.find({
+                where: { product: { id: product.id }, shop: { id: shopId } },
+                order: { expiryDate: 'ASC' },
+            });
+            const usable = batches.filter(
+                (b) => b.quantity > 0 && (!b.expiryDate || b.expiryDate >= today),
+            );
+            const hasBatches = batches.length > 0;
+
+            if (hasBatches) {
+                if (Number(product.stock) < item.quantity) {
+                    throw new BadRequestException(
+                        `${product.name} has only ${product.stock} pcs in stock`,
+                    );
+                }
+                // Consume FEFO batches first; remainder comes from unbatched stock.
+                let remaining = item.quantity;
+                let firstBatch: MedicineBatch | null = null;
+                for (const b of usable) {
+                    if (remaining <= 0) break;
+                    if (!firstBatch) firstBatch = b;
+                    const take = Math.min(b.quantity, remaining);
+                    b.quantity -= take;
+                    remaining -= take;
+                    await this.batchRepo.save(b);
+                }
+
+                const itemSubtotal = item.unitPrice * item.quantity;
+                subtotal += itemSubtotal;
+
+                const profit =
+                    (item.unitPrice - Number(product.purchasePrice)) *
+                    item.quantity;
+
+                const saleItem = this.saleItemRepo.create({
+                    product: { id: product.id } as Product,
+                    quantity: item.quantity,
+                    unitPrice: item.unitPrice,
+                    purchasePrice: product.purchasePrice,
+                    subtotal: itemSubtotal,
+                    profit,
+                    batchNo: firstBatch?.batchNo,
+                    expiryDate: firstBatch?.expiryDate,
+                });
+
+                saleItems.push(saleItem);
+
+                product.stock -= item.quantity;
+                await this.productRepo.save(product);
+
+                await this.stockMovementRepo.save({
+                    shop: { id: shopId } as Shop,
+                    product: { id: product.id } as Product,
+                    type: "out",
+                    quantity: item.quantity,
+                    referenceType: "sale",
+                });
+                continue;
+            }
+
+            // Legacy product without batches — fall back to product.stock.
             if (product.stock < item.quantity) {
                 throw new BadRequestException(
                     `${product.name} stock is insufficient`,

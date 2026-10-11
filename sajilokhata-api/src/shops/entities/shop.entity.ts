@@ -29,6 +29,19 @@ export class Shop {
     @Column()
     phone: string;
 
+    // ── Pharmacy (Nepal DDA compliance, V1 basic) ──
+    @Column({ nullable: true })
+    ddaRegNo: string;
+
+    @Column({ nullable: true })
+    pharmacistName: string;
+
+    @Column({ nullable: true })
+    pharmacistRegNo: string;
+
+    @Column({ nullable: true })
+    panNo: string;
+
     @OneToMany(() => User, (user) => user.shop)
     users: User[];
 

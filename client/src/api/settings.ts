@@ -14,6 +14,10 @@ export interface UserProfile {
     plan: "trial" | "pro"
     expiresAt: string | null
     createdAt: string
+    ddaRegNo?: string | null
+    pharmacistName?: string | null
+    pharmacistRegNo?: string | null
+    panNo?: string | null
   }
 }
 
@@ -39,6 +43,10 @@ export async function updateShop(data: {
   name?: string
   address?: string
   phone?: string
+  ddaRegNo?: string
+  pharmacistName?: string
+  pharmacistRegNo?: string
+  panNo?: string
 }) {
   const res = await api.patch("/shops", data)
   return res.data.data

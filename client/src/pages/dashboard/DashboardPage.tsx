@@ -12,6 +12,7 @@ import TopProducts        from "@/components/dashboard/TopProducts";
 import ExpenseBreakdown   from "@/components/dashboard/ExpenseBreakdown";
 import InventoryStatus    from "@/components/dashboard/InventoryStatus";
 import StatsRow from "@/components/dashboard/StatsRow";
+import ExpiryAlert from "@/components/dashboard/ExpiryAlert";
 import AiInsightsCard from "@/components/dashboard/AiInsightsCard";
 import { fetchProfile } from "@/components/dashboard/data";
 
@@ -40,7 +41,7 @@ export default function DashboardPage() {
             {userName ? `Good ${getGreeting()}, ${userName} 👋` : `Good ${getGreeting()} 👋`}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Here's what's happening in your shop today, {today}
+            Here's what's happening in your pharmacy today, {today}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -58,6 +59,11 @@ export default function DashboardPage() {
       {/* Stats */}
       <div className="mt-4">
         <StatsRow />
+      </div>
+
+      {/* Pharmacy: expiry alert */}
+      <div className="mt-4">
+        <ExpiryAlert />
       </div>
 
       {/* AI Insights */}

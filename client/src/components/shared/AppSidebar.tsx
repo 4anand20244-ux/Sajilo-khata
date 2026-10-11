@@ -14,6 +14,7 @@ import {
   BarChart3,
   BookOpen,
   Bot,
+  CalendarClock,
   Crown,
   DollarSign,
   LayoutDashboard,
@@ -36,9 +37,14 @@ const items = [
     url: "/dashboard",
   },
   {
-    title: "Inventory",
+    title: "Medicines",
     icon: Package,
     url: "/dashboard/inventory",
+  },
+  {
+    title: "Expiry",
+    icon: CalendarClock,
+    url: "/dashboard/expiry",
   },
   {
     title: "Category",
@@ -61,7 +67,7 @@ const items = [
     url: "/dashboard/sales",
   },
   {
-    title: "Customers",
+    title: "Patients",
     icon: Users,
     url: "/dashboard/customers",
   },
@@ -138,10 +144,10 @@ export function AppSidebar() {
           </div>
 
           <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-            <span className="font-display text-sm font-bold">Sajilo Khata</span>
+            <span className="font-display text-sm font-bold">Sajilo Pharmacy</span>
 
             <span className="text-xs text-muted-foreground">
-              Business Suite
+              Pharmacy Suite
             </span>
           </div>
         </div>
@@ -209,7 +215,7 @@ export function AppSidebar() {
       {/* FOOTER */}
       <SidebarFooter className="border-t border-sidebar-border p-3">
         <div className="rounded-xl bg-sidebar-accent p-3 text-xs text-sidebar-foreground/80 group-data-[collapsible=icon]:hidden">
-          Sajilo khata v1.0
+          Sajilo Pharmacy v1.0
         </div>
       </SidebarFooter>
     </Sidebar>

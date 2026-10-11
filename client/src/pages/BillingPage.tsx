@@ -71,6 +71,7 @@ export default function BillingPage() {
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0)
   const total = subtotal - discount + tax
+  const hasRx = cart.some((i) => (i as any).requiresPrescription)
 
   const handleCompleteSale = async () => {
     if (cart.length === 0) {
@@ -120,7 +121,7 @@ export default function BillingPage() {
   }
 
   return (
-    <AppShell title="New Sale" subtitle="POS Billing System">
+    <AppShell title="New Sale" subtitle="Pharmacy POS — batch & expiry tracked (FEFO)">
       {/* Toolbar row — outside the grid */}
       <div className="mb-4 flex justify-end">
         <button
@@ -131,6 +132,13 @@ export default function BillingPage() {
           Scan with Phone
         </button>
       </div>
+
+      {hasRx && (
+        <div className="mb-4 rounded-lg border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-800">
+          This sale contains <strong>Rx (prescription)</strong> medicines. Please
+          verify the patient's prescription before completing the sale.
+        </div>
+      )}
 
       <ScannerPairing
         open={showScanner}
@@ -147,7 +155,7 @@ export default function BillingPage() {
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search products..."
+                placeholder="Search medicines — generic, brand, manufacturer…"
                 className="pl-9"
               />
             </div>
@@ -161,6 +169,7 @@ export default function BillingPage() {
                     name: p.name,
                     price: p.sellingPrice,
                     img: p.imageUrl,
+                    requiresPrescription: !!(p as any).requiresPrescription,
                   })
                 )
               }

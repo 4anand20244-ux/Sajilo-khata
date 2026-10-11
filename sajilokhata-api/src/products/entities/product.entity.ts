@@ -9,6 +9,7 @@ import {
     UpdateDateColumn,
 } from 'typeorm';
 import { Category } from '../../categories/entities';
+import { MedicineBatch } from '../../medicine-batches/entities';
 import { PurchaseItem } from '../../purchases/entities';
 import { SaleItem } from '../../sales/entities';
 import { Shop } from '../../shops/entities';
@@ -27,6 +28,39 @@ export class Product {
 
     @Column()
     name: string;
+
+    // ── Pharmacy medicine master (V1) ──
+    // Display name stays in `name` (e.g. "Paracetamol 500mg").
+    // These extra fields power search, POS display, invoice & expiry logic.
+    // All nullable/optional so existing general-store rows keep working.
+    @Column({ nullable: true })
+    genericName: string;
+
+    @Column({ nullable: true })
+    brandName: string;
+
+    @Column({ nullable: true })
+    strength: string; // e.g. "500mg", "250mg/5ml"
+
+    @Column({ type: 'varchar', default: 'tablet' })
+    dosageForm: string; // tablet|capsule|syrup|injection|drops|ointment|other
+
+    // Units per strip/pack. Base stock unit is always pcs/tablets.
+    // e.g. packSize=10 means 1 strip = 10 pcs. packSize=1 = sold per pc.
+    @Column({ type: 'int', default: 1 })
+    packSize: number;
+
+    @Column({ nullable: true })
+    manufacturer: string;
+
+    @Column({ default: false })
+    requiresPrescription: boolean;
+
+    @Column({ type: 'varchar', default: 'OTC' })
+    schedule: string; // OTC|Rx
+
+    @Column({ nullable: true })
+    rackLocation: string;
 
     // @Column()
     // sku: string;
@@ -73,6 +107,9 @@ export class Product {
 
     @OneToMany(() => StockMovement, (movement) => movement.product)
     stockMovements: StockMovement[];
+
+    @OneToMany(() => MedicineBatch, (batch) => batch.product)
+    batches: MedicineBatch[];
 
     @CreateDateColumn()
     createdAt: Date;

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { MedicineBatch } from '../medicine-batches/entities';
 import { Product } from '../products/entities';
 import { Shop } from '../shops/entities';
 import { StockMovement } from '../stock-movements/entities';
@@ -9,7 +10,7 @@ import { PurchasesController } from './purchases.controller';
 import { PurchasesService } from './purchases.service';
 
 @Module({
-  imports: [ProductsModule, TypeOrmModule.forFeature([Purchase, PurchaseItem, Product, Shop, StockMovement])], // Add your entities here
+  imports: [ProductsModule, TypeOrmModule.forFeature([Purchase, PurchaseItem, Product, Shop, StockMovement, MedicineBatch])], // Add your entities here
   providers: [PurchasesService],
   controllers: [PurchasesController],
   exports: [PurchasesService],

@@ -118,11 +118,16 @@ export class InvoicesService {
     doc
       .fontSize(14)
       .text(
-        sale.shop.name || "SHOP",
+        sale.shop.name || "PHARMACY",
         {
           align: "center",
         },
       );
+
+    const shop: any = sale.shop ?? {};
+    doc.fontSize(8);
+    if (shop.ddaRegNo) doc.text(`DDA: ${shop.ddaRegNo}`, { align: 'center' });
+    if (shop.pharmacistName) doc.text(`Ph: ${shop.pharmacistName}`, { align: 'center' });
 
     doc.text(
       "------------------------------",
@@ -148,6 +153,8 @@ export class InvoicesService {
 
     for (const item of sale.items) {
       doc.text(item.product.name);
+      const it: any = item;
+      if (it.batchNo) doc.text(`Batch ${it.batchNo}${it.expiryDate ? ` Exp ${it.expiryDate}` : ''}`);
 
       doc.text(
         `${item.quantity} x ${item.unitPrice} = ${item.subtotal}`,

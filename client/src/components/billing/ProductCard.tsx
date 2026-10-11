@@ -25,7 +25,19 @@ export function ProductCard({ product, onAdd }: Props) {
         </div>
 
         <div>
-          <p className="truncate font-medium">{product.name}</p>
+          <div className="flex items-center gap-1">
+            <p className="truncate font-medium">{product.name}</p>
+            {(product.requiresPrescription || product.schedule === "Rx") && (
+              <span className="rounded bg-destructive/10 px-1 text-[10px] font-bold text-destructive">
+                Rx
+              </span>
+            )}
+          </div>
+          {(product.genericName || product.strength) && (
+            <p className="truncate text-xs text-muted-foreground">
+              {[product.genericName, product.strength].filter(Boolean).join(" · ")}
+            </p>
+          )}
           <p className="mt-1 text-lg font-bold">Rs {product.sellingPrice}</p>
         </div>
       </div>
