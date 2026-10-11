@@ -5,10 +5,8 @@ import {
     NotFoundException,
 } from "@nestjs/common";
 
-import { InjectRepository } from "@nestjs/typeorm";
-import { Brackets, Repository } from "typeorm";
-
-import { Transactional } from "typeorm-transactional";
+import { InjectDataSource, InjectRepository } from "@nestjs/typeorm";
+import { Brackets, DataSource, Repository } from "typeorm";
 import { Customer } from "../customers/entities";
 import { KhataTransaction } from "../khata-transactions/entities";
 import { MedicineBatch } from "../medicine-batches/entities";
@@ -54,14 +52,28 @@ export class SalesService {
         private rxRepo: Repository<Prescription>,
 
         private readonly auditLogService: AuditLogService,
+
+        @InjectDataSource()
+        private readonly dataSource: DataSource,
     ) { }
 
     // =========================
     // CREATE SALE
     // =========================
-    @Transactional()
     async create(dto: CreateSaleDto, shopId: number, userId: number) {
-        const shop = await this.shopRepo.findOne({
+        // Atomic on both Postgres (online) and SQLite (offline .exe)
+        return this.dataSource.transaction(async (m) => {
+        const shopRepo = m.getRepository(Shop);
+        const productRepo = m.getRepository(Product);
+        const customerRepo = m.getRepository(Customer);
+        const saleRepo = m.getRepository(Sale);
+        const saleItemRepo = m.getRepository(SaleItem);
+        const stockMovementRepo = m.getRepository(StockMovement);
+        const khataRepo = m.getRepository(KhataTransaction);
+        const batchRepo = m.getRepository(MedicineBatch);
+        const rxRepo = m.getRepository(Prescription);
+
+        const shop = await shopRepo.findOne({
             where: { id: shopId },
         });
 
@@ -70,7 +82,7 @@ export class SalesService {
         let customer: Customer | null = null;
 
         if (dto.customerId) {
-            const found = await this.customerRepo.findOne({
+            const found = await customerRepo.findOne({
                 where: {
                     id: dto.customerId,
                     shop: { id: shopId },
@@ -85,7 +97,7 @@ export class SalesService {
         // ── Pharmacy: validate prescription (if supplied) ──
         let prescription: Prescription | null = null;
         if (dto.prescriptionId) {
-            prescription = await this.rxRepo.findOne({
+            prescription = await rxRepo.findOne({
                 where: { id: dto.prescriptionId, shop: { id: shopId } },
             });
             if (!prescription) throw new NotFoundException("Prescription not found for this shop");
@@ -102,7 +114,7 @@ export class SalesService {
 
         // ── Pharmacy: Rx medicines legally require a prescription (DDA) ──
         for (const item of dto.items) {
-            const p = await this.productRepo.findOne({
+            const p = await productRepo.findOne({
                 where: { id: item.productId, shop: { id: shopId } },
                 select: { id: true, requiresPrescription: true, schedule: true, name: true } as any,
             });
@@ -117,7 +129,7 @@ export class SalesService {
         }
 
         for (const item of dto.items) {
-            const product = await this.productRepo.findOne({
+            const product = await productRepo.findOne({
                 where: {
                     id: item.productId,
                     shop: { id: shopId },
@@ -133,7 +145,7 @@ export class SalesService {
             if ((item as any).batchNo) {
                 // Explicit batch requested from POS — validate it has stock and is not expired.
                 const today = new Date().toISOString().split('T')[0];
-                const batch = await this.batchRepo.findOne({
+                const batch = await batchRepo.findOne({
                     where: {
                         product: { id: product.id },
                         shop: { id: shopId },
@@ -156,14 +168,14 @@ export class SalesService {
                     );
                 }
                 batch.quantity -= item.quantity;
-                await this.batchRepo.save(batch);
+                await batchRepo.save(batch);
 
                 const itemSubtotal = item.unitPrice * item.quantity;
                 subtotal += itemSubtotal;
                 const profit =
                     (item.unitPrice - Number(product.purchasePrice)) *
                     item.quantity;
-                const saleItem = this.saleItemRepo.create({
+                const saleItem = saleItemRepo.create({
                     product: { id: product.id } as Product,
                     quantity: item.quantity,
                     unitPrice: item.unitPrice,
@@ -176,9 +188,9 @@ export class SalesService {
                 saleItems.push(saleItem);
 
                 product.stock -= item.quantity;
-                await this.productRepo.save(product);
+                await productRepo.save(product);
 
-                await this.stockMovementRepo.save({
+                await stockMovementRepo.save({
                     shop: { id: shopId } as Shop,
                     product: { id: product.id } as Product,
                     type: "out",
@@ -191,7 +203,7 @@ export class SalesService {
             // FEFO: consume oldest-expiring batches first (skip expired).
             // Falls back to unbatched (legacy) stock when batch qty is short.
             const today = new Date().toISOString().split('T')[0];
-            const batches = await this.batchRepo.find({
+            const batches = await batchRepo.find({
                 where: { product: { id: product.id }, shop: { id: shopId } },
                 order: { expiryDate: 'ASC' },
             });
@@ -215,7 +227,7 @@ export class SalesService {
                     const take = Math.min(b.quantity, remaining);
                     b.quantity -= take;
                     remaining -= take;
-                    await this.batchRepo.save(b);
+                    await batchRepo.save(b);
                 }
 
                 const itemSubtotal = item.unitPrice * item.quantity;
@@ -225,7 +237,7 @@ export class SalesService {
                     (item.unitPrice - Number(product.purchasePrice)) *
                     item.quantity;
 
-                const saleItem = this.saleItemRepo.create({
+                const saleItem = saleItemRepo.create({
                     product: { id: product.id } as Product,
                     quantity: item.quantity,
                     unitPrice: item.unitPrice,
@@ -239,9 +251,9 @@ export class SalesService {
                 saleItems.push(saleItem);
 
                 product.stock -= item.quantity;
-                await this.productRepo.save(product);
+                await productRepo.save(product);
 
-                await this.stockMovementRepo.save({
+                await stockMovementRepo.save({
                     shop: { id: shopId } as Shop,
                     product: { id: product.id } as Product,
                     type: "out",
@@ -265,7 +277,7 @@ export class SalesService {
                 (item.unitPrice - Number(product.purchasePrice)) *
                 item.quantity;
 
-            const saleItem = this.saleItemRepo.create({
+            const saleItem = saleItemRepo.create({
                 product: { id: product.id } as Product,
                 quantity: item.quantity,
                 unitPrice: item.unitPrice,
@@ -277,9 +289,9 @@ export class SalesService {
             saleItems.push(saleItem);
 
             product.stock -= item.quantity;
-            await this.productRepo.save(product);
+            await productRepo.save(product);
 
-            await this.stockMovementRepo.save({
+            await stockMovementRepo.save({
                 shop: { id: shopId } as Shop,
                 product: { id: product.id } as Product,
                 type: "out",
@@ -304,7 +316,7 @@ export class SalesService {
 
         const invoiceNumber = `INV-${Date.now()}`;
 
-        const sale = this.saleRepo.create({
+        const sale = saleRepo.create({
             shop: { id: shopId } as Shop,
             user: { id: userId } as User,
 
@@ -330,10 +342,10 @@ export class SalesService {
             items: saleItems,
         });
 
-        const savedSale = await this.saleRepo.save(sale);
+        const savedSale = await saleRepo.save(sale);
 
         if (customer && dueAmount > 0) {
-            await this.khataRepo.save({
+            await khataRepo.save({
                 shop: { id: shopId } as Shop,
                 customer: { id: customer.id } as Customer,
                 type: "credit",
@@ -363,6 +375,7 @@ export class SalesService {
         }).catch((err) => this.logger.error('Audit log failed', err));
 
         return savedSale;
+        });
     }
 
     // =========================
@@ -563,8 +576,13 @@ export class SalesService {
     // =========================
     // DELETE SALE (RESTORE STOCK)
     // =========================
-    @Transactional()
     async remove(id: number, shopId: number) {
+        return this.dataSource.transaction(async (m) => {
+        const productRepo = m.getRepository(Product);
+        const stockMovementRepo = m.getRepository(StockMovement);
+        const khataRepo = m.getRepository(KhataTransaction);
+        const saleRepo = m.getRepository(Sale);
+
         const sale = await this.findOne(id, shopId);
 
         const oldValues = {
@@ -579,16 +597,16 @@ export class SalesService {
         };
 
         for (const item of sale.items) {
-            const product = await this.productRepo.findOne({
+            const product = await productRepo.findOne({
                 where: { id: item.product.id },
             });
 
             if (!product) continue;
 
             product.stock += item.quantity;
-            await this.productRepo.save(product);
+            await productRepo.save(product);
 
-            await this.stockMovementRepo.save({
+            await stockMovementRepo.save({
                 shop: { id: shopId } as Shop,
                 product: { id: product.id } as Product,
                 type: "in",
@@ -598,9 +616,9 @@ export class SalesService {
         }
 
         // Remove related khata credit entries tied to this sale, if any
-        await this.khataRepo.delete({ sale: { id: sale.id } });
+        await khataRepo.delete({ sale: { id: sale.id } });
 
-        await this.saleRepo.remove(sale);
+        await saleRepo.remove(sale);
 
         this.auditLogService.log({
             shopId,
@@ -612,5 +630,6 @@ export class SalesService {
         }).catch((err) => this.logger.error('Audit log failed', err));
 
         return { message: 'Sale deleted' };
+        });
     }
 }

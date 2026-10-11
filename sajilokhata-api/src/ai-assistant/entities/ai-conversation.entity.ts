@@ -27,7 +27,8 @@ export class AiConversation {
   @Column()
   title: string;
 
-  @Column({ type: "jsonb", default: "[]" })
+  // simple-json works on both Postgres (online) and SQLite (offline .exe)
+  @Column({ type: "simple-json", nullable: true })
   messages: { role: string; content: string; chart?: any; pendingAction?: any; options?: string[] }[];
 
   @CreateDateColumn({ name: "created_at" })

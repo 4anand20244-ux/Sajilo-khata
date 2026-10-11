@@ -49,10 +49,11 @@ export class AuditLog {
     @Column({ type: 'text', nullable: true })
     description: string | null;
 
-    @Column({ name: 'old_values', type: 'jsonb', nullable: true })
+    // simple-json works on both Postgres (online) and SQLite (offline .exe)
+    @Column({ name: 'old_values', type: 'simple-json', nullable: true })
     oldValues: Record<string, any> | null;
 
-    @Column({ name: 'new_values', type: 'jsonb', nullable: true })
+    @Column({ name: 'new_values', type: 'simple-json', nullable: true })
     newValues: Record<string, any> | null;
 
     @Column({ name: 'ip_address', type: 'varchar', nullable: true })

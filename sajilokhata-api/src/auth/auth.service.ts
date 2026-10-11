@@ -1,9 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { InjectRepository } from '@nestjs/typeorm';
+import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcrypt';
-import { Repository } from 'typeorm';
-import { Transactional } from 'typeorm-transactional';
+import { DataSource, Repository } from 'typeorm';
+import { OFFLINE } from '../common/offline';
 import { Shop } from '../shops/entities';
 import { User } from '../users/entities';
 import { LoginDto, RegisterDto } from './dto';
@@ -23,6 +23,9 @@ export class AuthService {
         private jwtService: JwtService,
 
         private readonly auditLogService: AuditLogService,
+
+        @InjectDataSource()
+        private readonly dataSource: DataSource,
     ) { }
     generateToken(user: User) {
         return this.jwtService.sign({
@@ -33,51 +36,60 @@ export class AuthService {
         });
     }
 
-    // 🟢 REGISTER SHOP + OWNER
-    @Transactional()
+    // 🟢 REGISTER SHOP + OWNER (atomic in both online + offline modes)
     async register(dto: RegisterDto) {
         const hashedPassword = await bcrypt.hash(dto.password, 10);
 
-        // 1. Create Shop
-        const shop = this.shopRepo.create({
-            name: dto.shopName,
-            address: dto.shopAddress,
-            phone: dto.shopPhone,
-            plan: 'trial',
-            expiresAt: new Date(
-                Date.now() + 7 * 24 * 60 * 60 * 1000
-            ),
+        return this.dataSource.transaction(async (m) => {
+            const shopRepo = m.getRepository(Shop);
+            const userRepo = m.getRepository(User);
+
+            // Offline .exe = one pharmacy per install.
+            if (OFFLINE) {
+                const existing = await shopRepo.count();
+                if (existing > 0) {
+                    throw new Error('This computer already has a pharmacy registered');
+                }
+            }
+            // 1. Create Shop (offline installs are lifetime, not trial)
+            const shop = shopRepo.create({
+                name: dto.shopName,
+                address: dto.shopAddress,
+                phone: dto.shopPhone,
+                plan: OFFLINE ? 'pro' : 'trial',
+                expiresAt: OFFLINE
+                    ? new Date(Date.now() + 100 * 365 * 24 * 60 * 60 * 1000)
+                    : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+            });
+
+            const savedShop = await shopRepo.save(shop);
+
+            // 2. Create User (OWNER)
+            const user = userRepo.create({
+                email: dto.email,
+                name: dto.name,
+                password: hashedPassword,
+                shop: savedShop,
+                role: 'owner',
+            });
+
+            const savedUser = await userRepo.save(user);
+
+            return {
+                user: {
+                    id: savedUser.id,
+                    email: savedUser.email,
+                    name: savedUser.name,
+                    role: savedUser.role,
+                },
+                shop: {
+                    id: savedShop.id,
+                    name: savedShop.name,
+                    plan: savedShop.plan,
+                    expiresAt: savedShop.expiresAt,
+                },
+            };
         });
-
-        const savedShop = await this.shopRepo.save(shop);
-
-        // 2. Create User (OWNER)
-        const user = this.userRepo.create({
-            email: dto.email,
-            name: dto.name,
-            password: hashedPassword,
-            shop: savedShop,
-            role: 'owner',
-        });
-
-        const savedUser = await this.userRepo.save(user);
-
-        // const accessToken = this.generateToken(savedUser);
-
-        return {
-            user: {
-                id: savedUser.id,
-                email: savedUser.email,
-                name: savedUser.name,
-                role: savedUser.role,
-            },
-            shop: {
-                id: savedShop.id,
-                name: savedShop.name,
-                plan: savedShop.plan,
-                expiresAt: savedShop.expiresAt,
-            },
-        };
     }
 
     // login

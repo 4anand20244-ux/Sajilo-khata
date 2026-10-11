@@ -2,9 +2,9 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { ServeStaticModule } from '@nestjs/serve-static';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { DataSource } from 'typeorm';
-import { addTransactionalDataSource } from 'typeorm-transactional';
+import { join } from 'path';
 import { AiAssistantModule } from './ai-assistant/ai-assistant.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -13,12 +13,15 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { RolesGuard } from './auth/guards/roles.guard';
 import { SubscriptionGuard } from './auth/guards/subscription.guard';
 import { CategoriesModule } from './categories/categories.module';
+import { OFFLINE, dataDir } from './common/offline';
 import { CustomersModule } from './customers/customers.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { ExpensesModule } from './expenses/expenses.module';
 import { ImagekitModule } from './imagekit/imagekit.module';
 import { InvoicesModule } from './invoices/invoices.module';
 import { KhataTransactionsModule } from './khata-transactions/khata-transactions.module';
+import { LicenseGuard } from './license/license.guard';
+import { LicenseModule } from './license/license.module';
 import { MedicineBatchesModule } from './medicine-batches/medicine-batches.module';
 import { PrescriptionsModule } from './prescriptions/prescriptions.module';
 import { SupplierReturnsModule } from './supplier-returns/supplier-returns.module';
@@ -44,19 +47,24 @@ import { AdminModule } from './admin/admin.module';
       envFilePath: '.env',
     }),
 
-    TypeOrmModule.forRootAsync({          //  switched to async
+    TypeOrmModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        url: configService.getOrThrow<string>('DATABASE_URL'),
-        autoLoadEntities: true,
-        synchronize: true,
-      }),
-      dataSourceFactory: async (options) => {  // registers DataSource for @Transactional()
-        if (!options) throw new Error('TypeORM DataSource options are undefined');
-        const dataSource = await new DataSource(options).initialize();
-        return addTransactionalDataSource(dataSource);
-      },
+      // Offline .exe → local SQLite file; online → Postgres.
+      // Transactions use DataSource.transaction (works on both drivers).
+      useFactory: (configService: ConfigService) =>
+        OFFLINE
+          ? {
+              type: 'better-sqlite3',
+              database: join(dataDir(), 'sajilo-pharmacy.db'),
+              autoLoadEntities: true,
+              synchronize: true,
+            }
+          : {
+              type: 'postgres',
+              url: configService.getOrThrow<string>('DATABASE_URL'),
+              autoLoadEntities: true,
+              synchronize: true,
+            },
     }),
 
     AuthModule,
@@ -76,20 +84,36 @@ import { AdminModule } from './admin/admin.module';
     DashboardModule,
     InvoicesModule,
     CategoriesModule,
-    AiAssistantModule,
+    // Offline .exe ships without the cloud AI module (no internet needed).
+    ...(OFFLINE ? [] : [AiAssistantModule]),
     PaymentModule,
+    LicenseModule,
     TypeOrmModule.forFeature([Shop]),
     PosSessionsModule,
     ScanModule,
     StaffModule,
     AuditLogModule,
     AdminModule,
+    // Offline .exe: serve the built React app + local uploads from disk.
+    ...(OFFLINE
+      ? [
+          ServeStaticModule.forRoot({
+            rootPath: process.env.OFFLINE_CLIENT_DIR || join(__dirname, '..', 'client'),
+            exclude: ['/api*'],
+          }),
+          ServeStaticModule.forRoot({
+            rootPath: join(dataDir(), 'uploads'),
+            serveRoot: '/uploads',
+          }),
+        ]
+      : []),
   ],
   controllers: [AppController],
   providers: [AppService
     ,
     { provide: APP_GUARD, useClass: JwtAuthGuard },
-    { provide: APP_GUARD, useClass: SubscriptionGuard },
+    // Offline .exe → lifetime license check; online → subscription check.
+    { provide: APP_GUARD, useClass: OFFLINE ? LicenseGuard : SubscriptionGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
     { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },
     // ScanGateway,

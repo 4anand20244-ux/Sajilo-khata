@@ -1,14 +1,39 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { initializeTransactionalContext } from 'typeorm-transactional';
+import * as fs from 'fs';
 import { AppModule } from './app.module';
 import { GlobalExceptionFilter } from './common/filters/http-exception.filter';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
+import { OFFLINE, dataDir } from './common/offline';
+
 async function bootstrap() {
-  initializeTransactionalContext();
+  if (OFFLINE) {
+    // Desktop .exe: local data dir holds DB + license + uploads.
+    fs.mkdirSync(dataDir(), { recursive: true });
+    fs.mkdirSync(`${dataDir()}/uploads`, { recursive: true });
+  }
+
   const app = await NestFactory.create(AppModule);
   app.useGlobalFilters(new GlobalExceptionFilter());
   app.useGlobalInterceptors(new ResponseInterceptor());
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
+
+  if (OFFLINE) {
+    // Offline .exe: same-origin API under /api, frontend served statically.
+    // Single PC only — bind to localhost.
+    app.setGlobalPrefix('api');
+    const port = Number(process.env.PORT || 3355);
+    await app.listen(port, '127.0.0.1');
+    console.log(`Sajilo Pharmacy (offline) running on 127.0.0.1:${port}`);
+    return;
+  }
+
   const allowedOrigins = [
     process.env.FRONTEND_URL,
     'http://localhost:5173',
@@ -18,14 +43,6 @@ async function bootstrap() {
     origin: allowedOrigins,
     credentials: true,
   })
-
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  );
 
   await app.listen(process.env.PORT || 3000);
 

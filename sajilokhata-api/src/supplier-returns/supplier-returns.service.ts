@@ -1,7 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Transactional } from 'typeorm-transactional';
+import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { MedicineBatch } from '../medicine-batches/entities';
 import { Product } from '../products/entities';
 import { Shop } from '../shops/entities';
@@ -20,18 +19,27 @@ export class SupplierReturnsService {
     private batchRepo: Repository<MedicineBatch>,
     @InjectRepository(StockMovement)
     private stockMovementRepo: Repository<StockMovement>,
+
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
   ) {}
 
-  @Transactional()
   async create(dto: CreateSupplierReturnDto, shopId: number) {
-    const product = await this.productRepo.findOne({
+    // Atomic on both Postgres (online) and SQLite (offline .exe)
+    return this.dataSource.transaction(async (m) => {
+    const productRepo = m.getRepository(Product);
+    const batchRepo = m.getRepository(MedicineBatch);
+    const stockMovementRepo = m.getRepository(StockMovement);
+    const returnRepo = m.getRepository(SupplierReturn);
+
+    const product = await productRepo.findOne({
       where: { id: dto.productId, shop: { id: shopId } },
     });
     if (!product) throw new NotFoundException('Medicine not found for this shop');
 
     let batch: MedicineBatch | null = null;
     if (dto.batchId) {
-      batch = await this.batchRepo.findOne({
+      batch = await batchRepo.findOne({
         where: { id: dto.batchId, shop: { id: shopId } },
       });
       if (!batch) throw new NotFoundException('Batch not found for this shop');
@@ -41,7 +49,7 @@ export class SupplierReturnsService {
         );
       }
       batch.quantity -= dto.quantity;
-      await this.batchRepo.save(batch);
+      await batchRepo.save(batch);
     }
 
     if (Number(product.stock) < dto.quantity) {
@@ -50,9 +58,9 @@ export class SupplierReturnsService {
       );
     }
     product.stock = Number(product.stock) - dto.quantity;
-    await this.productRepo.save(product);
+    await productRepo.save(product);
 
-    await this.stockMovementRepo.save({
+    await stockMovementRepo.save({
       shop: { id: shopId } as Shop,
       product: { id: product.id } as Product,
       type: 'out',
@@ -61,7 +69,7 @@ export class SupplierReturnsService {
     });
 
     const amount = dto.amount ?? Number(product.purchasePrice) * dto.quantity;
-    const ret = this.returnRepo.create({
+    const ret = returnRepo.create({
       shop: { id: shopId } as Shop,
       product: { id: product.id } as Product,
       batch: batch ? ({ id: batch.id } as MedicineBatch) : null,
@@ -72,7 +80,8 @@ export class SupplierReturnsService {
       amount,
       note: dto.note,
     } as any);
-    return this.returnRepo.save(ret);
+    return returnRepo.save(ret);
+    });
   }
 
   findAll(shopId: number) {

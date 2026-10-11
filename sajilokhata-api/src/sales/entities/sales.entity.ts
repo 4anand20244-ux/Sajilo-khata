@@ -138,15 +138,13 @@ export class Sale {
   // =========================
 
   @Column({
-    type: "enum",
-    enum: ["cash", "qr", "bank", "credit", "mixed"],
+    type: "varchar",
     default: "cash",
   })
   paymentMethod: PaymentMethod;
 
   @Column({
-    type: "enum",
-    enum: ["paid", "partial", "due"],
+    type: "varchar",
     default: "paid",
   })
   paymentStatus: PaymentStatus;

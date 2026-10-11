@@ -3,8 +3,8 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { InjectDataSource, InjectRepository } from "@nestjs/typeorm";
+import { DataSource, Repository } from "typeorm";
 
 import { Product } from "../products/entities";
 import { MedicineBatch } from "../medicine-batches/entities";
@@ -33,13 +33,25 @@ export class PurchasesService {
 
     @InjectRepository(MedicineBatch)
     private batchRepo: Repository<MedicineBatch>,
+
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
   ) {}
 
   // =========================
   // CREATE PURCHASE
   // =========================
   async create(dto: CreatePurchaseDto, shopId: number, userId: number) {
-    const shop = await this.shopRepo.findOne({
+    // Atomic on both Postgres (online) and SQLite (offline .exe)
+    return this.dataSource.transaction(async (m) => {
+    const shopRepo = m.getRepository(Shop);
+    const productRepo = m.getRepository(Product);
+    const purchaseRepo = m.getRepository(Purchase);
+    const purchaseItemRepo = m.getRepository(PurchaseItem);
+    const stockMovementRepo = m.getRepository(StockMovement);
+    const batchRepo = m.getRepository(MedicineBatch);
+
+    const shop = await shopRepo.findOne({
       where: { id: shopId },
     });
 
@@ -49,7 +61,7 @@ export class PurchasesService {
     const items: PurchaseItem[] = [];
 
     for (const item of dto.items) {
-      const product = await this.productRepo.findOne({
+      const product = await productRepo.findOne({
         where: {
           id: item.productId,
           shop: { id: shopId },
@@ -64,7 +76,7 @@ export class PurchasesService {
       subtotal += itemTotal;
       const freeQty = (item as any).freeQty ?? 0;
 
-      const purchaseItem = this.purchaseItemRepo.create({
+      const purchaseItem = purchaseItemRepo.create({
         product: { id: product.id },
         quantity: item.quantity,
         unitPrice: item.unitPrice,
@@ -80,11 +92,11 @@ export class PurchasesService {
       // stock increase (paid qty + bonus/free qty — free adds stock, not cost)
       product.stock += item.quantity + freeQty;
       product.purchasePrice = item.unitPrice;
-      await this.productRepo.save(product);
+      await productRepo.save(product);
 
       // ── Pharmacy: track batch when batchNo supplied ──
       if ((item as any).batchNo) {
-        const existing = await this.batchRepo.findOne({
+        const existing = await batchRepo.findOne({
           where: {
             product: { id: product.id },
             shop: { id: shopId },
@@ -96,9 +108,9 @@ export class PurchasesService {
           existing.quantity += batchQty;
           if ((item as any).expiryDate) existing.expiryDate = (item as any).expiryDate;
           if ((item as any).mfgDate) existing.mfgDate = (item as any).mfgDate;
-          await this.batchRepo.save(existing);
+          await batchRepo.save(existing);
         } else {
-          await this.batchRepo.save({
+          await batchRepo.save({
             shop: { id: shopId },
             product: { id: product.id },
             batchNo: (item as any).batchNo,
@@ -112,7 +124,7 @@ export class PurchasesService {
         }
       }
 
-      await this.stockMovementRepo.save({
+      await stockMovementRepo.save({
         shop: { id: shopId },
         product: { id: product.id },
         type: "in",
@@ -133,7 +145,7 @@ export class PurchasesService {
     const invoiceNumber = `PUR-${Date.now()}`;
 
     // ✅ IMPORTANT FIX: safe entity creation
-    const purchase = this.purchaseRepo.create({
+    const purchase = purchaseRepo.create({
       shop: { id: shopId } as Shop,
       user: { id: userId } as any,
 
@@ -149,7 +161,8 @@ export class PurchasesService {
       items,
     });
 
-    return await this.purchaseRepo.save(purchase);
+    return await purchaseRepo.save(purchase);
+    });
   }
 
   // =========================

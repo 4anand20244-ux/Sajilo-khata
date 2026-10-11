@@ -59,7 +59,7 @@ export class Shop {
     plan: 'trial' | 'pro';
 
     @Column({
-        type: 'timestamp',
+        type: 'datetime',
         nullable: true,
     })
     expiresAt: Date;
