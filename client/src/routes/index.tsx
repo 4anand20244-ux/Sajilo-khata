@@ -19,6 +19,8 @@ import CustomersPage from "@/pages/CustomersPage"
 import ExpiryPage from "@/pages/ExpiryPage"
 import PrescriptionsPage from "@/pages/PrescriptionsPage"
 import ReturnsPage from "@/pages/ReturnsPage"
+import LicensePage from "@/pages/LicensePage"
+import { IS_OFFLINE_BUILD } from "@/lib/server"
 import InventoryPage from "@/pages/InventoryPage"
 import SettingsPage from "@/pages/SettingsPage"
 import StaffPage from "@/pages/StaffPage"
@@ -57,7 +59,8 @@ export const router = createBrowserRouter([
         ),
       },
       { path: "/trial-expired", element: <TrialExpiredPage /> },
-      { path: "/payment/verify", element: <PaymentVerifyPage /> },
+      // Khalti verification has no meaning in the offline .exe.
+      ...(IS_OFFLINE_BUILD ? [] : [{ path: "/payment/verify", element: <PaymentVerifyPage /> }]),
     ],
   },
   { path: "/scan", element: <ScannerPage /> },
@@ -103,8 +106,13 @@ export const router = createBrowserRouter([
       { path: "/dashboard/staff", element: <StaffPage /> },
       { path: "/dashboard/khata", element: <KhataPage /> },
       { path: "/dashboard/expenses", element: <ExpensePage /> },
-      { path: "/dashboard/ai-assistant", element: <AiAssistantPage /> },
-      { path: "/dashboard/subscription", element: <SubscriptionPage /> },
+      // Offline .exe: no cloud AI, no Khalti subscription — license instead.
+      ...(IS_OFFLINE_BUILD
+        ? [{ path: "/dashboard/license", element: <LicensePage /> }]
+        : [
+            { path: "/dashboard/ai-assistant", element: <AiAssistantPage /> },
+            { path: "/dashboard/subscription", element: <SubscriptionPage /> },
+          ]),
     ],
   },
 ])

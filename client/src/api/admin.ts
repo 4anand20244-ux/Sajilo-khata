@@ -1,8 +1,9 @@
 import axios from "axios"
 import { store } from "@/store/store"
+import { apiBase } from "@/lib/server"
 
 const adminApi = axios.create({
-    baseURL: import.meta.env.VITE_API_URL,
+    baseURL: apiBase(),
 })
 
 adminApi.interceptors.request.use((config) => {

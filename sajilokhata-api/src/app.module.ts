@@ -36,6 +36,7 @@ import { UsersModule } from './users/users.module';
 import { StaffModule } from './staff/staff.module';
 import { AuditLogModule } from './audit-log/audit-log.module';
 import { AuditInterceptor } from './audit-log/audit-log.interceptor';
+import { BackupModule } from './backup/backup.module';
 import { PosSessionsModule } from './pos-sessions/pos-sessions.module';
 import { ScanGateway } from './scan/scan.gateway';
 import { ScanModule } from './scan/scan.module';
@@ -51,11 +52,15 @@ import { AdminModule } from './admin/admin.module';
       inject: [ConfigService],
       // Offline .exe → local SQLite file; online → Postgres.
       // Transactions use DataSource.transaction (works on both drivers).
+      // Offline .exe → local file DB (pure-WASM sqljs: zero native modules,
+      // so packaging needs no compiler toolchain on any machine).
       useFactory: (configService: ConfigService) =>
         OFFLINE
           ? {
-              type: 'better-sqlite3',
-              database: join(dataDir(), 'sajilo-pharmacy.db'),
+              type: 'sqljs',
+              location: join(dataDir(), 'sajilo-pharmacy.db'),
+              autoSave: true,
+              autoSaveBatchSize: 500,
               autoLoadEntities: true,
               synchronize: true,
             }
@@ -94,6 +99,7 @@ import { AdminModule } from './admin/admin.module';
     StaffModule,
     AuditLogModule,
     AdminModule,
+    BackupModule,
     // Offline .exe: serve the built React app + local uploads from disk.
     ...(OFFLINE
       ? [

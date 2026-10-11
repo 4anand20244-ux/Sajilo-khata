@@ -1,5 +1,7 @@
 # compiled output
 /dist
+/client
+/data
 /node_modules
 /build
 

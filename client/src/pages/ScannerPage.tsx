@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 import { io, Socket } from "socket.io-client"
+import { socketBase } from "@/lib/server"
 
 // Ambient typing in case your TS lib.dom doesn't yet ship BarcodeDetector types
 declare global {
@@ -254,7 +255,7 @@ export default function ScannerPage() {
   useEffect(() => {
     if (!sessionCode) return
 
-    const socket = io(`${import.meta.env.VITE_API_URL}/scan`, {
+    const socket = io(`${socketBase()}/scan`, {
       transports: ["websocket"],
       reconnection: true,
       reconnectionDelay: 1000,

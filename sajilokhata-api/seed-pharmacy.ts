@@ -10,7 +10,7 @@
 import * as dotenv from 'dotenv';
 dotenv.config();
 
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 import 'reflect-metadata';
 import { DataSource } from 'typeorm';
 

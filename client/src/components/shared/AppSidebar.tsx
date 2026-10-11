@@ -18,6 +18,7 @@ import {
   Crown,
   DollarSign,
   FileText,
+  KeyRound,
   LayoutDashboard,
   Package,
   Receipt,
@@ -29,6 +30,7 @@ import {
   Users,
 } from "lucide-react"
 import { PharmacyMark } from "./PharmacyMark"
+import { IS_OFFLINE_BUILD } from "@/lib/server"
 import { Link, useLocation } from "react-router-dom"
 import { getRoleFromToken } from "@/utils/auth"
 const items = [
@@ -97,6 +99,7 @@ const items = [
     icon: Bot,
     url: "/dashboard/ai-assistant",
     group: "Insights",
+    onlineOnly: true,
   },
   {
     title: "Expense",
@@ -122,6 +125,14 @@ const items = [
     icon: Crown,
     url: "/dashboard/subscription",
     group: "Manage",
+    onlineOnly: true,
+  },
+  {
+    title: "License",
+    icon: KeyRound,
+    url: "/dashboard/license",
+    group: "Manage",
+    offlineOnly: true,
   },
 ]
 
@@ -204,7 +215,11 @@ export function AppSidebar() {
           {/* MENU — grouped for pharmacy workflow */}
           {(["Main", "Clinical", "Insights", "Manage"] as const).map((group) => {
             const groupItems = items.filter(
-              (item) => item.group === group && (!item.ownerOnly || isOwner)
+              (item: any) =>
+                item.group === group &&
+                (!item.ownerOnly || isOwner) &&
+                !(IS_OFFLINE_BUILD && item.onlineOnly) &&
+                !(!IS_OFFLINE_BUILD && item.offlineOnly)
             )
             if (groupItems.length === 0) return null
             return (

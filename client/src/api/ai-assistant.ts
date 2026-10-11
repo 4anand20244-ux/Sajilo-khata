@@ -1,4 +1,5 @@
 import { api } from "@/services/api-client"
+import { apiBase } from "@/lib/server"
 import { store } from "@/store/store"
 
 export type ChatMessage = {
@@ -51,7 +52,7 @@ export async function* sendChatMessageStream(
   conversationId?: number,
 ): AsyncGenerator<StreamEvent> {
   const token = store.getState().auth.token
-  const baseUrl = import.meta.env.VITE_API_URL
+  const baseUrl = apiBase()
 
   const response = await fetch(`${baseUrl}/ai-assistant/chat-stream`, {
     method: "POST",

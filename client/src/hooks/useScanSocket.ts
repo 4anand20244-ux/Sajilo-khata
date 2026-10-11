@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
 import { useDispatch, useSelector } from 'react-redux';
 import { io, Socket } from 'socket.io-client';
+import { socketBase } from '@/lib/server';
 
 
 export function useScanSocket(sessionCode: string | null) {
@@ -21,7 +22,7 @@ export function useScanSocket(sessionCode: string | null) {
     useEffect(() => {
         if (!sessionCode) return;
 
-        const socket = io(`${import.meta.env.VITE_API_URL}/scan`, {
+        const socket = io(`${socketBase()}/scan`, {
             transports: ['websocket'],
         });
         socketRef.current = socket;

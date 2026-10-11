@@ -1,5 +1,5 @@
 import { Client } from 'pg';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 
 const ADMIN_EMAIL = 'admin@sajilokhata.com';
 const ADMIN_PASSWORD = 'admin123';
