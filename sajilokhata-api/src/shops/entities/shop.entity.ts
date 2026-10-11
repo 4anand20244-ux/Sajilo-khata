@@ -42,6 +42,10 @@ export class Shop {
     @Column({ nullable: true })
     panNo: string;
 
+    // Thermal printer paper width: '80mm' (default) or '58mm'
+    @Column({ type: 'varchar', default: '80mm' })
+    receiptWidth: string;
+
     @OneToMany(() => User, (user) => user.shop)
     users: User[];
 

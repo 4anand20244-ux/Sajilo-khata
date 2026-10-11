@@ -53,9 +53,18 @@ export class InvoicesService {
       );
     }
 
+    const shop: any = sale.shop ?? {};
+    // Paper width: 80mm ≈ 226pt, 58mm ≈ 165pt (minus margins)
+    const narrow = shop.receiptWidth === '58mm';
+    const pageWidth = narrow ? 165 : 226;
+    const fHead = narrow ? 11 : 14;
+    const fBody = narrow ? 8 : 9;
+    const fSmall = narrow ? 7 : 8;
+    const rule = narrow ? "--------------------" : "------------------------------";
+
     const doc = new PDFDocument({
-      size: [220, 600],
-      margin: 10,
+      size: [pageWidth, 600],
+      margin: 8,
     });
 
     res.setHeader(
@@ -70,7 +79,7 @@ export class InvoicesService {
     // =====================================
 
     doc
-      .fontSize(14)
+      .fontSize(fHead)
       .text(
         sale.shop.name || "PHARMACY",
         {
@@ -78,16 +87,13 @@ export class InvoicesService {
         },
       );
 
-    const shop: any = sale.shop ?? {};
-    doc.fontSize(8);
+    doc.fontSize(fSmall);
     if (shop.ddaRegNo) doc.text(`DDA: ${shop.ddaRegNo}`, { align: 'center' });
     if (shop.pharmacistName) doc.text(`Ph: ${shop.pharmacistName}`, { align: 'center' });
 
-    doc.text(
-      "------------------------------",
-    );
+    doc.text(rule);
 
-    doc.fontSize(9);
+    doc.fontSize(fBody);
 
     doc.text(
       `Invoice: ${sale.invoiceNumber}`,
@@ -101,9 +107,7 @@ export class InvoicesService {
     if (sale.customer) doc.text(`Patient: ${sale.customer.name}`);
     if (rx?.doctorName) doc.text(`Doctor: ${rx.doctorName}`);
 
-    doc.text(
-      "------------------------------",
-    );
+    doc.text(rule);
 
     // =====================================
     // ITEMS
@@ -121,9 +125,7 @@ export class InvoicesService {
       doc.moveDown(0.5);
     }
 
-    doc.text(
-      "------------------------------",
-    );
+    doc.text(rule);
 
     // =====================================
     // TOTAL

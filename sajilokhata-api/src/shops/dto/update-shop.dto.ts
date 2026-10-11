@@ -28,4 +28,8 @@ export class UpdateShopDto {
   @IsString()
   @IsOptional()
   panNo?: string;
+
+  @IsString()
+  @IsOptional()
+  receiptWidth?: string;
 }

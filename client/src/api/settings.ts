@@ -18,6 +18,7 @@ export interface UserProfile {
     pharmacistName?: string | null
     pharmacistRegNo?: string | null
     panNo?: string | null
+    receiptWidth?: string | null
   }
 }
 
@@ -47,6 +48,7 @@ export async function updateShop(data: {
   pharmacistName?: string
   pharmacistRegNo?: string
   panNo?: string
+  receiptWidth?: string
 }) {
   const res = await api.patch("/shops", data)
   return res.data.data

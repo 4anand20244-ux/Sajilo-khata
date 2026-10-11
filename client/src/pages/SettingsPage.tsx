@@ -70,6 +70,7 @@ export default function SettingsPage() {
   const [pharmacistName, setPharmacistName] = useState("")
   const [pharmacistRegNo, setPharmacistRegNo] = useState("")
   const [panNo, setPanNo] = useState("")
+  const [receiptWidth, setReceiptWidth] = useState("80mm")
   const [savingShop, setSavingShop] = useState(false)
 
   // Password form
@@ -105,6 +106,7 @@ export default function SettingsPage() {
       setPharmacistName(data.shop.pharmacistName ?? "")
       setPharmacistRegNo(data.shop.pharmacistRegNo ?? "")
       setPanNo(data.shop.panNo ?? "")
+      setReceiptWidth((data.shop as any).receiptWidth ?? "80mm")
     } catch {
       toast.error("Failed to load profile")
     } finally {
@@ -138,6 +140,7 @@ export default function SettingsPage() {
         pharmacistName: pharmacistName || undefined,
         pharmacistRegNo: pharmacistRegNo || undefined,
         panNo: panNo || undefined,
+        receiptWidth,
       })
       setProfile((prev) =>
         prev ? { ...prev, shop: { ...prev.shop, ...updated } } : prev
@@ -532,6 +535,21 @@ export default function SettingsPage() {
                       onChange={(e) => setPharmacistRegNo(e.target.value)}
                       placeholder="e.g. NPC-XXXX"
                     />
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="receiptWidth">Receipt paper size</Label>
+                    <select
+                      id="receiptWidth"
+                      className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                      value={receiptWidth}
+                      onChange={(e) => setReceiptWidth(e.target.value)}
+                    >
+                      <option value="80mm">80mm (standard thermal)</option>
+                      <option value="58mm">58mm (small thermal)</option>
+                    </select>
                   </div>
                 </div>
 
