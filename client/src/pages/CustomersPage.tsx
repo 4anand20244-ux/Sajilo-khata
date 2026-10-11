@@ -43,7 +43,7 @@ export default function CustomersPage() {
         setTotalCount(data.length)
       }
     } catch {
-      toast.error("Failed to load customers")
+      toast.error("Failed to load patients")
     } finally {
       setLoading(false)
     }
@@ -54,14 +54,14 @@ export default function CustomersPage() {
   }, [debouncedSearch])
 
   const handleDelete = async (id: number) => {
-    const ok = window.confirm("Delete this customer? This cannot be undone.")
+    const ok = window.confirm("Delete this patient? This cannot be undone.")
     if (!ok) return
     try {
       await deleteCustomer(id)
-      toast.success("Customer deleted")
+      toast.success("Patient deleted")
       loadCustomers(debouncedSearch || undefined)
     } catch {
-      toast.error("Failed to delete customer")
+      toast.error("Failed to delete patient")
     }
   }
 
@@ -70,14 +70,14 @@ export default function CustomersPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-bold">Customers</h1>
+          <h1 className="font-display text-2xl font-bold">Patients</h1>
           <p className="text-sm text-muted-foreground">
-            Manage your customers and khata records
+            Manage your patients, prescriptions and khata records
           </p>
         </div>
         <Button onClick={() => setAddOpen(true)}>
           <Plus className="mr-2 h-4 w-4" />
-          Add Customer
+          Add Patient
         </Button>
       </div>
 
@@ -89,7 +89,7 @@ export default function CustomersPage() {
               <Users className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Total Customers</p>
+              <p className="text-sm text-muted-foreground">Total Patients</p>
               <p className="text-2xl font-bold">
                 {loading ? <Skeleton className="h-8 w-12" /> : totalCount}
               </p>
@@ -126,7 +126,7 @@ export default function CustomersPage() {
             <div className="py-12 text-center">
               <Users className="mx-auto h-12 w-12 text-muted-foreground/30" />
               <p className="mt-2 text-sm text-muted-foreground">
-                {search ? "No customers match your search" : "No customers yet"}
+                {search ? "No patients match your search" : "No patients yet"}
               </p>
             </div>
           ) : (

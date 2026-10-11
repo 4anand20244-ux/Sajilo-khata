@@ -28,8 +28,8 @@ export default function InventoryStatus() {
     <Card className="shadow-soft lg:col-span-2">
       <CardHeader className="flex flex-row items-start justify-between pb-2">
         <div>
-          <CardTitle className="text-base">Inventory Status</CardTitle>
-          <CardDescription>Across all categories</CardDescription>
+          <CardTitle className="text-base">Medicine Stock</CardTitle>
+          <CardDescription>Across all dosage forms</CardDescription>
         </div>
         {data && data.lowStockCount === 0 && (
           <Badge className="border-0 bg-success/10 text-success">Healthy</Badge>
@@ -55,7 +55,7 @@ export default function InventoryStatus() {
           <>
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-xl border border-border p-4">
-                <div className="text-xs text-muted-foreground">Total products</div>
+                <div className="text-xs text-muted-foreground">Total medicines</div>
                 <div className="mt-1 font-display text-xl font-bold">
                   {data.totalProducts}
                 </div>
@@ -83,7 +83,7 @@ export default function InventoryStatus() {
               <div className="mt-4 flex items-center gap-3 rounded-xl bg-primary/10 p-4">
                 <Package className="h-5 w-5 text-primary" />
                 <p className="text-sm">
-                  <span className="font-semibold">{data.lowStockCount} products</span>{" "}
+                  <span className="font-semibold">{data.lowStockCount} medicines</span>{" "}
                   are running low.{" "}
                   <Link
                     to="/dashboard/inventory"

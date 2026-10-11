@@ -25,11 +25,10 @@ import {
   RotateCcw,
   Settings,
   Sparkles,
-  Store,
-  Tags,
   UserCog,
   Users,
 } from "lucide-react"
+import { PharmacyMark } from "./PharmacyMark"
 import { Link, useLocation } from "react-router-dom"
 import { getRoleFromToken } from "@/utils/auth"
 const items = [
@@ -37,82 +36,92 @@ const items = [
     title: "Dashboard",
     icon: LayoutDashboard,
     url: "/dashboard",
-  },
-  {
-    title: "Medicines",
-    icon: Package,
-    url: "/dashboard/inventory",
-  },
-  {
-    title: "Expiry",
-    icon: CalendarClock,
-    url: "/dashboard/expiry",
-  },
-  {
-    title: "Prescriptions",
-    icon: FileText,
-    url: "/dashboard/prescriptions",
-  },
-  {
-    title: "Returns",
-    icon: RotateCcw,
-    url: "/dashboard/returns",
-  },
-  {
-    title: "Category",
-    icon: Tags,
-    url: "/dashboard/categories",
-  },
-  {
-    title: "Expense",
-    icon: DollarSign,
-    url: "/dashboard/expenses",
+    group: "Main",
   },
   {
     title: "Billing",
     icon: Receipt,
     url: "/dashboard/billing",
+    group: "Main",
   },
   {
-    title: "Sales",
-    icon: ReceiptText,
-    url: "/dashboard/sales",
+    title: "Medicines",
+    icon: Package,
+    url: "/dashboard/inventory",
+    group: "Main",
+  },
+  {
+    title: "Expiry",
+    icon: CalendarClock,
+    url: "/dashboard/expiry",
+    group: "Main",
+  },
+  {
+    title: "Prescriptions",
+    icon: FileText,
+    url: "/dashboard/prescriptions",
+    group: "Clinical",
+  },
+  {
+    title: "Returns",
+    icon: RotateCcw,
+    url: "/dashboard/returns",
+    group: "Clinical",
   },
   {
     title: "Patients",
     icon: Users,
     url: "/dashboard/customers",
+    group: "Clinical",
   },
   {
     title: "Khata",
     icon: BookOpen,
     url: "/dashboard/khata",
+    group: "Clinical",
+  },
+  {
+    title: "Sales",
+    icon: ReceiptText,
+    url: "/dashboard/sales",
+    group: "Insights",
   },
   {
     title: "Analytics",
     icon: BarChart3,
     url: "/dashboard/analytics",
+    group: "Insights",
   },
   {
     title: "AI Assistant",
     icon: Bot,
     url: "/dashboard/ai-assistant",
+    group: "Insights",
   },
   {
-    title: "Settings",
-    icon: Settings,
-    url: "/dashboard/settings",
+    title: "Expense",
+    icon: DollarSign,
+    url: "/dashboard/expenses",
+    group: "Manage",
   },
   {
     title: "Staff",
     icon: UserCog,
     url: "/dashboard/staff",
     ownerOnly: true,
+    group: "Manage",
+  },
+  {
+    title: "Settings",
+    icon: Settings,
+    url: "/dashboard/settings",
+    group: "Manage",
   },
   {
     title: "Subscription",
     icon: Crown,
     url: "/dashboard/subscription",
+    group: "Manage",
   },
 ]
 
@@ -151,9 +160,7 @@ export function AppSidebar() {
       {/* HEADER */}
       <SidebarHeader className="border-b border-sidebar-border">
         <div className="flex items-center gap-2 px-2 py-2">
-          <div className="bg-gradient-primary shadow-glow flex h-9 w-9 items-center justify-center rounded-xl">
-            <Store className="h-5 w-5 text-primary-foreground" />
-          </div>
+          <PharmacyMark size="md" />
 
           <div className="flex flex-col group-data-[collapsible=icon]:hidden">
             <span className="font-display text-sm font-bold">Sajilo Pharmacy</span>
@@ -194,33 +201,39 @@ export function AppSidebar() {
             </div>
           )}
 
-          {/* MENU */}
-          <SidebarGroupLabel>MAIN MENU</SidebarGroupLabel>
-
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {items
-                .filter((item) => !item.ownerOnly || isOwner)
-                .map((item) => {
-                const isActive = location.pathname === item.url
-
-                return (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton
-                      asChild
-                      tooltip={item.title}
-                      isActive={isActive}
-                    >
-                      <Link to={item.url}>
-                        <item.icon />
-                        <span>{item.title}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                )
-              })}
-            </SidebarMenu>
-          </SidebarGroupContent>
+          {/* MENU — grouped for pharmacy workflow */}
+          {(["Main", "Clinical", "Insights", "Manage"] as const).map((group) => {
+            const groupItems = items.filter(
+              (item) => item.group === group && (!item.ownerOnly || isOwner)
+            )
+            if (groupItems.length === 0) return null
+            return (
+              <div key={group}>
+                <SidebarGroupLabel>{group.toUpperCase()}</SidebarGroupLabel>
+                <SidebarGroupContent>
+                  <SidebarMenu>
+                    {groupItems.map((item) => {
+                      const isActive = location.pathname === item.url
+                      return (
+                        <SidebarMenuItem key={item.title}>
+                          <SidebarMenuButton
+                            asChild
+                            tooltip={item.title}
+                            isActive={isActive}
+                          >
+                            <Link to={item.url}>
+                              <item.icon />
+                              <span>{item.title}</span>
+                            </Link>
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                      )
+                    })}
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </div>
+            )
+          })}
         </SidebarGroup>
       </SidebarContent>
 

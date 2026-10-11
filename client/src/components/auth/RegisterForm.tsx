@@ -1,12 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import {
   ArrowRight,
+  Cross,
   Loader2,
   Lock,
   Mail,
   MapPin,
   Phone,
-  Store,
   User,
 } from "lucide-react"
 import { useForm } from "react-hook-form"
@@ -19,13 +19,6 @@ import { Input } from "@/components/ui/input"
 import { useRegister } from "@/hooks/use-register"
 import { registerSchema, type RegisterFormData } from "@/schema/register-schema"
 import { useNavigate } from "react-router-dom"
-const SHOP_TYPES = [
-  "Kirana / Grocery",
-  "Cosmetic Store",
-  "Mobile Shop",
-  "Hardware Store",
-  "Mart",
-]
 
 export function RegisterForm() {
   const { mutateAsync, isPending } = useRegister()
@@ -74,11 +67,11 @@ export function RegisterForm() {
       <CardContent className="p-6 sm:p-8">
         <div>
           <h2 className="text-3xl font-bold tracking-tight">
-            Register your shop
+            Register your pharmacy
           </h2>
 
           <p className="mt-2 text-sm text-muted-foreground">
-            Start your 30-day free trial.
+            Start your 30-day free trial. DDA-ready from day one.
           </p>
         </div>
 
@@ -91,8 +84,8 @@ export function RegisterForm() {
             />
 
             <InputField
-              icon={<Store className="h-4 w-4" />}
-              placeholder="Shop name"
+              icon={<Cross className="h-4 w-4" />}
+              placeholder="Pharmacy name"
               {...form.register("shopName")}
             />
           </div>

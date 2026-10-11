@@ -45,7 +45,7 @@ export default function AdminLoginPage() {
                             <Shield className="h-7 w-7 text-primary" />
                         </div>
                         <h1 className="text-2xl font-bold">Admin Panel</h1>
-                        <p className="text-sm text-muted-foreground">Sign in to manage Sajilo Khata</p>
+                        <p className="text-sm text-muted-foreground">Sign in to manage Sajilo Pharmacy</p>
                     </div>
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div>
@@ -55,7 +55,7 @@ export default function AdminLoginPage() {
                                 className="mt-1 w-full rounded border px-3 py-2 outline-none focus:ring-2 focus:ring-primary"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                placeholder="admin@sajilokhata.com"
+                                placeholder="admin@sajilopharmacy.com"
                             />
                         </div>
                         <div>

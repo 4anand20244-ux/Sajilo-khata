@@ -10,9 +10,10 @@ const CATEGORY_STYLES: Record<
   Rent: { bg: "bg-purple-100", text: "text-purple-700", icon: "🏢" },
   Electricity: { bg: "bg-amber-100", text: "text-amber-700", icon: "⚡" },
   Water: { bg: "bg-blue-100", text: "text-blue-700", icon: "💧" },
-  "Food & Drinks": { bg: "bg-green-100", text: "text-green-700", icon: "🥗" },
   Salary: { bg: "bg-pink-100", text: "text-pink-700", icon: "👥" },
-  Transport: { bg: "bg-lime-100", text: "text-lime-700", icon: "🚗" },
+  "License & Renewal": { bg: "bg-emerald-100", text: "text-emerald-700", icon: "📜" },
+  "Distributor Payment": { bg: "bg-indigo-100", text: "text-indigo-700", icon: "🚚" },
+  Equipment: { bg: "bg-orange-100", text: "text-orange-700", icon: "🔧" },
   Other: { bg: "bg-gray-100", text: "text-gray-600", icon: "📦" },
 }
 
@@ -44,16 +45,16 @@ export default function ExpensesPage() {
     : 0
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-background p-6">
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold">Expenses</h1>
-          <p className="text-sm text-gray-500">Track your business spending</p>
+          <p className="text-sm text-muted-foreground">Track your pharmacy spending</p>
         </div>
         <button
           onClick={() => setOpen(true)}
-          className="flex items-center gap-2 rounded-lg bg-black px-4 py-2 text-sm text-white hover:bg-gray-800"
+          className="bg-gradient-primary shadow-glow flex items-center gap-2 rounded-lg px-4 py-2 text-sm text-primary-foreground"
         >
           + Add Expense
         </button>
@@ -85,18 +86,18 @@ export default function ExpensesPage() {
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden rounded-xl border bg-white">
+      <div className="overflow-hidden rounded-xl border bg-card">
         <div className="flex items-center justify-between border-b px-4 py-3">
           <span className="text-sm font-medium">Recent Expenses</span>
         </div>
 
         {loading ? (
-          <p className="p-6 text-sm text-gray-400">Loading...</p>
+          <p className="p-6 text-sm text-muted-foreground">Loading...</p>
         ) : expenses.length === 0 ? (
-          <p className="p-6 text-sm text-gray-400">No expenses yet</p>
+          <p className="p-6 text-sm text-muted-foreground">No expenses yet</p>
         ) : (
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-xs text-gray-400">
+            <thead className="bg-muted text-xs text-muted-foreground">
               <tr>
                 <th className="px-4 py-3 text-left">Title</th>
                 <th className="px-4 py-3 text-left">Category</th>
@@ -110,7 +111,7 @@ export default function ExpensesPage() {
                 const style =
                   CATEGORY_STYLES[e.category] ?? CATEGORY_STYLES["Other"]
                 return (
-                  <tr key={e.id} className="border-t hover:bg-gray-50">
+                  <tr key={e.id} className="border-t hover:bg-muted/50">
                     <td className="px-4 py-3 font-medium">{e.title}</td>
                     <td className="px-4 py-3">
                       <span
@@ -122,13 +123,13 @@ export default function ExpensesPage() {
                     <td className="px-4 py-3 font-semibold">
                       Rs {Number(e.amount).toLocaleString()}
                     </td>
-                    <td className="px-4 py-3 text-gray-400">
+                    <td className="px-4 py-3 text-muted-foreground">
                       {new Date(e?.date).toLocaleDateString()}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <button
                         onClick={() => deleteExpense(e.id)}
-                        className="text-xs text-red-400 hover:text-red-600"
+                        className="text-xs text-destructive hover:opacity-80"
                       >
                         Delete
                       </button>
@@ -144,7 +145,7 @@ export default function ExpensesPage() {
       {/* Modal */}
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="w-full max-w-md rounded-xl bg-white shadow-xl">
+          <div className="w-full max-w-md rounded-xl bg-card shadow-xl">
             <ExpenseForm
               onClose={() => {
                 setOpen(false)
@@ -172,15 +173,15 @@ function MetricCard({
   sub: string
 }) {
   return (
-    <div className="rounded-xl border bg-white p-4">
+    <div className="rounded-xl border bg-card p-4">
       <div
         className={`h-8 w-8 ${iconBg} mb-3 flex items-center justify-center rounded-lg text-base`}
       >
         {icon}
       </div>
-      <p className="text-xs text-gray-400">{label}</p>
+      <p className="text-xs text-muted-foreground">{label}</p>
       <p className="mt-1 text-xl font-semibold">{value}</p>
-      <p className="mt-0.5 text-xs text-gray-400">{sub}</p>
+      <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p>
     </div>
   )
 }

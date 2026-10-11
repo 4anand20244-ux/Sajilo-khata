@@ -63,7 +63,7 @@ export function CustomerDetailSheet({ open, onOpenChange, customerId }: Props) {
       setLedger(ledgerRes.data?.data ?? ledgerRes.data ?? [])
       setBalance(balRes.data?.data ?? balRes.data)
     } catch {
-      toast.error("Failed to load customer details")
+      toast.error("Failed to load patient details")
     } finally {
       setLoading(false)
     }
@@ -97,7 +97,7 @@ export function CustomerDetailSheet({ open, onOpenChange, customerId }: Props) {
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="sm:max-w-lg overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>{customer?.name ?? "Customer Details"}</SheetTitle>
+          <SheetTitle>{customer?.name ?? "Patient Details"}</SheetTitle>
           <SheetDescription>
             {customer?.phone}
             {customer?.address ? ` • ${customer.address}` : ""}

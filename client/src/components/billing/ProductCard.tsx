@@ -1,3 +1,6 @@
+import { Pill } from "lucide-react"
+import { RxBadge, isRxProduct } from "@/components/shared/medicine-badges"
+
 type Props = {
   product: any
   onAdd: () => void
@@ -10,7 +13,7 @@ export function ProductCard({ product, onAdd }: Props) {
       className="group rounded-2xl border bg-card p-3 text-left transition-all duration-200 hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg"
     >
       <div className="space-y-3">
-        <div className="overflow-hidden rounded-xl bg-muted">
+        <div className="overflow-hidden rounded-xl bg-primary-soft">
           {product?.imageUrl ? (
             <img
               src={product.imageUrl}
@@ -18,8 +21,8 @@ export function ProductCard({ product, onAdd }: Props) {
               className="h-18 w-full object-cover transition duration-300 group-hover:scale-105"
             />
           ) : (
-            <div className="flex h-18 items-center justify-center text-3xl">
-              📦
+            <div className="flex h-18 items-center justify-center text-primary">
+              <Pill className="h-8 w-8" />
             </div>
           )}
         </div>
@@ -27,11 +30,7 @@ export function ProductCard({ product, onAdd }: Props) {
         <div>
           <div className="flex items-center gap-1">
             <p className="truncate font-medium">{product.name}</p>
-            {(product.requiresPrescription || product.schedule === "Rx") && (
-              <span className="rounded bg-destructive/10 px-1 text-[10px] font-bold text-destructive">
-                Rx
-              </span>
-            )}
+            {isRxProduct(product) && <RxBadge />}
           </div>
           {(product.genericName || product.strength) && (
             <p className="truncate text-xs text-muted-foreground">
@@ -39,6 +38,11 @@ export function ProductCard({ product, onAdd }: Props) {
             </p>
           )}
           <p className="mt-1 text-lg font-bold">Rs {product.sellingPrice}</p>
+          {product.packSize > 1 && (
+            <p className="text-[11px] text-muted-foreground">
+              Rs {(Number(product.sellingPrice) / Number(product.packSize)).toFixed(2)}/pc · {product.packSize}/strip
+            </p>
+          )}
         </div>
       </div>
     </button>

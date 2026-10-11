@@ -142,7 +142,7 @@ export default function KhataPage() {
       <div>
         <h1 className="font-display text-2xl font-bold">Khata (Ledger)</h1>
         <p className="text-sm text-muted-foreground">
-          Track customer dues, payments, and credit history
+          Track patient dues, payments, and credit history
         </p>
       </div>
 
@@ -173,7 +173,7 @@ export default function KhataPage() {
             </div>
             <div>
               <p className="text-sm text-muted-foreground">
-                Customers with Dues
+                Patients with Dues
               </p>
               <p className="text-2xl font-bold">
                 {loading ? <Skeleton className="h-8 w-12" /> : totalCustomers}
@@ -189,7 +189,7 @@ export default function KhataPage() {
             </div>
             <div>
               <p className="text-sm text-muted-foreground">
-                Avg Due / Customer
+                Avg Due / Patient
               </p>
               <p className="text-2xl font-bold">
                 {loading ? (
@@ -234,7 +234,7 @@ export default function KhataPage() {
               <BookOpen className="mx-auto h-12 w-12 text-muted-foreground/30" />
               <p className="mt-2 text-sm text-muted-foreground">
                 {search
-                  ? "No customers match your search"
+                  ? "No patients match your search"
                   : "No pending dues — all clear!"}
               </p>
             </div>
@@ -242,7 +242,7 @@ export default function KhataPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Customer</TableHead>
+                  <TableHead>Patient</TableHead>
                   <TableHead>Phone</TableHead>
                   <TableHead className="text-right">Due Amount</TableHead>
                   <TableHead className="text-right">Actions</TableHead>

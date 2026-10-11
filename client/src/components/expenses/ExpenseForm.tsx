@@ -1,25 +1,27 @@
 import { expenseApi } from "@/api/expenses";
+import { Button } from "@/components/ui/button";
+import {
+  Building2,
+  Droplets,
+  MoreHorizontal,
+  ScrollText,
+  Truck,
+  Users,
+  Wrench,
+  Zap,
+} from "lucide-react";
 import { useState } from "react";
 
 const CATEGORIES = [
-  { label: "Rent",          icon: "🏢" },
-  { label: "Electricity",   icon: "⚡" },
-  { label: "Water",         icon: "💧" },
-  { label: "Food & Drinks", icon: "🥗" },
-  { label: "Salary",        icon: "👥" },
-  { label: "Transport",     icon: "🚗" },
-  { label: "Other",         icon: "📦" },
+  { label: "Rent", icon: Building2 },
+  { label: "Electricity", icon: Zap },
+  { label: "Water", icon: Droplets },
+  { label: "Salary", icon: Users },
+  { label: "License & Renewal", icon: ScrollText },
+  { label: "Distributor Payment", icon: Truck },
+  { label: "Equipment", icon: Wrench },
+  { label: "Other", icon: MoreHorizontal },
 ];
-
-const CHIP_ACTIVE: Record<string, string> = {
-  Rent:           "bg-purple-100 text-purple-700 border-purple-300",
-  Electricity:    "bg-amber-100 text-amber-700 border-amber-300",
-  Water:          "bg-blue-100 text-blue-700 border-blue-300",
-  "Food & Drinks":"bg-green-100 text-green-700 border-green-300",
-  Salary:         "bg-pink-100 text-pink-700 border-pink-300",
-  Transport:      "bg-lime-100 text-lime-700 border-lime-300",
-  Other:          "bg-gray-100 text-gray-600 border-gray-300",
-};
 
 export default function ExpenseForm({ onClose }: { onClose: () => void }) {
   const [form, setForm] = useState({ title: "", amount: "", category: "", note: "", date: "" });
@@ -42,20 +44,20 @@ export default function ExpenseForm({ onClose }: { onClose: () => void }) {
   return (
     <div>
       {/* Header */}
-      <div className="flex items-start justify-between px-5 py-4 border-b">
+      <div className="flex items-start justify-between border-b px-5 py-4">
         <div>
           <h2 className="text-base font-semibold">New Expense</h2>
-          <p className="text-xs text-gray-400 mt-0.5">Add a business expense record</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Add a pharmacy expense record</p>
         </div>
-        <button onClick={onClose} className="text-gray-400 hover:text-gray-600 border rounded-lg p-1">✕</button>
+        <button onClick={onClose} className="rounded-lg border p-1 text-muted-foreground hover:text-foreground">✕</button>
       </div>
 
       {/* Body */}
-      <div className="px-5 py-4 space-y-4">
+      <div className="space-y-4 px-5 py-4">
         <Field label="Title">
           <input
-            className="w-full border rounded-lg px-3 py-2 text-sm"
-            placeholder="e.g. Office rent, NEA bill…"
+            className="input-base"
+            placeholder="e.g. Shop rent, NEA bill, DDA renewal…"
             value={form.title}
             onChange={(e) => setForm({ ...form, title: e.target.value })}
           />
@@ -65,7 +67,7 @@ export default function ExpenseForm({ onClose }: { onClose: () => void }) {
           <Field label="Amount (NPR)">
             <input
               type="number"
-              className="w-full border rounded-lg px-3 py-2 text-sm"
+              className="input-base"
               placeholder="0"
               value={form.amount}
               onChange={(e) => setForm({ ...form, amount: e.target.value })}
@@ -74,7 +76,7 @@ export default function ExpenseForm({ onClose }: { onClose: () => void }) {
           <Field label="Date">
             <input
               type="date"
-              className="w-full border rounded-lg px-3 py-2 text-sm"
+              className="input-base"
               value={form.date}
               onChange={(e) => setForm({ ...form, date: e.target.value })}
             />
@@ -83,17 +85,19 @@ export default function ExpenseForm({ onClose }: { onClose: () => void }) {
 
         <Field label="Category">
           <div className="flex flex-wrap gap-2 pt-1">
-            {CATEGORIES.map(({ label, icon }) => {
+            {CATEGORIES.map(({ label, icon: Icon }) => {
               const isActive = form.category === label;
               return (
                 <button
                   key={label}
                   onClick={() => setForm({ ...form, category: label })}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs border transition-colors ${
-                    isActive ? CHIP_ACTIVE[label] : "border-gray-200 text-gray-500 hover:bg-gray-50"
+                  className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors ${
+                    isActive
+                      ? "border-primary bg-primary/10 text-primary"
+                      : "border-border text-muted-foreground hover:bg-muted"
                   }`}
                 >
-                  {icon} {label}
+                  <Icon className="h-3.5 w-3.5" /> {label}
                 </button>
               );
             })}
@@ -102,7 +106,7 @@ export default function ExpenseForm({ onClose }: { onClose: () => void }) {
 
         <Field label="Note (optional)">
           <textarea
-            className="w-full border rounded-lg px-3 py-2 text-sm resize-none"
+            className="input-base resize-none"
             rows={2}
             placeholder="Any extra details…"
             value={form.note}
@@ -112,17 +116,17 @@ export default function ExpenseForm({ onClose }: { onClose: () => void }) {
       </div>
 
       {/* Footer */}
-      <div className="flex gap-2 px-5 py-4 border-t">
-        <button onClick={onClose} className="flex-1 border rounded-lg py-2 text-sm hover:bg-gray-50">
+      <div className="flex gap-2 border-t px-5 py-4">
+        <Button variant="outline" onClick={onClose} className="flex-1">
           Cancel
-        </button>
-        <button
+        </Button>
+        <Button
           onClick={submit}
           disabled={loading}
-          className="flex-1 bg-black text-white rounded-lg py-2 text-sm font-medium hover:bg-gray-800 disabled:opacity-50"
+          className="bg-gradient-primary flex-1 text-primary-foreground"
         >
           {loading ? "Saving…" : "Save Expense"}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -131,7 +135,7 @@ export default function ExpenseForm({ onClose }: { onClose: () => void }) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="text-xs text-gray-400 mb-1.5">{label}</p>
+      <p className="mb-1.5 text-xs text-muted-foreground">{label}</p>
       {children}
     </div>
   );

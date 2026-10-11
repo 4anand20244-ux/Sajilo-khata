@@ -1,5 +1,6 @@
-import { ArrowRight, Store } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { Link, useLocation } from "react-router-dom"
+import { PharmacyMark } from "./PharmacyMark"
 export function Header() {
   const location = useLocation()
   const hideNav =
@@ -9,11 +10,9 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5">
         <Link to="/" className="flex items-center gap-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-500 text-white shadow-lg">
-            <Store className="h-5 w-5" />
-          </div>
+          <PharmacyMark size="md" />
 
-          <span className="text-lg font-bold tracking-tight">Sajilo Khata</span>
+          <span className="text-lg font-bold tracking-tight">Sajilo Pharmacy</span>
         </Link>
 
         
@@ -37,7 +36,7 @@ export function Header() {
               href="#testimonials"
               className="text-sm text-muted-foreground hover:text-foreground"
             >
-              Customers
+              Pharmacies
             </a>
           </nav>
         )}

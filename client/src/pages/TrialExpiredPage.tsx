@@ -5,11 +5,11 @@ import toast from "react-hot-toast"
 import { Link } from "react-router-dom"
 
 const PLAN_FEATURES = [
-  "Unlimited billing & invoices",
-  "Full inventory management",
-  "Khata & customer credit ledger",
-  "AI assistant for your shop",
-  "Sales analytics & reports",
+  "Unlimited pharmacy billing & DDA invoices",
+  "Medicine, batch & expiry management",
+  "Prescriptions & patient ledger",
+  "AI pharmacy assistant",
+  "Expiry & sales analytics",
   "Priority support",
 ]
 
@@ -31,7 +31,7 @@ export default function TrialExpiredPage() {
         to="/"
         className="mb-10 text-lg font-bold tracking-tight text-foreground"
       >
-        Sajilo <span className="text-emerald-600">Khata</span>
+        Sajilo <span className="text-primary">Pharmacy</span>
       </Link>
 
       <div className="w-full max-w-md">
@@ -58,15 +58,15 @@ export default function TrialExpiredPage() {
             Your free trial has ended
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Your 7-day trial is over. Upgrade to keep access to your shop data,
-            billing, khata, and AI assistant.
+            Your 7-day trial is over. Upgrade to keep access to your pharmacy data,
+            billing, prescriptions, and AI assistant.
           </p>
 
           {/* Data safety notice */}
-          <div className="mt-5 flex items-start gap-2.5 rounded-xl bg-emerald-50 px-4 py-3 text-left dark:bg-emerald-950">
-            <Database className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-            <p className="text-xs text-emerald-700 dark:text-emerald-400">
-              Your shop data is safe. We keep it for 30 days — upgrade anytime
+          <div className="mt-5 flex items-start gap-2.5 rounded-xl bg-primary/10 px-4 py-3 text-left">
+            <Database className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+            <p className="text-xs text-primary">
+              Your pharmacy data is safe. We keep it for 30 days — upgrade anytime
               to pick up right where you left off.
             </p>
           </div>
@@ -74,7 +74,7 @@ export default function TrialExpiredPage() {
           {/* CTA */}
           <Link
             to="/upgrade"
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
+            className="bg-gradient-primary shadow-glow mt-6 flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-primary-foreground transition"
           >
             Upgrade now <ArrowRight className="h-4 w-4" />
           </Link>
@@ -99,7 +99,7 @@ export default function TrialExpiredPage() {
                 key={feature}
                 className="flex items-center gap-2.5 text-sm text-foreground"
               >
-                <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
+                <ShieldCheck className="h-4 w-4 shrink-0 text-primary" />
                 {feature}
               </li>
             ))}
@@ -110,16 +110,16 @@ export default function TrialExpiredPage() {
         <p className="mt-6 text-center text-xs text-muted-foreground">
           Need help?{" "}
           <a
-            href="mailto:support@sajilokhata.com"
-            className="text-emerald-600 underline underline-offset-2 hover:text-emerald-700"
+            href="mailto:support@sajilopharmacy.com"
+            className="text-primary underline underline-offset-2"
           >
-            support@sajilokhata.com
+            support@sajilopharmacy.com
           </a>
         </p>
       </div>
       <button
         onClick={handleUpgrade}
-        className="mt-6 cursor-pointer rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+        className="bg-gradient-primary mt-6 cursor-pointer rounded-lg px-4 py-2 text-sm font-medium text-primary-foreground"
       >
         Upgrade now — Rs 5/month
       </button>

@@ -33,7 +33,7 @@ export default function LowStock() {
           [1, 2, 3].map((i) => <Skeleton key={i} className="h-20 w-full" />)
         ) : items.length === 0 ? (
           <div className="py-6 text-center text-sm text-muted-foreground">
-            All products are well stocked
+            All medicines are well stocked
           </div>
         ) : (
           items.slice(0, 5).map((p) => (

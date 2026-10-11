@@ -43,7 +43,7 @@ export function CustomerSelect({ open, onOpenChange, selected, onSelect }: Props
     setLoading(true)
     getCustomers(debouncedSearch || undefined)
       .then((res) => setCustomers(res.data?.data ?? res.data ?? []))
-      .catch(() => toast.error("Failed to load customers"))
+      .catch(() => toast.error("Failed to load patients"))
       .finally(() => setLoading(false))
   }, [open, debouncedSearch])
 
@@ -65,9 +65,9 @@ export function CustomerSelect({ open, onOpenChange, selected, onSelect }: Props
       setForm({ name: "", phone: "", address: "" })
       setShowCreate(false)
       onOpenChange(false)
-      toast.success("Customer created")
+      toast.success("Patient created")
     } catch {
-      toast.error("Failed to create customer")
+      toast.error("Failed to create patient")
     } finally {
       setCreating(false)
     }
@@ -77,9 +77,9 @@ export function CustomerSelect({ open, onOpenChange, selected, onSelect }: Props
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>Select Customer</SheetTitle>
+          <SheetTitle>Select Patient</SheetTitle>
           <SheetDescription>
-            Choose an existing customer or create a new one for this sale.
+            Choose an existing patient or create a new one for this sale.
           </SheetDescription>
         </SheetHeader>
 
@@ -131,7 +131,7 @@ export function CustomerSelect({ open, onOpenChange, selected, onSelect }: Props
             ))}
             {!loading && customers.length === 0 && (
               <p className="py-4 text-center text-sm text-muted-foreground">
-                No customers found
+                No patients found
               </p>
             )}
           </div>
@@ -143,17 +143,17 @@ export function CustomerSelect({ open, onOpenChange, selected, onSelect }: Props
               onClick={() => setShowCreate(true)}
             >
               <UserPlus className="mr-2 h-4 w-4" />
-              New Customer
+              New Patient
             </Button>
           ) : (
             <div className="space-y-3 rounded-lg border p-3">
-              <p className="text-sm font-medium">New Customer</p>
+              <p className="text-sm font-medium">New Patient</p>
               <div className="space-y-2">
                 <Label>Name *</Label>
                 <Input
                   value={form.name}
                   onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                  placeholder="Customer name"
+                  placeholder="Patient name"
                 />
               </div>
               <div className="space-y-2">

@@ -57,8 +57,8 @@ export function SaleSuccessSheet({ open, onClose, sale }: Props) {
     <Sheet open={open} onOpenChange={onClose}>
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>Sale Complete</SheetTitle>
-          <SheetDescription>Your sale has been recorded.</SheetDescription>
+          <SheetTitle>Dispense Complete</SheetTitle>
+          <SheetDescription>Medicines dispensed & recorded (FEFO).</SheetDescription>
         </SheetHeader>
 
         <div className="mt-6 space-y-6 px-1">

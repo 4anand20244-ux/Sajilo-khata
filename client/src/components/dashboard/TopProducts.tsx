@@ -24,8 +24,8 @@ export default function TopProducts() {
   return (
     <Card className="shadow-soft">
       <CardHeader className="pb-2">
-        <CardTitle className="text-base">Top Selling Products</CardTitle>
-        <CardDescription>By quantity sold</CardDescription>
+        <CardTitle className="text-base">Top Selling Medicines</CardTitle>
+        <CardDescription>By quantity dispensed</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {loading ? (
@@ -47,7 +47,7 @@ export default function TopProducts() {
                   {p.product.name}
                 </div>
                 <div className="text-xs text-muted-foreground">
-                  {p.quantity} units sold
+                  {p.quantity} pcs dispensed
                 </div>
               </div>
               <div className="text-sm font-semibold">

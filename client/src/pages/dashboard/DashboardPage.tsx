@@ -13,6 +13,7 @@ import ExpenseBreakdown   from "@/components/dashboard/ExpenseBreakdown";
 import InventoryStatus    from "@/components/dashboard/InventoryStatus";
 import StatsRow from "@/components/dashboard/StatsRow";
 import ExpiryAlert from "@/components/dashboard/ExpiryAlert";
+import DdaReadiness from "@/components/dashboard/DdaReadiness";
 import AiInsightsCard from "@/components/dashboard/AiInsightsCard";
 import { fetchProfile } from "@/components/dashboard/data";
 
@@ -66,9 +67,12 @@ export default function DashboardPage() {
         <ExpiryAlert />
       </div>
 
-      {/* AI Insights */}
-      <div className="mt-4">
-        <AiInsightsCard />
+      {/* AI Insights + DDA readiness */}
+      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <AiInsightsCard />
+        </div>
+        <DdaReadiness />
       </div>
 
       {/* Revenue + Payment Methods */}
@@ -83,7 +87,7 @@ export default function DashboardPage() {
         <LowStock />
       </div>
 
-      {/* Recent Transactions + Top Products */}
+      {/* Recent Transactions + Top Medicines */}
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <RecentTransactions />
         <TopProducts />

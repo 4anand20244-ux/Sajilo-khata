@@ -639,7 +639,7 @@ export default function ScannerPage() {
           disabled
           className="w-full rounded-xl bg-gray-800 py-3 text-sm font-medium text-gray-200 active:bg-gray-700 disabled:opacity-40"
         >
-          Sajilo Khata POS
+          Sajilo Pharmacy POS
         </button>
       </div>
     </div>

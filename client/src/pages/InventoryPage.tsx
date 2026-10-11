@@ -16,10 +16,15 @@ import {
 } from "@/components/ui/table"
 import { useDebounce } from "@/hooks/useDebounce"
 import { formatStripPcs } from "@/lib/format"
-import { useCategories } from "@/query/useCategories"
+import {
+  ControlledBadge,
+  FormBadge,
+  RxBadge,
+  isRxProduct,
+} from "@/components/shared/medicine-badges"
 import { useInventoryStats, useProducts } from "@/query/useInventory"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { AlertTriangle, Pencil, Plus, Search, Trash2 } from "lucide-react"
+import { AlertTriangle, Pencil, Pill, Plus, Search, Trash2 } from "lucide-react"
 import { useState } from "react"
 import toast from "react-hot-toast"
 import { FaSortAlphaDown, FaSortAlphaUp } from "react-icons/fa"
@@ -44,13 +49,13 @@ export default function InventoryPage() {
   const [addOpen, setAddOpen] = useState(false)
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
   const [editOpen, setEditOpen] = useState(false)
-  const [categoryId, setCategoryId] = useState<number | "">("")
+  const [dosageFilter, setDosageFilter] = useState("")
   const debouncedSearch = useDebounce(search, 400)
 
   const { data: stats, isLoading: statsLoading } = useInventoryStats()
   const { data, isLoading: productsLoading } = useProducts({
     search: debouncedSearch,
-    categoryId,
+    dosageForm: dosageFilter || undefined,
     stockFilter,
     schedule: scheduleFilter || undefined,
     sortBy,
@@ -86,14 +91,13 @@ export default function InventoryPage() {
   // Add this function inside InventoryPage
   const resetFilters = () => {
     setSearch("")
-    setCategoryId("")
+    setDosageFilter("")
     setStockFilter("")
     setScheduleFilter("")
     setSortBy("createdAt")
     setSortOrder("DESC")
     setPage(1)
   }
-  const { data: categories = [] } = useCategories()
   return (
     <div className="flex flex-col gap-1 p-6">
       {/* Header */}
@@ -132,7 +136,7 @@ export default function InventoryPage() {
               { l: "Total medicines", v: stats?.total ?? 0, tone: null },
               { l: "Low stock", v: stats?.lowStock ?? 0, tone: "danger" },
               { l: "Rx medicines", v: (stats as any)?.rxCount ?? 0, tone: null },
-              { l: "Categories", v: categories.length, tone: null },
+              { l: "OTC medicines", v: (stats as any)?.otcCount ?? 0, tone: null },
             ].map((s) => (
               <Card key={s.l}>
                 <CardContent className="p-5">
@@ -177,21 +181,19 @@ export default function InventoryPage() {
                 }}
               />
             </div>
-            Category
+            Dosage form
             <select
-              className="rounded-lg border border-input bg-background px-3 py-2 text-sm"
-              value={categoryId}
+              className="rounded-lg border border-input bg-background px-3 py-2 text-sm capitalize"
+              value={dosageFilter}
               onChange={(e) => {
-                const value = e.target.value
-                setCategoryId(value === "" ? "" : Number(value))
+                setDosageFilter(e.target.value)
                 setPage(1)
               }}
             >
-              <option value="">All categories</option>
-
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
+              <option value="">All forms</option>
+              {["tablet", "capsule", "syrup", "injection", "drops", "ointment", "other"].map((f) => (
+                <option key={f} value={f}>
+                  {f}
                 </option>
               ))}
             </select>
@@ -260,7 +262,7 @@ export default function InventoryPage() {
                   <TableRow>
                     <TableHead>Medicine</TableHead>
                     <TableHead>Barcode</TableHead>
-                    <TableHead>Category</TableHead>
+                    <TableHead>Pack</TableHead>
                     <TableHead className="text-right">Buy</TableHead>
                     <TableHead className="text-right">Sell</TableHead>
                     <TableHead className="text-right">Stock</TableHead>
@@ -294,7 +296,7 @@ export default function InventoryPage() {
                         <TableRow key={p.id}>
                           <TableCell>
                             <div className="flex items-center gap-3">
-                              <div className="h-10 w-10 overflow-hidden rounded-md bg-muted">
+                              <div className="h-10 w-10 overflow-hidden rounded-md bg-primary-soft">
                                 {p.imageUrl ? (
                                   <img
                                     src={p.imageUrl}
@@ -302,8 +304,8 @@ export default function InventoryPage() {
                                     className="h-full w-full object-cover"
                                   />
                                 ) : (
-                                  <div className="flex h-full items-center justify-center">
-                                    📦
+                                  <div className="flex h-full items-center justify-center text-primary">
+                                    <Pill className="h-5 w-5" />
                                   </div>
                                 )}
                               </div>
@@ -318,21 +320,9 @@ export default function InventoryPage() {
                                   )}%`}
                                 </p>
                                 <div className="mt-1 flex gap-1">
-                                  {(p.requiresPrescription || p.schedule === "Rx") && (
-                                    <Badge variant="destructive" className="text-[10px]">
-                                      Rx
-                                    </Badge>
-                                  )}
-                                  {(p as any).isNarcotic && (
-                                    <Badge variant="destructive" className="text-[10px] bg-purple-600">
-                                      Controlled
-                                    </Badge>
-                                  )}
-                                  {p.dosageForm && (
-                                    <Badge variant="outline" className="text-[10px] capitalize">
-                                      {p.dosageForm}
-                                    </Badge>
-                                  )}
+                                  {isRxProduct(p as any) && <RxBadge />}
+                                  {(p as any).isNarcotic && <ControlledBadge />}
+                                  <FormBadge form={(p as any).dosageForm} />
                                 </div>
                               </div>
                             </div>
@@ -340,8 +330,10 @@ export default function InventoryPage() {
 
                           <TableCell className="font-mono">{p.barcode}</TableCell>
 
-                          <TableCell>
-                            <Badge variant="outline">{p?.category?.name}</Badge>
+                          <TableCell className="text-muted-foreground">
+                            {(p as any).packSize && (p as any).packSize > 1
+                              ? `${(p as any).packSize}/strip`
+                              : "—"}
                           </TableCell>
 
                           <TableCell className="text-right">

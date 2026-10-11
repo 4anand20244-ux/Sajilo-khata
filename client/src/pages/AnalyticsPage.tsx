@@ -127,7 +127,7 @@ export default function AnalyticsPage() {
           tone: "text-amber-600 bg-amber-50",
         },
         {
-          label: "Total Products",
+          label: "Total Medicines",
           value: String(stats.totalProducts),
           icon: Package,
           tone: "text-violet-600 bg-violet-50",
@@ -243,12 +243,12 @@ export default function AnalyticsPage() {
         </CardContent>
       </Card>
 
-      {/* Top Products + Due Analytics */}
+      {/* Top Medicines + Due Analytics */}
       <div className="grid gap-4 lg:grid-cols-3">
-        {/* Top Products */}
+        {/* Top Medicines */}
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="text-base">Top Selling Products</CardTitle>
+            <CardTitle className="text-base">Top Selling Medicines</CardTitle>
             <CardDescription>Ranked by quantity sold</CardDescription>
           </CardHeader>
           <CardContent>
@@ -267,8 +267,8 @@ export default function AnalyticsPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>#</TableHead>
-                    <TableHead>Product</TableHead>
-                    <TableHead className="text-right">Qty Sold</TableHead>
+                    <TableHead>Medicine</TableHead>
+                    <TableHead className="text-right">Qty Dispensed</TableHead>
                     <TableHead className="text-right">Revenue</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -362,7 +362,7 @@ export default function AnalyticsPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Low Stock Alerts</CardTitle>
-            <CardDescription>Products below minimum stock level</CardDescription>
+            <CardDescription>Medicines below minimum stock level</CardDescription>
           </CardHeader>
           <CardContent>
             {loading ? (
@@ -375,7 +375,7 @@ export default function AnalyticsPage() {
               <div className="flex flex-col items-center py-8">
                 <Package className="h-10 w-10 text-green-400" />
                 <p className="mt-2 text-sm text-muted-foreground">
-                  All products are well stocked
+                  All medicines are well stocked
                 </p>
               </div>
             ) : (

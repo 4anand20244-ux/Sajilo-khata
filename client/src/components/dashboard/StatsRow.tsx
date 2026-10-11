@@ -45,7 +45,7 @@ export default function StatsRow() {
     {
       label: "Total Sales",
       value: `Rs ${stats.totalSales.toLocaleString()}`,
-      delta: `${stats.totalProducts} products`,
+      delta: `${stats.totalProducts} medicines`,
       tone: "success" as const,
       icon: Wallet,
       hint: "all time",
@@ -67,7 +67,7 @@ export default function StatsRow() {
       hint: "all time",
     },
     {
-      label: "Customer Dues",
+      label: "Patient Dues",
       value: `Rs ${stats.totalDue.toLocaleString()}`,
       delta: `${stats.lowStockCount} low stock`,
       tone: "warning" as const,

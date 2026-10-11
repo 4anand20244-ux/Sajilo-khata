@@ -51,15 +51,15 @@ export function CustomerSheet({ open, onOpenChange, customer, onSaved }: Props) 
       }
       if (isEdit) {
         await updateCustomer(customer.id, payload)
-        toast.success("Customer updated")
+        toast.success("Patient updated")
       } else {
         await createCustomer(payload)
-        toast.success("Customer created")
+        toast.success("Patient created")
       }
       onSaved()
       onOpenChange(false)
     } catch (err: any) {
-      const msg = err?.response?.data?.message ?? "Failed to save customer"
+      const msg = err?.response?.data?.message ?? "Failed to save patient"
       toast.error(Array.isArray(msg) ? msg[0] : msg)
     } finally {
       setSaving(false)
@@ -70,11 +70,11 @@ export function CustomerSheet({ open, onOpenChange, customer, onSaved }: Props) 
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent>
         <SheetHeader>
-          <SheetTitle>{isEdit ? "Edit Customer" : "New Customer"}</SheetTitle>
+          <SheetTitle>{isEdit ? "Edit Patient" : "New Patient"}</SheetTitle>
           <SheetDescription>
             {isEdit
-              ? "Update customer information."
-              : "Add a new customer to your shop."}
+              ? "Update patient information."
+              : "Add a new patient to your pharmacy."}
           </SheetDescription>
         </SheetHeader>
 
@@ -84,7 +84,7 @@ export function CustomerSheet({ open, onOpenChange, customer, onSaved }: Props) 
             <Input
               value={form.name}
               onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-              placeholder="Customer name"
+              placeholder="Patient name"
             />
           </div>
           <div className="space-y-2">
@@ -105,7 +105,7 @@ export function CustomerSheet({ open, onOpenChange, customer, onSaved }: Props) 
           </div>
 
           <Button className="w-full" disabled={saving} onClick={handleSubmit}>
-            {saving ? "Saving..." : isEdit ? "Update Customer" : "Add Customer"}
+            {saving ? "Saving..." : isEdit ? "Update Patient" : "Add Patient"}
           </Button>
         </div>
       </SheetContent>

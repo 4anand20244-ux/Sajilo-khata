@@ -1,22 +1,7 @@
-import type { Category } from "@/api/categories"
 import { createProduct, updateProduct } from "@/api/inventory"
-import { useCategories } from "@/query/useCategories"
 import { Button } from "@/components/ui/button"
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
 import { Separator } from "@/components/ui/separator"
 import {
   Sheet,
@@ -26,7 +11,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { useQueryClient } from "@tanstack/react-query"
-import { Check, ChevronsUpDown, Package } from "lucide-react"
+import { Package } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useDropzone } from "react-dropzone"
 import { useForm } from "react-hook-form"
@@ -42,7 +27,6 @@ type Props = {
 type FormValues = {
   name: string
   barcode: string
-  categoryId: number
   purchasePrice: number
   sellingPrice: number
   stock: number
@@ -62,7 +46,6 @@ type FormValues = {
 const defaultValues: FormValues = {
   name: "",
   barcode: "",
-  categoryId: 0,
   purchasePrice: 0,
   sellingPrice: 0,
   stock: 0,
@@ -87,10 +70,7 @@ export default function AddProductSheet({
 }: Props) {
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [preview, setPreview] = useState("")
-  const [categoryOpen, setCategoryOpen] = useState(false)
   const queryClient = useQueryClient()
-
-  const { data: categories = [] } = useCategories()
 
   // Cleanup preview URL on unmount or when preview changes
   useEffect(() => {
@@ -141,20 +121,11 @@ export default function AddProductSheet({
     register,
     handleSubmit,
     watch,
-    setValue,
     reset,
     setError,
     trigger,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({ defaultValues })
-
-  // Register categoryId once with validation — no hidden input needed
-  useEffect(() => {
-    register("categoryId", {
-      required: "Category is required",
-      validate: (v) => v !== 0 || "Category is required",
-    })
-  }, [register])
 
   // Reset form when product changes (edit mode)
   useEffect(() => {
@@ -162,7 +133,6 @@ export default function AddProductSheet({
       reset({
         name: product.name,
         barcode: product.barcode || "",
-        categoryId: product.category?.id || 0,
         purchasePrice: product.purchasePrice,
         sellingPrice: product.sellingPrice,
         stock: product.stock,
@@ -190,7 +160,6 @@ export default function AddProductSheet({
   // Live margin preview
   const purchasePrice = watch("purchasePrice")
   const sellingPrice = watch("sellingPrice")
-  const categoryId = watch("categoryId")
 
   const margin =
     purchasePrice > 0 && sellingPrice > 0
@@ -204,16 +173,11 @@ export default function AddProductSheet({
     return "bg-red-500/10 text-red-500"
   }
 
-  const selectedCategoryName = categoryId
-    ? categories.find((c: Category) => c.id === categoryId)?.name
-    : null
-
   async function onSubmit(data: FormValues) {
     try {
       const payload = {
         name: data.name,
         barcode: data.barcode,
-        categoryId: data.categoryId,
         purchasePrice: data.purchasePrice,
         sellingPrice: data.sellingPrice,
         stock: data.stock,
@@ -259,7 +223,6 @@ export default function AddProductSheet({
     reset(defaultValues)
     setImageFile(null)
     setPreview("")
-    setCategoryOpen(false)
     onClose()
   }
 
@@ -319,79 +282,19 @@ export default function AddProductSheet({
               />
             </Field>
 
-            <div className="grid grid-cols-2 gap-4">
-              <Field label="Barcode" error={errors.barcode?.message} required>
-                <Input
-                  placeholder="e.g. 8901234567890"
-                  className="font-mono"
-                  {...register("barcode", {
-                    required: "Barcode is required",
-                    minLength: {
-                      value: 3,
-                      message: "Barcode must be valid",
-                    },
-                  })}
-                />
-              </Field>
-
-              {/* Combobox for category — searchable, keyboard navigable */}
-              <Field
-                label="Category"
-                error={errors.categoryId?.message}
-                required
-              >
-                <Popover open={categoryOpen} onOpenChange={setCategoryOpen}>
-                  <PopoverTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      role="combobox"
-                      aria-expanded={categoryOpen}
-                      className="w-full justify-between font-normal"
-                    >
-                      <span className="truncate">
-                        {selectedCategoryName ?? "Select category..."}
-                      </span>
-                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent
-                    className="w-[--radix-popover-trigger-width] p-0"
-                    align="start"
-                  >
-                    <Command>
-                      <CommandInput placeholder="Search category..." />
-                      <CommandList>
-                        <CommandEmpty>No category found.</CommandEmpty>
-                        <CommandGroup>
-                          {categories.map((c: Category) => (
-                            <CommandItem
-                              key={c.id}
-                              value={c.name}
-                              onSelect={() => {
-                                setValue("categoryId", c.id, {
-                                  shouldValidate: true,
-                                })
-                                setCategoryOpen(false)
-                              }}
-                            >
-                              <Check
-                                className={`mr-2 h-4 w-4 transition-opacity ${
-                                  categoryId === c.id
-                                    ? "opacity-100"
-                                    : "opacity-0"
-                                }`}
-                              />
-                              {c.name}
-                            </CommandItem>
-                          ))}
-                        </CommandGroup>
-                      </CommandList>
-                    </Command>
-                  </PopoverContent>
-                </Popover>
-              </Field>
-            </div>
+            <Field label="Barcode" error={errors.barcode?.message} required>
+              <Input
+                placeholder="e.g. 8901234567890"
+                className="font-mono"
+                {...register("barcode", {
+                  required: "Barcode is required",
+                  minLength: {
+                    value: 3,
+                    message: "Barcode must be valid",
+                  },
+                })}
+              />
+            </Field>
 
             {/* Pharmacy details — batch/expiry is tracked per purchase & batch entry */}
             <div className="grid grid-cols-2 gap-4">

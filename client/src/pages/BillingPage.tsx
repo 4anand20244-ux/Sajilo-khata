@@ -94,7 +94,7 @@ export default function BillingPage() {
     }
 
     if (method === "credit" && !customer) {
-      toast.error("Please select a customer for Khata sales")
+      toast.error("Please select a patient for Khata sales")
       setCustomerSheetOpen(true)
       return
     }
@@ -162,7 +162,7 @@ export default function BillingPage() {
       <div className="mb-4 flex justify-end">
         <button
           onClick={() => setShowScanner(true)}
-          className="flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm text-white"
+          className="bg-gradient-primary shadow-glow flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-primary-foreground"
         >
           <ScanLine size={16} />
           Scan with Phone
@@ -208,7 +208,7 @@ export default function BillingPage() {
       />
 
       <div className="grid gap-5 lg:grid-cols-[1fr_400px]">
-        {/* Product search & grid */}
+        {/* Medicine search & grid */}
         <Card>
           <CardContent className="p-4">
             <div className="relative">
@@ -241,7 +241,7 @@ export default function BillingPage() {
 
         {/* Cart & payment sidebar */}
         <div className="space-y-4">
-          {/* Customer selection */}
+          {/* Patient selection */}
           <Card>
             <CardContent className="p-4">
               {customer ? (
@@ -275,7 +275,7 @@ export default function BillingPage() {
                   onClick={() => setCustomerSheetOpen(true)}
                 >
                   <User className="mr-2 h-4 w-4" />
-                  Select Customer (Optional)
+                  Select Patient (Optional)
                 </Button>
               )}
             </CardContent>

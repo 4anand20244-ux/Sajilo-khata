@@ -44,15 +44,15 @@ const SUGGESTIONS = [
   },
   {
     icon: ShoppingCart,
-    text: "Which products are low on stock?",
+    text: "Which medicines expire in the next 90 days?",
   },
   {
     icon: MessageSquare,
-    text: "How do I add a new product?",
+    text: "How do I add a new medicine with batch?",
   },
   {
     icon: Sparkles,
-    text: "Sold 2kg rice and 1L oil to Ram",
+    text: "Sold 10 strips Paracetamol to Hari",
   },
   {
     icon: TrendingUp,
@@ -60,7 +60,7 @@ const SUGGESTIONS = [
   },
   {
     icon: PieChart,
-    text: "Which products are the most profitable? Show them in a pie chart.",
+    text: "Which medicines are the most profitable? Show them in a pie chart.",
   },
 ]
 

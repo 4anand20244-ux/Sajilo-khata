@@ -1,6 +1,7 @@
 import { createBatch, deleteBatch, getExpiryAnalytics } from "@/api/expiry"
 import { getProducts } from "@/api/inventory"
 import { Badge } from "@/components/ui/badge"
+import { ExpiryBadge } from "@/components/shared/medicine-badges"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -212,14 +213,7 @@ export default function ExpiryPage() {
                     </TableCell>
                     <TableCell className="text-right">{i.quantity}</TableCell>
                     <TableCell>
-                      {i.expired ? (
-                        <Badge variant="destructive">
-                          <AlertTriangle className="mr-1 h-3 w-3" />
-                          Expired
-                        </Badge>
-                      ) : (
-                        <Badge variant="outline">Expiring soon</Badge>
-                      )}
+                      <ExpiryBadge expired={!!i.expired} />
                     </TableCell>
                     <TableCell>
                       <div className="flex justify-center">
