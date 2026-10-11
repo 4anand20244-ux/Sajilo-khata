@@ -7,9 +7,11 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet"
 import { downloadReceipt } from "@/api/billing"
+import { useSaleDetail } from "@/query/use-sale-detail"
 import { CheckCircle2, Printer } from "lucide-react"
 import toast from "react-hot-toast"
 import { useState } from "react"
+import { WhatsAppShare } from "./WhatsAppShare"
 
 type Props = {
   open: boolean
@@ -25,6 +27,8 @@ type Props = {
 
 export function SaleSuccessSheet({ open, onClose, sale }: Props) {
   const [printing, setPrinting] = useState(false)
+  const { data: detail } = useSaleDetail(open && sale ? sale.id : null)
+  const fullSale = (detail as any)?.data ?? detail ?? sale
 
   const handlePrint = async () => {
     if (!sale) return
@@ -98,6 +102,7 @@ export function SaleSuccessSheet({ open, onClose, sale }: Props) {
               <Printer className="mr-2 h-4 w-4" />
               {printing ? "Loading…" : "Print Receipt (Thermal)"}
             </Button>
+            <WhatsAppShare sale={fullSale} />
             <Button variant="outline" className="w-full" onClick={onClose}>
               New Sale
             </Button>

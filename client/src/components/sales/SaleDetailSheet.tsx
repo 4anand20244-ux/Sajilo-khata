@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { formatDate, formatNPR, formatTime } from "@/lib/format"
 import { useSaleDetail } from "@/query/use-sale-detail"
 import type { PaymentMethod, PaymentStatus } from "@/types/sale"
+import { WhatsAppShare } from "@/components/billing/WhatsAppShare"
 import { MapPin, Phone, Receipt, User } from "lucide-react"
 
 interface SaleDetailSheetProps {
@@ -207,6 +208,16 @@ export function SaleDetailSheet({
                 </div>
               </>
             )}
+
+            <Separator />
+
+            {/* WHATSAPP SHARE */}
+            <div>
+              <h3 className="mb-2 text-sm font-medium text-muted-foreground">
+                Send to patient (no printer needed)
+              </h3>
+              <WhatsAppShare sale={sale} />
+            </div>
           </div>
         )}
       </SheetContent>

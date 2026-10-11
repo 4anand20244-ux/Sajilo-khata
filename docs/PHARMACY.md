@@ -24,7 +24,7 @@ Hari Prasad Adhikari + active prescription from Dr. Ramesh Karki, and 1 supplier
 | `products` | + `isNarcotic` flag (controlled medicines → DDA controlled-drug register). |
 | `dashboard` | NEW `GET /dashboard/expiry-analytics?days=90` → near-expiry/expired counts + values + top 20 rows. NEW `GET /dashboard/controlled-register` (narcotic sale lines for inspection) and `GET /dashboard/doctor-sales` (revenue per prescriber). |
 | `payment` | Pro plan features rewritten for pharmacy (DDA invoices, FEFO, prescriptions, returns, AI, analytics). |
-| `invoices` | **Thermal-only printing** (A4/Puppeteer engine removed): 80mm receipt with pharmacy header (address, DDA reg, PAN, pharmacist), patient + doctor lines, per-line batch/expiry, totals. Frontend prints via hidden-iframe dialog. |
+| `invoices` | **Thermal-only printing** (A4/Puppeteer engine removed): 80mm receipt with pharmacy header (address, DDA reg, PAN, pharmacist), patient + doctor lines, per-line batch/expiry, totals. Frontend prints via hidden-iframe dialog. **No-printer fallback: WhatsApp sharing** — prefilled `wa.me` text receipt (owner sends from their own WhatsApp, no API) + canvas-drawn receipt PNG via device share sheet/download (`lib/whatsapp.ts`, `WhatsAppShare`). Available right after POS billing and on every past bill (Sales → detail). |
 | `ai-assistant` | System prompt re-scoped to pharmacy (FEFO, expiry, Rx safety; never dosage advice). |
 | `admin` | One-line type fix (`extendShop` plan guard) — pre-existing `nest build` failure, also present on `master`. |
 
