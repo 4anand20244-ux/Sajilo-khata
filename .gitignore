@@ -1,0 +1,8 @@
+# Seller private keys — NEVER commit, NEVER ship inside the installer.
+seller-keys/
+# Electron staging + installer output (rebuilt by scripts/stage-offline.js)
+electron/release/
+electron/dist-installer/
+# Local offline runtime data (SQLite DB, license, uploads)
+data/
+sajilokhata-api/data/

@@ -13,6 +13,7 @@ import {
 } from "@/api/audit-log"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { PrinterSettings } from "@/components/settings/PrinterSettings"
 import {
   Card,
   CardContent,
@@ -566,6 +567,8 @@ export default function SettingsPage() {
               </form>
             </CardContent>
           </Card>
+
+          <PrinterSettings />
         </TabsContent>
 
         {/* ── Security Tab ── */}

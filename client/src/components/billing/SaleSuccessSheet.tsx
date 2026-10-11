@@ -11,6 +11,7 @@ import { useSaleDetail } from "@/query/use-sale-detail"
 import { CheckCircle2, Printer } from "lucide-react"
 import toast from "react-hot-toast"
 import { useState } from "react"
+import { DesktopPrintButton } from "./DesktopPrintButton"
 import { WhatsAppShare } from "./WhatsAppShare"
 
 type Props = {
@@ -94,8 +95,10 @@ export function SaleSuccessSheet({ open, onClose, sale }: Props) {
           </div>
 
           <div className="space-y-2">
+            <DesktopPrintButton sale={fullSale} />
             <Button
-              className="bg-gradient-primary w-full text-primary-foreground"
+              variant={window.pharmacy?.isDesktop ? "outline" : "default"}
+              className={window.pharmacy?.isDesktop ? "w-full" : "bg-gradient-primary w-full text-primary-foreground"}
               disabled={printing}
               onClick={handlePrint}
             >

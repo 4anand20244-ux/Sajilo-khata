@@ -13,7 +13,7 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { RolesGuard } from './auth/guards/roles.guard';
 import { SubscriptionGuard } from './auth/guards/subscription.guard';
 import { CategoriesModule } from './categories/categories.module';
-import { OFFLINE, dataDir } from './common/offline';
+import { OFFLINE, dataDir, sqlJsLocateFile } from './common/offline';
 import { CustomersModule } from './customers/customers.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { ExpensesModule } from './expenses/expenses.module';
@@ -61,6 +61,7 @@ import { AdminModule } from './admin/admin.module';
               location: join(dataDir(), 'sajilo-pharmacy.db'),
               autoSave: true,
               autoSaveBatchSize: 500,
+              sqlJsConfig: { locateFile: sqlJsLocateFile },
               autoLoadEntities: true,
               synchronize: true,
             }

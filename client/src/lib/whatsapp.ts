@@ -134,8 +134,7 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number): string
   return lines;
 }
 
-export function drawReceiptImage(sale: ReceiptSale, shop: ReceiptShop): Promise<Blob> {
-  return new Promise((resolve, reject) => {
+export function drawReceiptImage(sale: ReceiptSale, shop: ReceiptShop): Promise<Blob> {  return new Promise((resolve, reject) => {
     const meas = document.createElement("canvas").getContext("2d");
     if (!meas) return reject(new Error("Canvas not supported"));
     meas.font = FONT;
@@ -223,4 +222,14 @@ export async function shareReceiptImage(blob: Blob, filename: string): Promise<"
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 30_000);
   return "downloaded";
+}
+
+/** Blob → data URL (for sending the receipt PNG to the Electron print handler). */
+export function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error("Could not read image"));
+    reader.readAsDataURL(blob);
+  });
 }

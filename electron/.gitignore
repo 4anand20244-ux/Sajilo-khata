@@ -1,0 +1,4 @@
+# Electron dev + build artifacts (rebuilt by pnpm install / stage script)
+node_modules/
+release/
+dist-installer/
