@@ -17,7 +17,7 @@ export class StaffService {
         private readonly auditLogService: AuditLogService,
     ) {}
 
-    async createStaff(shopId: number, dto: CreateStaffDto) {
+    async createStaff(shopId: number, dto: CreateStaffDto, actorUserId?: number) {
         const existing = await this.userRepo.findOne({
             where: { email: dto.email },
         });
@@ -30,6 +30,7 @@ export class StaffService {
         const staff = this.userRepo.create({
             name: dto.name,
             email: dto.email,
+            phone: dto.phone,
             password: hashedPassword,
             role: 'staff',
             shop: { id: shopId } as any,
@@ -40,6 +41,7 @@ export class StaffService {
 
         this.auditLogService.log({
             shopId,
+            userId: actorUserId,
             action: 'STAFF_ADD',
             entityType: 'Staff',
             entityId: saved.id,
@@ -67,7 +69,7 @@ export class StaffService {
         return result;
     }
 
-    async removeStaff(shopId: number, staffId: number) {
+    async removeStaff(shopId: number, staffId: number, actorUserId?: number) {
         const member = await this.userRepo.findOne({
             where: { id: staffId, shop: { id: shopId }, role: 'staff' },
         });
@@ -78,6 +80,7 @@ export class StaffService {
 
         this.auditLogService.log({
             shopId,
+            userId: actorUserId,
             action: 'STAFF_REMOVE',
             entityType: 'Staff',
             entityId: staffId,

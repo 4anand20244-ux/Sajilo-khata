@@ -88,7 +88,7 @@ export default function StaffPage() {
         <div>
           <h1 className="font-display text-2xl font-bold">Staff Management</h1>
           <p className="text-sm text-muted-foreground">
-            Manage your shop staff accounts
+            Manage your pharmacy staff accounts
           </p>
         </div>
         <Button onClick={() => setAddOpen(true)}>
@@ -128,7 +128,7 @@ export default function StaffPage() {
                 No staff members yet
               </p>
               <p className="text-xs text-muted-foreground">
-                Add staff to help manage your shop
+                Add staff to help run your pharmacy
               </p>
             </div>
           ) : (
@@ -178,7 +178,9 @@ export default function StaffPage() {
           <div className="w-full max-w-md rounded-2xl bg-background p-6 shadow-lg">
             <h2 className="text-lg font-bold">Add Staff Member</h2>
             <p className="mb-4 text-sm text-muted-foreground">
-              Create a new staff account for your shop
+              Create a new staff account for your pharmacy. Staff log in with
+              these credentials and can bill and manage daily sales, but cannot
+              manage other staff accounts.
             </p>
             <form onSubmit={handleAdd} className="space-y-4">
               <div>
@@ -197,7 +199,7 @@ export default function StaffPage() {
                   className="mt-1 w-full rounded border px-3 py-2 outline-none focus:ring-2 focus:ring-primary"
                   value={form.email}
                   onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                  placeholder="staff@shop.com"
+                  placeholder="staff@pharmacy.com"
                 />
               </div>
               <div>

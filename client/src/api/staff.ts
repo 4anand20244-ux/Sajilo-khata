@@ -4,6 +4,7 @@ export interface StaffMember {
   id: number
   name: string
   email: string
+  phone?: string | null
   role: 'owner' | 'staff'
   createdAt: string
 }

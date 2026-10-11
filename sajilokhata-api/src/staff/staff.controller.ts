@@ -11,7 +11,7 @@ export class StaffController {
 
     @Post()
     create(@CurrentUser() user: any, @Body() dto: CreateStaffDto) {
-        return this.staffService.createStaff(user.shopId, dto);
+        return this.staffService.createStaff(user.shopId, dto, user.userId);
     }
 
     @Get()
@@ -26,6 +26,6 @@ export class StaffController {
 
     @Delete(':id')
     remove(@CurrentUser() user: any, @Param('id', ParseIntPipe) id: number) {
-        return this.staffService.removeStaff(user.shopId, id);
+        return this.staffService.removeStaff(user.shopId, id, user.userId);
     }
 }
