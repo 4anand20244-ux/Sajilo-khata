@@ -1,8 +1,9 @@
 // src/pages/TrialExpiredPage.tsx
 import { api } from "@/services/api-client"
-import { ArrowRight, Database, Phone, ShieldCheck } from "lucide-react"
+import { ArrowRight, Database, KeyRound, ShieldCheck } from "lucide-react"
 import toast from "react-hot-toast"
 import { Link } from "react-router-dom"
+import { IS_OFFLINE_BUILD } from "@/lib/server"
 
 const PLAN_FEATURES = [
   "Unlimited pharmacy billing & DDA invoices",
@@ -70,21 +71,26 @@ export default function TrialExpiredPage() {
             </p>
           </div>
 
-          {/* CTA */}
+          {/* CTA — offline .exe activates a licence key, the SaaS upgrades online.
+              There is no /upgrade route in either flavour. */}
           <Link
-            to="/upgrade"
+            to={IS_OFFLINE_BUILD ? "/dashboard/license" : "/dashboard/subscription"}
             className="bg-gradient-primary shadow-glow mt-6 flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-primary-foreground transition"
           >
-            Upgrade now <ArrowRight className="h-4 w-4" />
+            {IS_OFFLINE_BUILD ? (
+              <>
+                <KeyRound className="h-4 w-4" /> Activate your licence
+              </>
+            ) : (
+              <>
+                Upgrade now <ArrowRight className="h-4 w-4" />
+              </>
+            )}
           </Link>
 
-          <a
-            href="tel:+977XXXXXXXXXX"
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-6 py-3 text-sm font-medium text-foreground transition hover:bg-muted"
-          >
-            <Phone className="h-4 w-4" />
-            Talk to us
-          </a>
+          {/* The old "Talk to us" link pointed at a placeholder phone number
+              (+977XXXXXXXXXX), which is not a working contact. Removed rather
+              than shipped as a dead promise. */}
         </div>
 
         {/* Features included */}

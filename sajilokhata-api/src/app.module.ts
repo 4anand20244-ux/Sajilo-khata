@@ -107,7 +107,10 @@ import { AdminModule } from './admin/admin.module';
             rootPath: process.env.OFFLINE_CLIENT_DIR || join(__dirname, '..', 'client'),
             // ServeStatic parses these with path-to-regexp v8: '*' is invalid
             // (threw a 500 on unknown /api routes) — '{*api}' is the wildcard.
-            exclude: ['/api/{*api}'],
+            // /uploads must be excluded too: this module also registers a
+            // catch-all GET * that sends index.html, which was swallowing the
+            // uploaded medicine/prescription images before they could be served.
+            exclude: ['/api/{*api}', '/uploads/{*uploads}'],
           }),
           ServeStaticModule.forRoot({
             rootPath: join(dataDir(), 'uploads'),
