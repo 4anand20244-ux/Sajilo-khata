@@ -1,7 +1,7 @@
-import { Controller, Get, Query } from "@nestjs/common";
+import { Body, Controller, Get, Post, Query } from "@nestjs/common";
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
 
-import { GetStockMovementsDto } from "./dto";
+import { CreateStockAdjustmentDto, GetStockMovementsDto } from "./dto";
 import { StockMovementsService } from "./stock-movements.service";
 
 @Controller("stock-movements")
@@ -18,5 +18,17 @@ export class StockMovementsController {
     @Query() query: GetStockMovementsDto,
   ) {
     return this.service.findAll(user.shopId, query);
+  }
+
+  /**
+   * Manual correction: expiry write-off, damage, theft, or the difference found
+   * during a physical stock count.
+   */
+  @Post("adjust")
+  adjust(
+    @CurrentUser() user: any,
+    @Body() dto: CreateStockAdjustmentDto,
+  ) {
+    return this.service.adjust(user.shopId, user.id ?? null, dto);
   }
 }

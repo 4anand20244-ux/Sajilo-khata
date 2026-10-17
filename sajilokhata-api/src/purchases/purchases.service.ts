@@ -9,7 +9,7 @@ import { DataSource, Repository } from "typeorm";
 import { Product } from "../products/entities";
 import { MedicineBatch } from "../medicine-batches/entities";
 import { Shop } from "../shops/entities";
-import { Purchase, PurchaseItem } from "./entities";
+import { Purchase, PurchaseItem, PurchaseStatus } from "./entities";
 import { StockMovement } from "../stock-movements/entities";
 import { CreatePurchaseDto } from "./dto";
 
@@ -41,127 +41,158 @@ export class PurchasesService {
   // =========================
   // CREATE PURCHASE
   // =========================
-  async create(dto: CreatePurchaseDto, shopId: number, userId: number) {
-    // Atomic on both Postgres (online) and SQLite (offline .exe)
+async create(dto: CreatePurchaseDto, shopId: number, userId: number) {
+    // Atomic on both Postgres (online) and SQLite (offline .exe).
+    // The purchase row is inserted explicitly and the lines are written with
+    // their FK set, instead of relying on a `cascade: true` save — the cascade
+    // path produced an empty UPDATE ("update values are not defined") and made
+    // every single purchase fail with a 500.
     return this.dataSource.transaction(async (m) => {
-    const shopRepo = m.getRepository(Shop);
-    const productRepo = m.getRepository(Product);
-    const purchaseRepo = m.getRepository(Purchase);
-    const purchaseItemRepo = m.getRepository(PurchaseItem);
-    const stockMovementRepo = m.getRepository(StockMovement);
-    const batchRepo = m.getRepository(MedicineBatch);
+      const shopRepo = m.getRepository(Shop);
+      const productRepo = m.getRepository(Product);
+      const purchaseRepo = m.getRepository(Purchase);
+      const purchaseItemRepo = m.getRepository(PurchaseItem);
+      const stockMovementRepo = m.getRepository(StockMovement);
+      const batchRepo = m.getRepository(MedicineBatch);
 
-    const shop = await shopRepo.findOne({
-      where: { id: shopId },
-    });
+      const shop = await shopRepo.findOne({ where: { id: shopId } });
+      if (!shop) throw new NotFoundException('Shop not found');
 
-    if (!shop) throw new NotFoundException("Shop not found");
+      // Keep the distributor's own invoice number — the DDA expects the supplier
+      // invoice to be retained, so we must not replace it with our own reference.
+      const invoiceNumber = dto.invoiceNumber?.trim() || `PUR-${Date.now()}`;
 
-    let subtotal = 0;
-    const items: PurchaseItem[] = [];
-
-    for (const item of dto.items) {
-      const product = await productRepo.findOne({
-        where: {
-          id: item.productId,
-          shop: { id: shopId },
-        },
-      });
-
-      if (!product) {
-        throw new NotFoundException(`Product ${item.productId} not found`);
+      const already = await purchaseRepo.findOne({ where: { invoiceNumber } });
+      if (already) {
+        throw new BadRequestException(
+          `Invoice ${invoiceNumber} has already been recorded`,
+        );
       }
 
-      const itemTotal = item.unitPrice * item.quantity;
-      subtotal += itemTotal;
-      const freeQty = (item as any).freeQty ?? 0;
+      let subtotal = 0;
+      const lines: Array<{
+        product: Product;
+        quantity: number;
+        unitPrice: number;
+        subtotal: number;
+        batchNo?: string;
+        mfgDate?: string;
+        expiryDate?: string;
+        freeQty: number;
+      }> = [];
 
-      const purchaseItem = purchaseItemRepo.create({
-        product: { id: product.id },
-        quantity: item.quantity,
-        unitPrice: item.unitPrice,
-        subtotal: itemTotal,
-        batchNo: (item as any).batchNo,
-        mfgDate: (item as any).mfgDate,
-        expiryDate: (item as any).expiryDate,
-        freeQuantity: freeQty,
-      });
-
-      items.push(purchaseItem);
-
-      // stock increase (paid qty + bonus/free qty — free adds stock, not cost)
-      product.stock += item.quantity + freeQty;
-      product.purchasePrice = item.unitPrice;
-      await productRepo.save(product);
-
-      // ── Pharmacy: track batch when batchNo supplied ──
-      if ((item as any).batchNo) {
-        const existing = await batchRepo.findOne({
-          where: {
-            product: { id: product.id },
-            shop: { id: shopId },
-            batchNo: (item as any).batchNo,
-          },
+      for (const item of dto.items) {
+        const product = await productRepo.findOne({
+          where: { id: item.productId, shop: { id: shopId } },
         });
-        const batchQty = item.quantity + freeQty;
-        if (existing) {
-          existing.quantity += batchQty;
-          if ((item as any).expiryDate) existing.expiryDate = (item as any).expiryDate;
-          if ((item as any).mfgDate) existing.mfgDate = (item as any).mfgDate;
-          await batchRepo.save(existing);
-        } else {
-          await batchRepo.save({
-            shop: { id: shopId },
-            product: { id: product.id },
-            batchNo: (item as any).batchNo,
-            mfgDate: (item as any).mfgDate,
-            expiryDate: (item as any).expiryDate,
-            quantity: batchQty,
-            purchasePrice: item.unitPrice,
-            sellingPrice: product.sellingPrice,
-            supplierName: dto.supplierName,
-          });
+
+        if (!product) {
+          throw new NotFoundException(
+            `Medicine ${item.productId} is not in this shop's list`,
+          );
         }
+
+        const itemTotal = item.unitPrice * item.quantity;
+        subtotal += itemTotal;
+        const freeQty = (item as any).freeQty ?? 0;
+
+        lines.push({
+          product,
+          quantity: item.quantity,
+          unitPrice: item.unitPrice,
+          subtotal: itemTotal,
+          batchNo: (item as any).batchNo,
+          mfgDate: (item as any).mfgDate,
+          expiryDate: (item as any).expiryDate,
+          freeQty,
+        });
+
+        // stock increase (paid qty + bonus/free qty — free adds stock, not cost)
+        product.stock = Number(product.stock) + item.quantity + freeQty;
+        product.purchasePrice = item.unitPrice;
+        await productRepo.save(product);
+
+        // ── Pharmacy: track batch so FEFO and expiry reporting work ──
+        if ((item as any).batchNo) {
+          const existing = await batchRepo.findOne({
+            where: {
+              product: { id: product.id },
+              shop: { id: shopId },
+              batchNo: (item as any).batchNo,
+            },
+          });
+          const batchQty = item.quantity + freeQty;
+          if (existing) {
+            existing.quantity = Number(existing.quantity) + batchQty;
+            if ((item as any).expiryDate) existing.expiryDate = (item as any).expiryDate;
+            if ((item as any).mfgDate) existing.mfgDate = (item as any).mfgDate;
+            await batchRepo.save(existing);
+          } else {
+            await batchRepo.save({
+              shop: { id: shopId },
+              product: { id: product.id },
+              batchNo: (item as any).batchNo,
+              mfgDate: (item as any).mfgDate,
+              expiryDate: (item as any).expiryDate,
+              quantity: batchQty,
+              purchasePrice: item.unitPrice,
+              sellingPrice: product.sellingPrice,
+              supplierName: dto.supplierName,
+            });
+          }
+        }
+
+        await stockMovementRepo.save({
+          shop: { id: shopId } as Shop,
+          product: { id: product.id } as Product,
+          type: 'in',
+          quantity: item.quantity,
+        });
       }
 
-      await stockMovementRepo.save({
-        shop: { id: shopId },
-        product: { id: product.id },
-        type: "in",
-        quantity: item.quantity,
+      const discount = dto.discount ?? 0;
+      const tax = dto.tax ?? 0;
+
+      const totalAmount = subtotal - discount + tax;
+      const paidAmount = dto.paidAmount ?? totalAmount;
+      const dueAmount = totalAmount - paidAmount;
+
+      const paymentStatus: PurchaseStatus =
+        dueAmount <= 0 ? 'paid' : paidAmount > 0 ? 'partial' : 'due';
+
+      const purchase = purchaseRepo.create({
+        shop: { id: shopId } as Shop,
+        user: userId ? ({ id: userId } as any) : undefined,
+        invoiceNumber,
+        totalAmount,
+        paidAmount,
+        dueAmount,
+        paymentMethod: dto.paymentMethod,
+        paymentStatus,
+        supplierName: dto.supplierName,
       });
-    }
+      const saved = await purchaseRepo.save(purchase);
 
-    const discount = dto.discount ?? 0;
-    const tax = dto.tax ?? 0;
+      for (const line of lines) {
+        await purchaseItemRepo.save(
+          purchaseItemRepo.create({
+            purchase: { id: saved.id } as Purchase,
+            product: { id: line.product.id } as Product,
+            quantity: line.quantity,
+            // cost_price is NOT NULL in the schema but duplicates unit_price;
+            // leaving it unset made every purchase fail with a 500.
+            costPrice: line.unitPrice,
+            unitPrice: line.unitPrice,
+            subtotal: line.subtotal,
+            batchNo: line.batchNo,
+            mfgDate: line.mfgDate,
+            expiryDate: line.expiryDate,
+            freeQuantity: line.freeQty,
+          }),
+        );
+      }
 
-    const totalAmount = subtotal - discount + tax;
-    const paidAmount = dto.paidAmount ?? totalAmount;
-    const dueAmount = totalAmount - paidAmount;
-
-    const paymentStatus =
-      dueAmount <= 0 ? "paid" : paidAmount > 0 ? "partial" : "due";
-
-    const invoiceNumber = `PUR-${Date.now()}`;
-
-    // ✅ IMPORTANT FIX: safe entity creation
-    const purchase = purchaseRepo.create({
-      shop: { id: shopId } as Shop,
-      user: { id: userId } as any,
-
-      invoiceNumber,
-      totalAmount,
-      paidAmount,
-      dueAmount,
-
-      paymentMethod: dto.paymentMethod,
-      paymentStatus,
-
-      supplierName: dto.supplierName,
-      items,
-    });
-
-    return await purchaseRepo.save(purchase);
+      return this.findOne(saved.id, shopId);
     });
   }
 
@@ -200,24 +231,50 @@ export class PurchasesService {
   async remove(id: number, shopId: number) {
     const purchase = await this.findOne(id, shopId);
 
-    for (const item of purchase.items) {
-      const product = await this.productRepo.findOne({
-        where: { id: item.product.id },
-      });
+    // Reverse inside a transaction: product stock AND the batch quantities must
+    // both go back, otherwise the expiry page keeps reporting stock that this
+    // deletion already removed.
+    return this.dataSource.transaction(async (m) => {
+      const productRepo = m.getRepository(Product);
+      const batchRepo = m.getRepository(MedicineBatch);
+      const stockMovementRepo = m.getRepository(StockMovement);
+      const purchaseRepo = m.getRepository(Purchase);
 
-      if (!product) continue;
+      for (const item of purchase.items) {
+        const product = await productRepo.findOne({
+          where: { id: item.product.id },
+        });
 
-      product.stock -= item.quantity;
-      await this.productRepo.save(product);
+        if (!product) continue;
 
-      await this.stockMovementRepo.save({
-        shop: { id: shopId },
-        product: { id: product.id },
-        type: "out",
-        quantity: item.quantity,
-      });
-    }
+        const qty = Number(item.quantity) + Number(item.freeQuantity ?? 0);
+        product.stock = Number(product.stock) - qty;
+        await productRepo.save(product);
 
-    return this.purchaseRepo.remove(purchase);
+        // Free goods left the shelf with the rest, so give the batch back too.
+        if (item.batchNo) {
+          const batch = await batchRepo.findOne({
+            where: {
+              product: { id: product.id },
+              shop: { id: shopId },
+              batchNo: item.batchNo,
+            },
+          });
+          if (batch) {
+            batch.quantity = Math.max(0, Number(batch.quantity) - qty);
+            await batchRepo.save(batch);
+          }
+        }
+
+        await stockMovementRepo.save({
+          shop: { id: shopId },
+          product: { id: product.id },
+          type: "out",
+          quantity: item.quantity,
+        });
+      }
+
+      return purchaseRepo.remove(purchase);
+    });
   }
 }

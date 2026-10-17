@@ -125,3 +125,45 @@ export const deleteProduct = async (id: number) => {
   const response = await api.delete(`/products/${id}`);
   return response.data;
 };
+
+/**
+ * Manual stock correction: expiry write-off, damage, theft, or the difference
+ * found during a physical count. Stock could only ever move through a purchase
+ * or sale before this existed, so a shopkeeper had no way to close the gap
+ * between the shelf and the system at month end.
+ */
+export const ADJUSTMENT_REASONS = [
+  { value: "expired", label: "Expired — write off" },
+  { value: "damage", label: "Damaged / leaked" },
+  { value: "theft", label: "Missing / stolen" },
+  { value: "count-correction", label: "Physical count correction" },
+  { value: "opening-stock", label: "Opening stock" },
+  { value: "other", label: "Other" },
+] as const;
+
+export type AdjustmentReason =
+  | "expired"
+  | "damage"
+  | "theft"
+  | "count-correction"
+  | "opening-stock"
+  | "other";
+
+export type AdjustStockInput = {
+  productId: number;
+  batchId?: number;
+  mode: "add" | "remove" | "set";
+  quantity: number;
+  reason: AdjustmentReason;
+  note?: string;
+};
+
+export const adjustStock = async (data: AdjustStockInput) => {
+  const response = await api.post("/stock-movements/adjust", data);
+  return response.data;
+};
+
+export const getStockMovements = (params?: {
+  type?: "in" | "out" | "adjust";
+  productId?: number;
+}) => api.get("/stock-movements", { params });

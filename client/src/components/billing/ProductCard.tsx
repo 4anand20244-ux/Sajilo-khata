@@ -37,11 +37,32 @@ export function ProductCard({ product, onAdd }: Props) {
               {[product.genericName, product.strength].filter(Boolean).join(" · ")}
             </p>
           )}
-          <p className="mt-1 text-lg font-bold">Rs {product.sellingPrice}</p>
-          {product.packSize > 1 && (
-            <p className="text-[11px] text-muted-foreground">
-              Rs {(Number(product.sellingPrice) / Number(product.packSize)).toFixed(2)}/pc · {product.packSize}/strip
-            </p>
+          {/*
+            Selling price is stored per base unit (pc/tablet), so the strip
+            price is price × packSize — not the other way round. Getting this
+            backwards showed e.g. "Rs 0.20/pc" for a medicine that sells at
+            Rs 2/pc.
+          */}
+          {Number(product.packSize) > 1 ? (
+            <>
+              <p className="mt-1 text-lg font-bold">
+                Rs {(Number(product.sellingPrice) * Number(product.packSize)).toFixed(0)}
+                <span className="ml-1 text-xs font-medium text-muted-foreground">
+                  /strip
+                </span>
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                Rs {Number(product.sellingPrice).toFixed(2)}/pc ·{" "}
+                {product.packSize}/strip · tap adds 1 strip
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="mt-1 text-lg font-bold">
+                Rs {Number(product.sellingPrice).toFixed(2)}
+              </p>
+              <p className="text-[11px] text-muted-foreground">sold per piece</p>
+            </>
           )}
         </div>
       </div>

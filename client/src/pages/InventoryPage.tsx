@@ -1,6 +1,11 @@
 import type { Product } from "@/api/inventory"
-import { deleteProduct } from "@/api/inventory"
+import {
+  adjustStock,
+  deleteProduct,
+  type AdjustmentReason,
+} from "@/api/inventory"
 import AddProductSheet from "@/components/inventory/ProductSheet"
+import AdjustStockSheet from "@/components/inventory/AdjustStockSheet"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -24,7 +29,7 @@ import {
 } from "@/components/shared/medicine-badges"
 import { useInventoryStats, useProducts } from "@/query/useInventory"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { AlertTriangle, Pencil, Pill, Plus, Search, Trash2 } from "lucide-react"
+import { AlertTriangle, Pencil, Pill, Plus, Scale, Search, Trash2 } from "lucide-react"
 import { useState } from "react"
 import toast from "react-hot-toast"
 import { FaSortAlphaDown, FaSortAlphaUp } from "react-icons/fa"
@@ -50,6 +55,8 @@ export default function InventoryPage() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
   const [editOpen, setEditOpen] = useState(false)
   const [dosageFilter, setDosageFilter] = useState("")
+  const [adjustProduct, setAdjustProduct] = useState<Product | null>(null)
+  const [adjustOpen, setAdjustOpen] = useState(false)
   const debouncedSearch = useDebounce(search, 400)
 
   const { data: stats, isLoading: statsLoading } = useInventoryStats()
@@ -97,6 +104,35 @@ export default function InventoryPage() {
     setSortBy("createdAt")
     setSortOrder("DESC")
     setPage(1)
+  }
+
+  const adjustMutation = useMutation({
+    mutationFn: adjustStock,
+    onSuccess: (res: any) => {
+      queryClient.invalidateQueries({ queryKey: ["products"] })
+      queryClient.invalidateQueries({ queryKey: ["inventory-stats"] })
+      queryClient.invalidateQueries({ queryKey: ["expiry-analytics"] })
+      setAdjustOpen(false)
+      const delta = res?.data?.delta ?? 0
+      toast.success(
+        `Stock adjusted by ${delta > 0 ? "+" : ""}${delta} pcs — now ${
+          res?.data?.stockAfter ?? "?"
+        } pcs`,
+      )
+    },
+    onError: (err: any) => {
+      toast.error(err?.response?.data?.message ?? "Could not adjust stock")
+    },
+  })
+
+  const handleAdjust = (payload: {
+    mode: "add" | "remove" | "set"
+    quantity: number
+    reason: AdjustmentReason
+    note?: string
+  }) => {
+    if (!adjustProduct) return
+    adjustMutation.mutate({ productId: adjustProduct.id, ...payload })
   }
   return (
     <div className="flex flex-col gap-1 p-6">
@@ -365,6 +401,19 @@ export default function InventoryPage() {
                               <Button
                                 variant="ghost"
                                 size="icon"
+                                title="Adjust stock"
+                                onClick={() => {
+                                  setAdjustProduct(p)
+                                  setAdjustOpen(true)
+                                }}
+                              >
+                                <Scale className="h-4 w-4" />
+                              </Button>
+
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                title="Edit medicine"
                                 onClick={() => {
                                   setSelectedProduct(p)
                                   setEditOpen(true)
@@ -453,6 +502,16 @@ export default function InventoryPage() {
             resetFilters()
           }
         }}
+      />
+
+      {/* Stock adjustment — expiry write-off, damage, theft, physical count */}
+      <AdjustStockSheet
+        open={adjustOpen}
+        onOpenChange={setAdjustOpen}
+        product={adjustProduct}
+        currentStock={Number(adjustProduct?.stock ?? 0)}
+        saving={adjustMutation.isPending}
+        onSubmit={handleAdjust}
       />
     </div>
   )

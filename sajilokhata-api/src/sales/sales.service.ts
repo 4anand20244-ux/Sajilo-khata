@@ -201,7 +201,7 @@ export class SalesService {
             }
 
             // FEFO: consume oldest-expiring batches first (skip expired).
-            // Falls back to unbatched (legacy) stock when batch qty is short.
+            // Only products that have NO batches at all fall back to product.stock.
             const today = new Date().toISOString().split('T')[0];
             const batches = await batchRepo.find({
                 where: { product: { id: product.id }, shop: { id: shopId } },
@@ -213,12 +213,21 @@ export class SalesService {
             const hasBatches = batches.length > 0;
 
             if (hasBatches) {
-                if (Number(product.stock) < item.quantity) {
+                // Product.stock is the SUM of its batches, so it includes
+                // expired stock. Checking it alone let an all-expired item sell
+                // with no batch on the bill — check the usable batches instead.
+                const usableQty = usable.reduce((sum, b) => sum + Number(b.quantity), 0);
+                if (usableQty < item.quantity) {
+                    const expiredCount = batches
+                        .filter((b) => b.quantity > 0 && b.expiryDate && b.expiryDate < today)
+                        .reduce((sum, b) => sum + Number(b.quantity), 0);
                     throw new BadRequestException(
-                        `${product.name} has only ${product.stock} pcs in stock`,
+                        usableQty <= 0 && expiredCount > 0
+                            ? `${product.name} has only expired stock (${expiredCount} pcs) — it cannot be sold`
+                            : `${product.name} has only ${usableQty} unexpired pcs in stock`,
                     );
                 }
-                // Consume FEFO batches first; remainder comes from unbatched stock.
+                // Consume FEFO batches first, earliest expiry first.
                 let remaining = item.quantity;
                 let firstBatch: MedicineBatch | null = null;
                 for (const b of usable) {

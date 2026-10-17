@@ -24,6 +24,7 @@ import {
   ReceiptText,
   RotateCcw,
   Settings,
+  ShoppingCart,
   Sparkles,
   UserCog,
   Users,
@@ -43,6 +44,12 @@ const items = [
     title: "Billing",
     icon: Receipt,
     url: "/dashboard/billing",
+    group: "Main",
+  },
+  {
+    title: "Purchase",
+    icon: ShoppingCart,
+    url: "/dashboard/purchase",
     group: "Main",
   },
   {

@@ -1,5 +1,6 @@
 import { IsBoolean, IsNumber, IsOptional, IsString } from 'class-validator';
 import { Type } from "class-transformer";
+import { ToBoolean } from "../../common/to-boolean.transform";
 export class UpdateProductDto {
     @IsOptional()
     @IsString()
@@ -64,12 +65,12 @@ export class UpdateProductDto {
     manufacturer?: string;
 
     @IsOptional()
-    @Type(() => Boolean)
+    @ToBoolean()
     @IsBoolean()
     requiresPrescription?: boolean;
 
     @IsOptional()
-    @Type(() => Boolean)
+    @ToBoolean()
     @IsBoolean()
     isNarcotic?: boolean;
 

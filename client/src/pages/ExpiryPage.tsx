@@ -1,5 +1,5 @@
-import { createBatch, deleteBatch, getExpiryAnalytics } from "@/api/expiry"
-import { getProducts } from "@/api/inventory"
+import { createBatch, getExpiryAnalytics } from "@/api/expiry"
+import { adjustStock, getProducts } from "@/api/inventory"
 import { Badge } from "@/components/ui/badge"
 import { ExpiryBadge } from "@/components/shared/medicine-badges"
 import { Button } from "@/components/ui/button"
@@ -35,16 +35,33 @@ export default function ExpiryPage() {
     },
   })
 
+  /**
+   * Writes the batch down to zero instead of deleting the record. Deleting
+   * erased the audit trail — the DDA wants to see that expired stock was
+   * quarantined and written off, not that it silently vanished.
+   */
   const removeMutation = useMutation({
-    mutationFn: deleteBatch,
+    mutationFn: ({ batchId, productId, quantity }: {
+      batchId: number
+      productId: number
+      quantity: number
+    }) =>
+      adjustStock({
+        productId,
+        batchId,
+        mode: quantity > 0 ? "set" : "remove",
+        quantity: 0,
+        reason: "expired",
+        note: "Expired batch written off from Expiry page",
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["expiry-analytics"] })
       queryClient.invalidateQueries({ queryKey: ["products"] })
       queryClient.invalidateQueries({ queryKey: ["inventory-stats"] })
-      toast.success("Expired batch removed (quarantined)")
+      toast.success("Expired stock written off and recorded")
     },
     onError: (err: any) => {
-      toast.error(err?.response?.data?.message ?? "Failed to remove batch")
+      toast.error(err?.response?.data?.message ?? "Failed to write off batch")
     },
   })
 
@@ -66,12 +83,18 @@ export default function ExpiryPage() {
     },
   })
 
-  const handleRemove = (batchId: number, label: string) => {
+  const handleRemove = (
+    batchId: number,
+    label: string,
+    productId: number,
+    quantity: number,
+  ) => {
     const ok = window.confirm(
-      `Remove expired batch ${label}? Stock for this batch will be quarantined (removed).`
+      `Write off expired batch ${label} (${quantity} pcs)?\n\n` +
+        `Stock will be set to 0 and the write-off recorded as "expired" in the stock report.`,
     )
     if (!ok) return
-    removeMutation.mutate(batchId)
+    removeMutation.mutate({ batchId, productId, quantity: Number(quantity) || 0 })
   }
 
   return (
@@ -222,8 +245,15 @@ export default function ExpiryPage() {
                             variant="ghost"
                             size="icon"
                             className="text-red-500"
-                            title="Quarantine (remove batch)"
-                            onClick={() => handleRemove(i.batchId, i.batchNo)}
+                            title="Write off expired stock"
+                            onClick={() =>
+                              handleRemove(
+                                i.batchId,
+                                i.batchNo,
+                                i.productId,
+                                i.quantity,
+                              )
+                            }
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>

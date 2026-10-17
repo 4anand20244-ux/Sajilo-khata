@@ -21,6 +21,7 @@ import ReturnsPage from "@/pages/ReturnsPage"
 import LicensePage from "@/pages/LicensePage"
 import { IS_OFFLINE_BUILD } from "@/lib/server"
 import InventoryPage from "@/pages/InventoryPage"
+import PurchasePage from "@/pages/PurchasePage"
 import SettingsPage from "@/pages/SettingsPage"
 import StaffPage from "@/pages/StaffPage"
 import TrialExpiredPage from "@/pages/TrialExpiredPage"
@@ -93,6 +94,7 @@ export const router = createBrowserRouter([
     children: [
       { path: "/dashboard", element: <DashboardPage /> },
       { path: "/dashboard/inventory", element: <InventoryPage /> },
+      { path: "/dashboard/purchase", element: <PurchasePage /> },
       { path: "/dashboard/expiry", element: <ExpiryPage /> },
       { path: "/dashboard/prescriptions", element: <PrescriptionsPage /> },
       { path: "/dashboard/returns", element: <ReturnsPage /> },

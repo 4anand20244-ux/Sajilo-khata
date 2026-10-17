@@ -33,10 +33,10 @@ export function Header() {
             </a>
 
             <a
-              href="#testimonials"
+              href="#workflow"
               className="text-sm text-muted-foreground hover:text-foreground"
             >
-              Pharmacies
+              How it works
             </a>
           </nav>
         )}

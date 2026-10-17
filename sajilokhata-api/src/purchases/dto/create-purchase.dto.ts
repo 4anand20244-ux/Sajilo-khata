@@ -26,6 +26,15 @@ export class CreatePurchaseDto {
   @IsString()
   supplierName?: string;
 
+  /**
+   * The distributor's own invoice number. Kept verbatim because the DDA
+   * expects the supplier invoice to be retained with the stock. Falls back to
+   * a generated reference when the shop has not written it down.
+   */
+  @IsOptional()
+  @IsString()
+  invoiceNumber?: string;
+
   // =========================
   // ITEMS
   // =========================

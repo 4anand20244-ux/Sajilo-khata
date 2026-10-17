@@ -15,11 +15,12 @@ import { useProducts } from "@/query/useInventory"
 import { ScanLine } from "lucide-react" // or any icon you're using
 
 import {
-  addItem,
+  addStrip,
   clearCart,
   decreaseQty,
   increaseQty,
   removeItem,
+  setUnitMode,
 } from "@/store/slices/cartSlice"
 
 import { createSale } from "@/api/billing"
@@ -226,13 +227,15 @@ export default function BillingPage() {
               products={products}
               onAdd={(p) =>
                 dispatch(
-                  addItem({
+                  addStrip({
                     id: p.id,
                     name: p.name,
-                    price: p.sellingPrice,
+                    // Price of ONE base unit (pc) — the API bills in pcs.
+                    price: Number(p.sellingPrice),
+                    packSize: Number(p.packSize) || 1,
                     img: p.imageUrl,
                     requiresPrescription: !!(p as any).requiresPrescription,
-                  })
+                  }),
                 )
               }
             />
@@ -299,6 +302,9 @@ export default function BillingPage() {
                   onIncrease={() => dispatch(increaseQty(i.id))}
                   onDecrease={() => dispatch(decreaseQty(i.id))}
                   onRemove={() => dispatch(removeItem(i.id))}
+                  onUnitModeChange={(unitMode) =>
+                    dispatch(setUnitMode({ id: i.id, unitMode }))
+                  }
                 />
               ))}
             </CardContent>

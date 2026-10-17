@@ -43,12 +43,23 @@ export class StockMovement {
     @Column({
         nullable: true,
     })
-    referenceType: string; // sale, purchase, manual
+    referenceType: string; // sale, purchase, supplier-return, manual
 
     @Column({
         nullable: true,
     })
     referenceId: number;
+
+    /**
+     * Why stock was adjusted by hand. Without this a month-end variance looks
+     * like theft in the report; with it, the shopkeeper can show the DDA that
+     * the gap was expired/damaged stock written off.
+     */
+    @Column({ type: "varchar", nullable: true })
+    reason: string; // expired|damage|theft|count-correction|opening-stock|other
+
+    @Column({ type: "varchar", nullable: true })
+    note: string;
 
     @CreateDateColumn({
         name: "created_at",
