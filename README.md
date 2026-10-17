@@ -454,7 +454,7 @@ pnpm run dev
 
 ## What I'd improve next
 
-- Multi-user support per shop (roles: owner, staff)
+- Single-shop edition: every login is the shop owner
 - SMS reminders for overdue Khata balances
 - Advanced sales analytics dashboard
 - Supplier management module

@@ -415,8 +415,7 @@ export default function InventoryPage() {
                           </TableCell>
 
                           <TableCell>
-                            {/* Editing price or stock is owner-only on the
-                                API, so staff simply don't see these. */}
+                            {/* Editing price or stock is owner-only on the API. */}
                             {isOwner ? (
                               <div className="flex justify-center gap-1">
                                 <Button

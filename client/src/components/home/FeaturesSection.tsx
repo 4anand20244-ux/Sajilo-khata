@@ -54,8 +54,8 @@ const features = [
   },
   {
     icon: BookUser,
-    title: "Staff with access limits",
-    desc: "Give a helper the billing screen only. Stock price, reports and backups stay with the owner.",
+    title: "Backup and restore to a file you keep yourself",
+    desc: "One click to save everything to a pen drive. Restore it on a new computer and carry on.",
   },
 ]
 

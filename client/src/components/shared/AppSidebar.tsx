@@ -27,7 +27,7 @@ import {
   Settings,
   ShoppingCart,
   Sparkles,
-  UserCog,
+  
   Users,
 } from "lucide-react"
 import { PharmacyMark } from "./PharmacyMark"
@@ -114,13 +114,7 @@ const items = [
     url: "/dashboard/expenses",
     group: "Manage",
   },
-  {
-    title: "Staff",
-    icon: UserCog,
-    url: "/dashboard/staff",
-    ownerOnly: true,
-    group: "Manage",
-  },
+  
   {
     title: "Settings",
     icon: Settings,

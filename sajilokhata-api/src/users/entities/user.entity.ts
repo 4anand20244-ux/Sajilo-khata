@@ -37,7 +37,9 @@ export class User {
     password: string;
 
     @Column({ type: 'varchar', default: 'owner' })
-    role: 'owner' | 'staff';
+    // This edition is single-shop and offline: every shop account is the
+    // owner. 'admin' exists only for the operator panel.
+    role: string;
 
     @CreateDateColumn({ name: 'created_at' })
     createdAt: Date;

@@ -32,7 +32,7 @@ import { Shop } from './shops/entities';
 import { ShopsModule } from './shops/shops.module';
 import { StockMovementsModule } from './stock-movements/stock-movements.module';
 import { UsersModule } from './users/users.module';
-import { StaffModule } from './staff/staff.module';
+
 import { AuditLogModule } from './audit-log/audit-log.module';
 import { AuditInterceptor } from './audit-log/audit-log.interceptor';
 import { BackupModule } from './backup/backup.module';
@@ -93,7 +93,7 @@ import { AdminModule } from './admin/admin.module';
     LicenseModule,
     TypeOrmModule.forFeature([Shop]),
     PosSessionsModule,
-    StaffModule,
+    
     AuditLogModule,
     AdminModule,
     BackupModule,

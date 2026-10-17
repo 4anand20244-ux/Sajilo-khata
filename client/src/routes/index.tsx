@@ -23,7 +23,7 @@ import InventoryPage from "@/pages/InventoryPage"
 import StockPage from "@/pages/StockPage"
 import PurchasePage from "@/pages/PurchasePage"
 import SettingsPage from "@/pages/SettingsPage"
-import StaffPage from "@/pages/StaffPage"
+
 import TrialExpiredPage from "@/pages/TrialExpiredPage"
 import ProtectedRoute from "./ProtectedRoute"
 import ProtectedAdminRoute from "./ProtectedAdminRoute"
@@ -104,7 +104,7 @@ export const router = createBrowserRouter([
       { path: "/dashboard/customers", element: <CustomersPage /> },
       { path: "/dashboard/analytics", element: <AnalyticsPage /> },
       { path: "/dashboard/settings", element: <SettingsPage /> },
-      { path: "/dashboard/staff", element: <StaffPage /> },
+      
       { path: "/dashboard/khata", element: <KhataPage /> },
       { path: "/dashboard/expenses", element: <ExpensePage /> },
       // Offline .exe: no Khalti subscription — the licence screen replaces it.
