@@ -71,7 +71,7 @@ export function RegisterForm() {
           </h2>
 
           <p className="mt-2 text-sm text-muted-foreground">
-            Start your 14-day free trial. DDA-ready from day one.
+            Start your 1 month free trial. DDA-ready from day one.
           </p>
         </div>
 

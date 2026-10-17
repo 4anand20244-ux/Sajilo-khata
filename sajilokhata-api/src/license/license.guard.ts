@@ -5,7 +5,7 @@ import { LicenseService } from './license.service';
 /**
  * Offline replacement for SubscriptionGuard.
  * Allows the request when the install is activated (lifetime key)
- * or inside the 14-day trial. Honors @Public() / @SkipSubscription().
+ * or inside the 1-month trial. Honors @Public() / @SkipSubscription().
  */
 @Injectable()
 export class LicenseGuard implements CanActivate {

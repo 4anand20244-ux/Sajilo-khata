@@ -52,7 +52,7 @@ export function Header() {
             to="/register"
             className="inline-flex items-center gap-2 rounded-xl bg-black px-4 py-2 text-sm font-semibold text-white"
           >
-            Start 14-day Trial
+            Start 1-month Trial
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

@@ -44,7 +44,7 @@ sql.js is WASM, bcryptjs is pure JS, so no compiler toolchain is needed);
 ## Selling one copy
 
 1. Buyer installs `Sajilo Pharmacy-Setup-*.exe` (per-user, **no admin rights
-   needed**), opens the app, creates their pharmacy account (14-day trial starts).
+   needed**), opens the app, creates their pharmacy account (1 month trial starts).
 2. Buyer sends you their **Machine ID** (License page → copy button).
 3. You make their key:
    ```bash

@@ -9,7 +9,7 @@ export default function CTASection() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,oklch(1_0_0/0.2),transparent_50%)]" />
         <div className="relative">
           <h2 className="mx-auto max-w-2xl font-display text-3xl leading-tight font-bold tracking-tight text-primary-foreground sm:text-4xl">
-            Try it on this computer for 14 days
+            Try it on this computer for a month
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-primary-foreground/90">
             Install it, bill a few customers with your real stock, and check the

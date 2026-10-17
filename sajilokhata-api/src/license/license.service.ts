@@ -5,7 +5,8 @@ import * as os from 'os';
 import * as path from 'path';
 import { OFFLINE, dataDir } from '../common/offline';
 
-export const TRIAL_DAYS = 14;
+/** One full month free before the licence is required. */
+export const TRIAL_DAYS = 30;
 
 type LicensePayload = {
   shopName: string;
@@ -20,7 +21,7 @@ type LicensePayload = {
  *   seller's private tool (tools/make-license).
  * - Verified fully offline against the embedded public key.
  * - Machine-locked: payload machineId must match this PC's fingerprint.
- * - 14-day trial from first boot when not activated.
+ * - 1-month trial from first boot when not activated.
  */
 @Injectable()
 export class LicenseService {
@@ -89,7 +90,10 @@ export class LicenseService {
 
   trialDaysLeft(): number {
     const ms = TRIAL_DAYS * 86400000 - (Date.now() - this.firstRunAt().getTime());
-    return Math.max(0, Math.ceil(ms / 86400000));
+    // ceil keeps it at "30" for the whole first day instead of flipping to 29
+    // seconds after install; the clamp is what stops it reading 31 on a
+    // 30-day trial.
+    return Math.min(TRIAL_DAYS, Math.max(0, Math.ceil(ms / 86400000)));
   }
 
   isActivated(): boolean {

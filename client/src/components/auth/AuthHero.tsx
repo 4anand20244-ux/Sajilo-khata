@@ -13,7 +13,7 @@ export function AuthHero() {
     <section className="hidden lg:block">
       <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1 text-sm font-medium text-primary">
         <Gift className="h-4 w-4" />
-        14-day free trial
+        1 month free trial
       </div>
 
       <h1 className="mt-6 text-5xl leading-tight font-bold tracking-tight">

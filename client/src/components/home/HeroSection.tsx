@@ -39,7 +39,7 @@ export default function HeroSection() {
               to="/dashboard"
               className="bg-gradient-primary shadow-glow inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:scale-[1.02]"
             >
-              Start 14-day free trial <ArrowRight className="h-4 w-4" />
+              Start 1 month free trial <ArrowRight className="h-4 w-4" />
             </Link>
             <a
               href="#features"
