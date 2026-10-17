@@ -6,8 +6,9 @@ installer — no Node.js, no Postgres, no browser, no internet needed.
 - App: Electron window → embedded NestJS API (`127.0.0.1:3355/api`) → local
   SQLite file (`%APPDATA%/Sajilo Pharmacy/data/sajilo-pharmacy.db`)
 - Frontend is served same-origin by the API. Single PC only.
-- No cloud AI in this edition (needs internet). Dashboard insights are
-  computed on-device with the same API shape.
+- No AI anywhere: the `ai-assistant` module was deleted outright, and the
+  dashboard's "Today's insight" is computed on-device by `DailyInsightsService`
+  (plain rules over sales/stock/expiry — no model, no internet).
 - No Khalti/subscription: a machine-locked lifetime license key replaces it.
 
 ## For the seller (you) — first time only
@@ -81,7 +82,7 @@ sql.js is WASM, bcryptjs is pure JS, so no compiler toolchain is needed);
 
 ## What is deliberately NOT in this edition
 
-Cloud AI assistant, Khalti payments, multi-PC/LAN access, phone-scanner
+Khalti payments, multi-PC/LAN access, phone-scanner
 pairing across network (single PC only), auto-updates (ship a new Setup.exe).
 The `master` (SaaS) and `pharmacy` branches are untouched by all of this —
 everything offline lives on the `offline` branch. It is never merged back.

@@ -5,7 +5,6 @@ import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { join } from 'path';
-import { AiAssistantModule } from './ai-assistant/ai-assistant.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
@@ -90,9 +89,9 @@ import { AdminModule } from './admin/admin.module';
     DashboardModule,
     InvoicesModule,
     CategoriesModule,
-    // Offline .exe ships without the cloud AI module (no internet needed).
-    ...(OFFLINE ? [] : [AiAssistantModule]),
-    PaymentModule,
+    // Offline .exe: no Khalti (the lifetime licence replaces it).
+    // PaymentModule needs KHALTI_* env vars, which the .exe has no .env for.
+    ...(OFFLINE ? [] : [PaymentModule]),
     LicenseModule,
     TypeOrmModule.forFeature([Shop]),
     PosSessionsModule,
@@ -106,7 +105,9 @@ import { AdminModule } from './admin/admin.module';
       ? [
           ServeStaticModule.forRoot({
             rootPath: process.env.OFFLINE_CLIENT_DIR || join(__dirname, '..', 'client'),
-            exclude: ['/api*'],
+            // ServeStatic parses these with path-to-regexp v8: '*' is invalid
+            // (threw a 500 on unknown /api routes) — '{*api}' is the wildcard.
+            exclude: ['/api/{*api}'],
           }),
           ServeStaticModule.forRoot({
             rootPath: join(dataDir(), 'uploads'),

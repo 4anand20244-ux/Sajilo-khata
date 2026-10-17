@@ -3,6 +3,10 @@ seller-keys/
 # Electron staging + installer output (rebuilt by scripts/stage-offline.js)
 electron/release/
 electron/dist-installer/
+# Compiled API copied into the Electron app tree (rebuilt by the same script)
+electron/api/
+# Offline client build output (staged into electron/release/client)
+sajilokhata-api/client/
 # Local offline runtime data (SQLite DB, license, uploads)
 data/
 sajilokhata-api/data/

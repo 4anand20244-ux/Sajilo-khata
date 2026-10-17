@@ -4,10 +4,7 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 
 import { DashboardController } from "./dashboard.controller";
 import { DashboardService } from "./dashboard.service";
-import { DashboardInsightsService } from "./dashboard-insights.service";
-import { OfflineInsightsService } from "./offline-insights.service";
-import { AiAssistantModule } from "../ai-assistant/ai-assistant.module";
-import { OFFLINE } from "../common/offline";
+import { DailyInsightsService } from "./daily-insights.service";
 
 import { Expense } from "../expenses/entities";
 import { KhataTransaction } from "../khata-transactions/entities";
@@ -26,8 +23,6 @@ import { Sale } from "../sales/entities";
       KhataTransaction,
       MedicineBatch,
     ]),
-    // Offline .exe: no cloud AI — rule-based on-device insights instead.
-    ...(OFFLINE ? [] : [AiAssistantModule]),
   ],
 
   controllers: [
@@ -36,10 +31,7 @@ import { Sale } from "../sales/entities";
 
   providers: [
     DashboardService,
-    // Same GET /dashboard/ai-insights endpoint, LLM online / rules offline.
-    OFFLINE
-      ? { provide: DashboardInsightsService, useClass: OfflineInsightsService }
-      : DashboardInsightsService,
+    DailyInsightsService,
   ],
 })
 export class DashboardModule { }

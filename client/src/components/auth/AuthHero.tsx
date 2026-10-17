@@ -3,9 +3,9 @@ import { Check, Gift, Shield } from "lucide-react"
 const features = [
   "Unlimited medicines during trial",
   "Batch & expiry tracking (FEFO)",
-  "DDA-ready billing",
-  "Digital khata management",
-  "Works on mobile and desktop",
+  "DDA-ready billing on thermal paper",
+  "Digital khata & prescription records",
+  "Runs offline — no internet needed",
 ]
 
 export function AuthHero() {
@@ -13,7 +13,7 @@ export function AuthHero() {
     <section className="hidden lg:block">
       <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1 text-sm font-medium text-primary">
         <Gift className="h-4 w-4" />
-        30-day free trial
+        14-day free trial
       </div>
 
       <h1 className="mt-6 text-5xl leading-tight font-bold tracking-tight">
@@ -44,9 +44,11 @@ export function AuthHero() {
         </div>
 
         <div>
-          <div className="font-semibold">Your data is safe</div>
+          <div className="font-semibold">Your data stays here</div>
 
-          <div className="text-sm text-muted-foreground">Encrypted</div>
+          <div className="text-sm text-muted-foreground">
+            Stored on this computer, never uploaded
+          </div>
         </div>
       </div>
     </section>

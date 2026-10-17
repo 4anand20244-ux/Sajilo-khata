@@ -157,7 +157,6 @@ export class PaymentService {
                 "Medicine, batch & expiry management (FEFO)",
                 "Prescription records & patient ledger",
                 "Supplier returns & bonus tracking",
-                "AI pharmacy assistant",
                 "Sales, expiry & doctor-wise analytics",
                 "Priority support",
             ],

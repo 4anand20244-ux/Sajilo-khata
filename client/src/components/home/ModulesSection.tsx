@@ -2,72 +2,76 @@
 import {
   BarChart3,
   BookUser,
-  Check,
   Package,
+  Printer,
   Receipt,
-  Shield,
-  Zap,
+  Undo2,
 } from "lucide-react"
 
-const shopTypes = [
-  "Retail pharmacies",
-  "Hospital pharmacies",
-  "Clinic dispensaries",
-  "Ayurvedic stores",
-  "Veterinary shops",
-  "Pharma wholesalers",
-]
-
 const modules = [
-  ["Medicines / Batches", Package],
-  ["Pharmacy POS", Receipt],
-  ["Prescriptions / Khata", BookUser],
-  ["Expiry Analytics", BarChart3],
-  ["Supplier Returns", Shield],
-  ["Staff", Zap],
+  {
+    name: "Medicines & batches",
+    Icon: Package,
+    desc: "Generic name, strength, strip/pcs packing, batch number and expiry for every item you stock.",
+  },
+  {
+    name: "Billing counter",
+    Icon: Receipt,
+    desc: "Fast search or barcode scan, FEFO batch pick, discount, khata credit and DDA invoice.",
+  },
+  {
+    name: "Prescriptions",
+    Icon: BookUser,
+    desc: "Rx record per sale with doctor name, dosage and patient — required before selling Rx items.",
+  },
+  {
+    name: "Expiry control",
+    Icon: BarChart3,
+    desc: "What expires this month, what it is worth, and which supplier it came from.",
+  },
+  {
+    name: "Supplier returns",
+    Icon: Undo2,
+    desc: "Return near-expiry batches to the distributor, with the return recorded against the purchase.",
+  },
+  {
+    name: "Thermal printing",
+    Icon: Printer,
+    desc: "80mm or 58mm paper. Print silently while you bill, or share the receipt on WhatsApp.",
+  },
 ] as const
 
 export default function ModulesSection() {
   return (
     <section id="modules" className="border-y border-border bg-muted/30">
       <div className="mx-auto max-w-7xl px-5 py-20">
-        <div className="grid items-start gap-10 lg:grid-cols-2">
-          <div>
-            <div className="text-xs font-semibold tracking-widest text-primary uppercase">
-              Built for every pharmacy
-            </div>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-              One app. Every type of medicine business.
-            </h2>
-            <p className="mt-3 text-muted-foreground">
-              Whether you run a retail counter, hospital pharmacy, or wholesale
-              distributorship — Sajilo Pharmacy adapts to your workflow.
-            </p>
-            <div className="mt-6 grid grid-cols-2 gap-2">
-              {shopTypes.map((s) => (
-                <div
-                  key={s}
-                  className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm"
-                >
-                  <Check className="h-4 w-4 text-primary" /> {s}
-                </div>
-              ))}
-            </div>
+        <div className="max-w-2xl">
+          <div className="text-xs font-semibold tracking-widest text-primary uppercase">
+            Inside the app
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {modules.map(([name, Icon]) => (
-              <div
-                key={name}
-                className="shadow-soft rounded-2xl border border-border bg-card p-5"
-              >
-                <Icon className="h-5 w-5 text-primary" />
-                <div className="mt-3 font-semibold">{name}</div>
-                <div className="text-xs text-muted-foreground">
-                  Beautifully integrated.
-                </div>
+          <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+            Six screens that cover the whole shop
+          </h2>
+          <p className="mt-3 text-muted-foreground">
+            Stock in, bill out, and everything the drug regulator asks for — in
+            one program that starts in a few seconds.
+          </p>
+        </div>
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {modules.map(({ name, Icon, desc }) => (
+            <div
+              key={name}
+              className="shadow-soft rounded-2xl border border-border bg-card p-5"
+            >
+              <Icon className="h-5 w-5 text-primary" />
+              <div className="mt-3 text-sm font-semibold text-foreground">
+                {name}
               </div>
-            ))}
-          </div>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                {desc}
+              </p>
+            </div>
+          ))}
         </div>
       </div>
     </section>

@@ -14,7 +14,7 @@ import InventoryStatus    from "@/components/dashboard/InventoryStatus";
 import StatsRow from "@/components/dashboard/StatsRow";
 import ExpiryAlert from "@/components/dashboard/ExpiryAlert";
 import DdaReadiness from "@/components/dashboard/DdaReadiness";
-import AiInsightsCard from "@/components/dashboard/AiInsightsCard";
+import DailyInsightCard from "@/components/dashboard/DailyInsightCard";
 import { fetchProfile } from "@/components/dashboard/data";
 
 export default function DashboardPage() {
@@ -67,10 +67,10 @@ export default function DashboardPage() {
         <ExpiryAlert />
       </div>
 
-      {/* AI Insights + DDA readiness */}
+      {/* Daily insight + DDA readiness */}
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <AiInsightsCard />
+          <DailyInsightCard />
         </div>
         <DdaReadiness />
       </div>

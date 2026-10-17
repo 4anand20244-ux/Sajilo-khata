@@ -8,6 +8,11 @@ Demo seed: `npx ts-node seed-pharmacy.ts` → login `demo@sajilopharmacy.com / d
 Seed includes: 11 medicines (1 expired, 2 near-expiry, 1 narcotic), demo patient
 Hari Prasad Adhikari + active prescription from Dr. Ramesh Karki, and 1 supplier return.
 
+> **Superseded on `offline`:** the AI assistant was deleted outright on the
+> `offline` branch (`src/ai-assistant/` removed, dashboard insight is now the
+> rule-based `DailyInsightsService`, endpoint `GET /dashboard/daily-insight`).
+> The AI rows below describe this branch only. See `docs/OFFLINE.md`.
+
 ## V1 — what changed and why
 
 ### Backend (`sajilokhata-api/src`)

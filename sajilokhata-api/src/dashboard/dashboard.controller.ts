@@ -8,14 +8,14 @@ import {
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
 
 import { DashboardService } from "./dashboard.service";
-import { DashboardInsightsService } from "./dashboard-insights.service";
+import { DailyInsightsService } from "./daily-insights.service";
 
 @Controller("dashboard")
 // @UseGuards(JwtAuthGuard)
 export class DashboardController {
   constructor(
     private readonly dashboardService: DashboardService,
-    private readonly insightsService: DashboardInsightsService,
+    private readonly insightsService: DailyInsightsService,
   ) { }
 
   // =====================================
@@ -124,9 +124,9 @@ export class DashboardController {
   }
 
   // =====================================
-  // AI INSIGHTS
+  // DAILY INSIGHT
   // =====================================
-  @Get("ai-insights")
+  @Get("daily-insight")
   aiInsights(@CurrentUser() user: any) {
     return this.insightsService.getInsights(user.shopId);
   }

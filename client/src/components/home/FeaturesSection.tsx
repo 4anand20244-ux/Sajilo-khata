@@ -2,42 +2,59 @@
 import {
   BarChart3,
   BookUser,
+  HardDrive,
+  MessageCircle,
   Package,
-  QrCode,
   Receipt,
-  Smartphone,
+  ScanLine,
+  Undo2,
 } from "lucide-react"
 
 const features = [
   {
     icon: Package,
     title: "Batch & expiry control",
-    desc: "FEFO auto-pick, near-expiry alerts, expired sales blocked. Never lose stock to dustbins.",
+    desc: "FEFO auto-pick, near-expiry alerts, expired sales blocked. Never let a strip rot in the shelf.",
   },
   {
     icon: Receipt,
     title: "DDA-ready billing",
-    desc: "Bills with batch, expiry, DDA reg & pharmacist. QR + cash + credit on one screen.",
+    desc: "Batch, expiry, DDA registration and pharmacist name printed on every invoice. Cash, QR, bank or khata credit.",
   },
   {
     icon: BookUser,
     title: "Prescriptions & khata",
-    desc: "Rx records with doctor & patient, refill history, dues ledger — no paper registers.",
+    desc: "Rx record with doctor and patient, refill history, dues ledger — replaces the paper register.",
   },
   {
     icon: BarChart3,
-    title: "Expiry & profit analytics",
-    desc: "See expiring value, recovered returns, top medicines and doctor-wise sales.",
+    title: "Expiry & margin reports",
+    desc: "Stock expiring this month with its value, recovered returns, top-selling medicines, doctor-wise sales.",
   },
   {
-    icon: QrCode,
-    title: "QR payments",
-    desc: "Accept eSewa, Khalti, IME Pay & Fonepay directly into your reports.",
+    icon: ScanLine,
+    title: "Barcode scanning",
+    desc: "Scan the strip at the counter instead of typing the name. Works for items that carry a barcode.",
   },
   {
-    icon: Smartphone,
-    title: "Mobile-first",
-    desc: "Run your pharmacy from a phone, tablet or laptop. Syncs across devices.",
+    icon: MessageCircle,
+    title: "Receipt on WhatsApp",
+    desc: "Send the itemised bill to the patient's number from your own WhatsApp — no typing, no app switch.",
+  },
+  {
+    icon: HardDrive,
+    title: "Works offline",
+    desc: "Runs entirely on this shop computer. No internet needed, no monthly server bill, nothing uploaded.",
+  },
+  {
+    icon: Undo2,
+    title: "Supplier returns & bonus",
+    desc: "Return near-expiry batches to the distributor with a return note, and track free goods you get in stock.",
+  },
+  {
+    icon: BookUser,
+    title: "Staff with access limits",
+    desc: "Give a helper the billing screen only. Stock price, reports and backups stay with the owner.",
   },
 ]
 
@@ -46,14 +63,14 @@ export default function FeaturesSection() {
     <section id="features" className="mx-auto max-w-7xl px-5 py-20">
       <div className="max-w-2xl">
         <div className="text-xs font-semibold tracking-widest text-primary uppercase">
-          Why Sajilo Pharmacy
+          What you get
         </div>
         <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          Everything your pharmacy needs. Nothing it doesn't.
+          Pharmacy work, without the paperwork
         </h2>
         <p className="mt-3 text-muted-foreground">
-          Designed with pharmacists across Nepal — from Birgunj to Pokhara to
-          Itahari. Simple enough for first-time users, compliant enough for DDA inspection.
+          Everything here runs on your own shop computer. No login to someone
+          else's server, no data leaving the counter.
         </p>
       </div>
       <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

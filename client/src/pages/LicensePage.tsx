@@ -88,11 +88,17 @@ export default function LicensePage() {
       toast.error("Choose a backup file first")
       return
     }
-    if (!window.confirm("Replace ALL current data with this backup? The app must be restarted after.")) return
+    if (!window.confirm("Replace ALL current data with this backup? The app will restart automatically.")) return
     setRestoring(true)
     try {
       await restoreBackup(restoreFile)
-      toast.success("Backup restored — please close and reopen the app", { duration: 6000 })
+      if (window.pharmacy?.isDesktop) {
+        toast.success("Backup restored — restarting Sajilo Pharmacy…", { duration: 3000 })
+        // Desktop: relaunch so the swapped SQLite file is picked up.
+        setTimeout(() => window.pharmacy!.restart(), 1200)
+      } else {
+        toast.success("Backup restored — please close and reopen the app", { duration: 6000 })
+      }
     } catch (err: any) {
       toast.error(err?.response?.data?.message ?? "Restore failed")
     } finally {

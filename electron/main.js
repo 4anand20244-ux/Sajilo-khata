@@ -67,7 +67,7 @@ function bootApi() {
   process.env.JWT_SECRET = ensureJwtSecret(dataDir);
 
   const apiMain = app.isPackaged
-    ? path.join(process.resourcesPath, "api", "dist", "main.js")
+    ? path.join(__dirname, "api", "dist", "main.js")
     : path.join(root, "sajilokhata-api", "dist", "main.js");
 
   if (!fs.existsSync(apiMain)) {

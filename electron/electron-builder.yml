@@ -12,11 +12,12 @@ files:
   - assets/icon.png
   - assets/icon.ico
   - assets/license-public-key.pem
+  # Compiled NestJS API, shipped INSIDE the asar so its requires resolve against
+  # the app's own node_modules (API runtime deps are merged into this app's
+  # dependencies by scripts/stage-offline.js).
+  - api/dist/**/*
 
 extraResources:
-  # Embedded NestJS API (built + pruned by scripts/stage-offline.js)
-  - from: release/api
-    to: api
   # Built React app (VITE_OFFLINE=true), served same-origin by the API
   - from: release/client
     to: client

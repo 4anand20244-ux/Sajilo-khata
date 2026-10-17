@@ -94,5 +94,6 @@ export const fetchInventoryStatus = () =>
 export const fetchProfile = () =>
   api.get<{ data: { name: string } }>("/users/profile").then((r) => r.data.data)
 
-export const fetchAiInsights = () =>
-  api.get<{ data: { insight: string } }>("/dashboard/ai-insights").then((r) => r.data.data)
+// Rule-based summary (see OfflineInsightsService) — not an LLM call.
+export const fetchDailyInsight = () =>
+  api.get<{ data: { insight: string } }>("/dashboard/daily-insight").then((r) => r.data.data)

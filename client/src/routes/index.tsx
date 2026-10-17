@@ -3,7 +3,6 @@ import { createBrowserRouter } from "react-router-dom"
 import AppLayout from "@/layout/AppLayout"
 import DashboardLayout from "@/layout/DashboardLayout"
 import AdminLayout from "@/layout/AdminLayout"
-import AiAssistantPage from "@/pages/AiAssistantPage"
 import LoginPage from "@/pages/auth/Loginpage"
 import RegisterPage from "@/pages/auth/RegisterPage"
 import DashboardPage from "@/pages/dashboard/DashboardPage"
@@ -106,13 +105,10 @@ export const router = createBrowserRouter([
       { path: "/dashboard/staff", element: <StaffPage /> },
       { path: "/dashboard/khata", element: <KhataPage /> },
       { path: "/dashboard/expenses", element: <ExpensePage /> },
-      // Offline .exe: no cloud AI, no Khalti subscription — license instead.
+      // Offline .exe: no Khalti subscription — the licence screen replaces it.
       ...(IS_OFFLINE_BUILD
         ? [{ path: "/dashboard/license", element: <LicensePage /> }]
-        : [
-            { path: "/dashboard/ai-assistant", element: <AiAssistantPage /> },
-            { path: "/dashboard/subscription", element: <SubscriptionPage /> },
-          ]),
+        : [{ path: "/dashboard/subscription", element: <SubscriptionPage /> }]),
     ],
   },
 ])

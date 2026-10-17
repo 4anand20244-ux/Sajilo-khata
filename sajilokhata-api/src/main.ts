@@ -1,10 +1,11 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import * as fs from 'fs';
+import * as path from 'path';
 import { AppModule } from './app.module';
 import { GlobalExceptionFilter } from './common/filters/http-exception.filter';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
-import { OFFLINE, dataDir } from './common/offline';
+import { OFFLINE, dataDir, spaFallback } from './common/offline';
 
 async function bootstrap() {
   if (OFFLINE) {
@@ -28,6 +29,8 @@ async function bootstrap() {
     // Offline .exe: same-origin API under /api, frontend served statically.
     // Single PC only — bind to localhost.
     app.setGlobalPrefix('api');
+    const clientDir = process.env.OFFLINE_CLIENT_DIR || path.join(__dirname, '..', 'client');
+    app.use(spaFallback(clientDir));
     const port = Number(process.env.PORT || 3355);
     await app.listen(port, '127.0.0.1');
     console.log(`Sajilo Pharmacy (offline) running on 127.0.0.1:${port}`);

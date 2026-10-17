@@ -8,8 +8,7 @@ const PLAN_FEATURES = [
   "Unlimited pharmacy billing & DDA invoices",
   "Medicine, batch & expiry management",
   "Prescriptions & patient ledger",
-  "AI pharmacy assistant",
-  "Expiry & sales analytics",
+  "Expiry & supplier returns",
   "Priority support",
 ]
 
@@ -58,16 +57,16 @@ export default function TrialExpiredPage() {
             Your free trial has ended
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Your 7-day trial is over. Upgrade to keep access to your pharmacy data,
-            billing, prescriptions, and AI assistant.
+            Your free trial has ended. Activate the licence to keep using your
+            pharmacy data, billing and prescriptions.
           </p>
 
           {/* Data safety notice */}
           <div className="mt-5 flex items-start gap-2.5 rounded-xl bg-primary/10 px-4 py-3 text-left">
             <Database className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
             <p className="text-xs text-primary">
-              Your pharmacy data is safe. We keep it for 30 days — upgrade anytime
-              to pick up right where you left off.
+              Your pharmacy data stays on this computer and is not deleted. Activate
+              the licence to pick up right where you left off.
             </p>
           </div>
 

@@ -5,11 +5,11 @@ import { MedicineBatch } from '../medicine-batches/entities';
 import { DashboardService } from './dashboard.service';
 
 /**
- * Offline replacement for the LLM daily insight.
- * Rule-based, runs fully on-device, same { insight } shape.
+ * Plain-language daily summary built from the shop's own numbers.
+ * No model, no internet — just rules over sales, stock and expiry.
  */
 @Injectable()
-export class OfflineInsightsService {
+export class DailyInsightsService {
   constructor(
     private readonly dashboard: DashboardService,
     @InjectRepository(MedicineBatch)

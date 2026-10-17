@@ -1,15 +1,20 @@
 import { useEffect, useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Sparkles } from "lucide-react"
-import { fetchAiInsights } from "./data"
+import { ClipboardCheck } from "lucide-react"
+import { fetchDailyInsight } from "./data"
 
-export default function AiInsightsCard() {
+/**
+ * Plain-language summary of the shop's own numbers.
+ * Offline this is produced by OfflineInsightsService (rule-based, no model),
+ * so it is labelled "Daily insight" rather than claiming to be AI.
+ */
+export default function DailyInsightCard() {
   const [insight, setInsight] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetchAiInsights()
+    fetchDailyInsight()
       .then((res) => setInsight(res.insight))
       .catch(() => {})
       .finally(() => setLoading(false))
@@ -37,10 +42,10 @@ export default function AiInsightsCard() {
       <CardContent className="p-5">
         <div className="mb-2 flex items-center gap-2">
           <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10">
-            <Sparkles className="h-3.5 w-3.5 text-primary" />
+            <ClipboardCheck className="h-3.5 w-3.5 text-primary" />
           </div>
           <span className="text-sm font-semibold text-primary">
-            AI Insight
+            Today's insight
           </span>
         </div>
         <p className="text-sm leading-relaxed text-muted-foreground">

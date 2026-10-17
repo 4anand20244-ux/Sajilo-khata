@@ -1,94 +1,94 @@
 // src/pages/home/Pricing.tsx
+// The desktop edition is sold as a one-time lifetime licence on a single
+// computer — not a subscription. Keep this section in sync with
+// docs/OFFLINE.md (trial length, machine lock) when selling.
 import { Check } from "lucide-react"
 import { Link } from "react-router-dom"
 
-const plans = [
-  {
-    name: "Starter",
-    price: "Free",
-    desc: "For new pharmacies getting started",
-    feats: ["Up to 50 medicines", "Basic billing", "1 user"],
-  },
-  {
-    name: "Business",
-    price: "Rs 499",
-    suffix: "/mo",
-    featured: true,
-    desc: "Most popular for retail pharmacies",
-    feats: [
-      "Unlimited medicines & batches",
-      "Expiry + Rx management",
-      "Khata + prescriptions",
-      "Up to 5 staff",
-    ],
-  },
-  {
-    name: "Pro",
-    price: "Rs 1,299",
-    suffix: "/mo",
-    desc: "For wholesalers & multi-outlet",
-    feats: [
-      "Multi-outlet",
-      "Controlled-drug register",
-      "Doctor-wise analytics",
-      "Priority support",
-    ],
-  },
+const included = [
+  "14-day free trial, full features, no card needed",
+  "Lifetime use on this computer — no monthly payment",
+  "All modules: batches, expiry, Rx, khata, returns, reports",
+  "80mm & 58mm thermal bill printing",
+  "Barcode scanning and WhatsApp receipts",
+  "Staff accounts with owner-only reports and backups",
+  "Backup and restore to a file you keep yourself",
+  "Works with no internet connection",
 ]
 
 export default function PricingSection() {
   return (
     <section id="pricing" className="border-y border-border bg-muted/30">
       <div className="mx-auto max-w-7xl px-5 py-20">
-        <div className="text-center">
-          <div className="text-xs font-semibold tracking-widest text-primary uppercase">
-            Pricing
-          </div>
-          <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-            Fair pricing for every pharmacy
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
-            No hidden fees. Cancel anytime. All prices in NPR.
-          </p>
-        </div>
-        <div className="mx-auto mt-12 grid max-w-5xl gap-5 md:grid-cols-3">
-          {plans.map((p) => (
-            <div
-              key={p.name}
-              className={`shadow-soft relative rounded-2xl border p-6 ${p.featured ? "shadow-glow border-primary bg-card" : "border-border bg-card"}`}
-            >
-              {p.featured && (
-                <div className="bg-gradient-primary absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 text-[10px] font-bold tracking-wider text-primary-foreground uppercase">
-                  Most popular
-                </div>
-              )}
-              <div className="font-display text-lg font-semibold">{p.name}</div>
-              <div className="mt-2 flex items-baseline gap-1">
-                <span className="font-display text-3xl font-bold">
-                  {p.price}
+        <div className="grid items-start gap-10 lg:grid-cols-[1fr_1.15fr]">
+          <div>
+            <div className="text-xs font-semibold tracking-widest text-primary uppercase">
+              Pricing
+            </div>
+            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+              Buy once. Use it as long as the shop runs.
+            </h2>
+            <p className="mt-3 text-muted-foreground">
+              There is no subscription and no per-bill charge. You activate the
+              licence on this computer once, and the software keeps working
+              whether or not you are connected to anything.
+            </p>
+            <ul className="mt-6 space-y-2.5 rounded-2xl border border-border bg-card p-5 text-sm">
+              <li className="flex items-start gap-2">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                <span>
+                  <strong className="font-semibold">14 days free</strong> before
+                  you pay anything.
                 </span>
-                {p.suffix && (
-                  <span className="text-sm text-muted-foreground">
-                    {p.suffix}
-                  </span>
-                )}
-              </div>
-              <p className="mt-1 text-sm text-muted-foreground">{p.desc}</p>
-              <ul className="mt-5 space-y-2 text-sm">
-                {p.feats.map((f) => (
-                  <li key={f} className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-primary" /> {f}
+              </li>
+              <li className="flex items-start gap-2">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                <span>
+                  Licence is tied to{" "}
+                  <strong className="font-semibold">this computer</strong>. Copying
+                  the installer to another PC needs its own licence.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                <span>
+                  Your medicine data is a file you can back up and restore
+                  yourself.
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          <div className="shadow-card rounded-3xl border border-border bg-card p-8">
+            <div className="font-display text-lg font-semibold text-foreground">
+              Lifetime licence
+            </div>
+            <p className="mt-1 text-sm text-muted-foreground">
+              One computer · full features · no renewal
+            </p>
+            <div className="mt-5 border-t border-border pt-5">
+              <ul className="space-y-2.5">
+                {included.map((f) => (
+                  <li
+                    key={f}
+                    className="flex items-start gap-2 text-sm text-muted-foreground"
+                  >
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    {f}
                   </li>
                 ))}
               </ul>
-              <Link
-                to="/dashboard"
-                className={`mt-6 block w-full rounded-lg px-4 py-2.5 text-center text-sm font-semibold ${p.featured ? "bg-gradient-primary shadow-glow text-primary-foreground" : "border border-border hover:bg-muted"}`}
-              >
-                Get started
-              </Link>
             </div>
-          ))}
+            <Link
+              to="/dashboard"
+              className="bg-gradient-primary shadow-glow mt-7 block w-full rounded-xl px-4 py-3 text-center text-sm font-semibold text-primary-foreground transition hover:scale-[1.01]"
+            >
+              Start the 14-day trial
+            </Link>
+            <p className="mt-3 text-center text-[11px] text-muted-foreground">
+              Activation happens on the License screen after you register your shop.
+            </p>
+          </div>
         </div>
       </div>
     </section>

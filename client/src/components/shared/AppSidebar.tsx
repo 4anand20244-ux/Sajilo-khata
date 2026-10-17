@@ -13,7 +13,6 @@ import {
 import {
   BarChart3,
   BookOpen,
-  Bot,
   CalendarClock,
   Crown,
   DollarSign,
@@ -93,13 +92,6 @@ const items = [
     icon: BarChart3,
     url: "/dashboard/analytics",
     group: "Insights",
-  },
-  {
-    title: "AI Assistant",
-    icon: Bot,
-    url: "/dashboard/ai-assistant",
-    group: "Insights",
-    onlineOnly: true,
   },
   {
     title: "Expense",
