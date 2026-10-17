@@ -1,4 +1,8 @@
-import { Injectable, Logger } from '@nestjs/common';
+import {
+    ConflictException,
+    Injectable,
+    Logger,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcryptjs';
@@ -48,7 +52,13 @@ export class AuthService {
             if (OFFLINE) {
                 const existing = await shopRepo.count();
                 if (existing > 0) {
-                    throw new Error('This computer already has a pharmacy registered');
+                    // 409, not 500: this is a normal "you already did this",
+                    // not a server fault. A plain Error surfaced as
+                    // "InternalServerError" and the register screen just said
+                    // "Registration failed", which gave no clue what to do.
+                    throw new ConflictException(
+                        'This computer already has a pharmacy registered — please log in instead.',
+                    );
                 }
             }
             // 1. Create Shop (offline installs are lifetime, not trial)
