@@ -1,7 +1,7 @@
 
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { CategoriesService } from '../categories/categories.service';
 import { ImageKitService } from '../imagekit/imagekit.service';
 import { Shop } from '../shops/entities';
@@ -13,6 +13,7 @@ import {
   sellableSummary,
   todayISO,
 } from '../common/sellable-stock';
+import { rankFuzzy } from '../common/fuzzy-search';
 
 @Injectable()
 export class ProductsService {
@@ -78,21 +79,44 @@ export class ProductsService {
       .where("product.shop_id = :shopId", { shopId });
 
     if (filters.search) {
-      qb.andWhere(
-        `
-    (
-      LOWER(product.name) LIKE LOWER(:search)
-      OR LOWER(product.genericName) LIKE LOWER(:search)
-      OR LOWER(product.brandName) LIKE LOWER(:search)
-      OR LOWER(product.manufacturer) LIKE LOWER(:search)
-      OR product.barcode = :exactBarcode
-    )
-  `,
-        {
-          search: `%${filters.search}%`,
-          exactBarcode: filters.search,
-        },
-      );
+      // Multi-word search: every word must appear somewhere on the row, but a
+      // row only has to match it in ONE column. So "crocin 500" finds Crocin
+      // 500mg (brand in one column, strength in another) where a single
+      // concatenated LIKE missed it entirely — the counter case of a customer
+      // asking for "amoxy 500".
+      const raw = String(filters.search).trim();
+      const terms = raw.split(/\s+/).filter(Boolean).slice(0, 6);
+      if (terms.length > 0) {
+        // Free-text columns match any substring.
+        const openCols = [
+          "name",
+          "genericName",
+          "brandName",
+          "manufacturer",
+          "strength",
+          "rackLocation",
+        ];
+        // Closed-vocabulary columns only match on a word long enough to be a
+        // deliberate choice. Without this, searching "ab" matched
+        // dosageForm 'tablet' and dumped the entire shop in the list.
+        const enumCols = ["dosageForm", "schedule"];
+
+        const params: Record<string, string> = { exactBarcode: raw };
+        const clauses = terms.map((term, i) => {
+          params[`t${i}`] = `%${term.toLowerCase()}%`;
+          const parts = openCols.map(
+            (c) => `LOWER(COALESCE(product.${c}, '')) LIKE :t${i}`,
+          );
+          if (term.length >= 4) {
+            for (const c of enumCols) {
+              parts.push(`LOWER(COALESCE(product.${c}, '')) LIKE :t${i}`);
+            }
+          }
+          return `(${parts.join(" OR ")})`;
+        });
+        // Barcode still matches exactly, on top of the term search.
+        qb.andWhere(`(product.barcode = :exactBarcode OR ${clauses.join(" AND ")})`, params);
+      }
     }
 
     if (filters.schedule) {
@@ -149,6 +173,25 @@ export class ProductsService {
     const sortExpression =
       sortBy === "stock" ? `(${sellable})` : `product.${sortBy}`;
 
+    // While searching, rank by relevance so the best match is first row in the
+    // grid. Without this a search for "crocin" could show 500mg below 650mg,
+    // and the counter helper bills the wrong strength.
+    if (filters.search) {
+      const term = String(filters.search).trim().toLowerCase();
+      const rank = `CASE
+        WHEN LOWER(COALESCE(product.name, '')) = :rankExact THEN 0
+        WHEN LOWER(COALESCE(product.name, '')) LIKE :rankPrefix THEN 1
+        WHEN LOWER(COALESCE(product.brandName, '')) = :rankExact THEN 2
+        WHEN LOWER(COALESCE(product.genericName, '')) = :rankExact THEN 3
+        WHEN LOWER(COALESCE(product.name, '')) LIKE :rankContains THEN 4
+        ELSE 5
+      END`;
+      qb.setParameter("rankExact", term);
+      qb.setParameter("rankPrefix", `${term}%`);
+      qb.setParameter("rankContains", `%${term}%`);
+      qb.orderBy(rank, "ASC");
+    }
+
     qb.orderBy(sortExpression, sortOrder);
 
     // Pagination
@@ -157,6 +200,28 @@ export class ProductsService {
 
     const [products, total] =
       await qb.getManyAndCount();
+
+    // Nothing matched and it wasn't a barcode: try to forgive a typo before
+    // giving up. A helper typing "paracemidol" at the counter should still
+    // land on Paracetamol instead of scrolling the whole list.
+    if (filters.search && products.length === 0) {
+      const fuzzy = await this.fuzzyFallback(String(filters.search).trim(), shopId);
+      if (fuzzy.length > 0) {
+        const rows = await this.productRepo.find({ where: { id: In(fuzzy) } });
+        const byId = new Map(rows.map((r) => [r.id, r]));
+        const ordered = fuzzy
+          .map((id) => byId.get(id))
+          .filter((p): p is Product => !!p);
+        return {
+          data: ordered,
+          total: ordered.length,
+          page: 1,
+          limit,
+          totalPages: 1,
+          fuzzy: true,
+        };
+      }
+    }
 
     return {
       data: products,
@@ -167,6 +232,29 @@ export class ProductsService {
         total / limit,
       ),
     };
+  }
+
+  /**
+   * Rank the shop's products against a misspelled query. Only ever called when
+   * the normal search came back empty.
+   */
+  private async fuzzyFallback(query: string, shopId: number): Promise<number[]> {
+    try {
+      const rows = await this.productRepo.find({
+        where: { shop: { id: shopId } },
+        select: [
+          'id',
+          'name',
+          'genericName',
+          'brandName',
+          'manufacturer',
+          'strength',
+        ],
+      });
+      return rankFuzzy(query, rows as any);
+    } catch {
+      return [];
+    }
   }
 
 

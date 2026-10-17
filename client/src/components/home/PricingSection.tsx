@@ -10,7 +10,7 @@ const included = [
   "Lifetime use on this computer — no monthly payment",
   "All modules: batches, expiry, Rx, khata, returns, reports",
   "80mm & 58mm thermal bill printing",
-  "Barcode scanning and WhatsApp receipts",
+  "Barcode lookup and WhatsApp receipts",
   "Staff accounts with owner-only reports and backups",
   "Backup and restore to a file you keep yourself",
   "Works with no internet connection",

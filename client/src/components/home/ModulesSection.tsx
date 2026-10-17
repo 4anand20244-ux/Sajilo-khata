@@ -17,7 +17,7 @@ const modules = [
   {
     name: "Billing counter",
     Icon: Receipt,
-    desc: "Fast search or barcode scan, FEFO batch pick, discount, khata credit and DDA invoice.",
+    desc: "Fast search by name or barcode, FEFO batch pick, discount, khata credit and DDA invoice.",
   },
   {
     name: "Prescriptions",

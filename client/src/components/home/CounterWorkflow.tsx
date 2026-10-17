@@ -18,7 +18,7 @@ const steps = [
   {
     icon: FileText,
     title: "Bill at the counter",
-    desc: "Search by medicine name, scan the barcode, or pick from stock. The app sells the batch that expires first.",
+    desc: "Search by name, generic or barcode — or pick straight from stock. The app sells the batch that expires first.",
   },
   {
     icon: Printer,

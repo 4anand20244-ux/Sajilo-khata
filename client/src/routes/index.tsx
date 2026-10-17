@@ -12,7 +12,6 @@ import KhataPage from "@/pages/KhataPage"
 import SalesPage from "@/pages/SalesPage"
 
 import AnalyticsPage from "@/pages/AnalyticsPage"
-import ScannerPage from '@/pages/ScannerPage';
 import BillingPage from "@/pages/BillingPage"
 import CustomersPage from "@/pages/CustomersPage"
 import ExpiryPage from "@/pages/ExpiryPage"
@@ -64,7 +63,6 @@ export const router = createBrowserRouter([
       ...(IS_OFFLINE_BUILD ? [] : [{ path: "/payment/verify", element: <PaymentVerifyPage /> }]),
     ],
   },
-  { path: "/scan", element: <ScannerPage /> },
 
   // Admin routes
   {

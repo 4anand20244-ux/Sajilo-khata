@@ -6,7 +6,8 @@ import {
   MessageCircle,
   Package,
   Receipt,
-  ScanLine,
+
+  Search,
   Undo2,
 } from "lucide-react"
 
@@ -32,9 +33,9 @@ const features = [
     desc: "Stock expiring this month with its value, recovered returns, top-selling medicines, doctor-wise sales.",
   },
   {
-    icon: ScanLine,
-    title: "Barcode scanning",
-    desc: "Scan the strip at the counter instead of typing the name. Works for items that carry a barcode.",
+    icon: Search,
+    title: "Find it any way",
+    desc: "Search by brand, generic name, strength or manufacturer — or look up the barcode with a handheld scanner or by typing it.",
   },
   {
     icon: MessageCircle,

@@ -37,8 +37,6 @@ import { AuditLogModule } from './audit-log/audit-log.module';
 import { AuditInterceptor } from './audit-log/audit-log.interceptor';
 import { BackupModule } from './backup/backup.module';
 import { PosSessionsModule } from './pos-sessions/pos-sessions.module';
-import { ScanGateway } from './scan/scan.gateway';
-import { ScanModule } from './scan/scan.module';
 import { AdminModule } from './admin/admin.module';
 @Module({
   imports: [
@@ -95,7 +93,6 @@ import { AdminModule } from './admin/admin.module';
     LicenseModule,
     TypeOrmModule.forFeature([Shop]),
     PosSessionsModule,
-    ScanModule,
     StaffModule,
     AuditLogModule,
     AdminModule,
@@ -127,7 +124,6 @@ import { AdminModule } from './admin/admin.module';
     { provide: APP_GUARD, useClass: OFFLINE ? LicenseGuard : SubscriptionGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
     { provide: APP_INTERCEPTOR, useClass: AuditInterceptor },
-    // ScanGateway,
   ],
 })
 export class AppModule { }

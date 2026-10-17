@@ -9,10 +9,8 @@ import { useEffect, useState } from "react"
 import type { RootState } from "@/store/store"
 import { useDispatch, useSelector } from "react-redux"
 
-import { ScannerPairing } from "@/components/scan/ScannerPairing"
 import { useDebounce } from "@/hooks/useDebounce"
 import { useProducts } from "@/query/useInventory"
-import { ScanLine } from "lucide-react" // or any icon you're using
 
 import {
   addStrip,
@@ -47,7 +45,6 @@ type CompletedSale = {
 export default function BillingPage() {
   const dispatch = useDispatch()
   const cart = useSelector((state: RootState) => state.cart.items)
-  const [showScanner, setShowScanner] = useState(false)
   const [search, setSearch] = useState("")
   const debouncedSearch = useDebounce(search, 400)
 
@@ -159,17 +156,6 @@ export default function BillingPage() {
 
   return (
     <AppShell title="New Sale" subtitle="Pharmacy POS — batch & expiry tracked (FEFO)">
-      {/* Toolbar row — outside the grid */}
-      <div className="mb-4 flex justify-end">
-        <button
-          onClick={() => setShowScanner(true)}
-          className="bg-gradient-primary shadow-glow flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-primary-foreground"
-        >
-          <ScanLine size={16} />
-          Scan with Phone
-        </button>
-      </div>
-
       {hasRx && (
         <div className="mb-4 rounded-lg border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-800">
           <p className="mb-2">
@@ -202,11 +188,6 @@ export default function BillingPage() {
           </div>
         </div>
       )}
-
-      <ScannerPairing
-        open={showScanner}
-        onClose={() => setShowScanner(false)}
-      />
 
       <div className="grid gap-5 lg:grid-cols-[1fr_400px]">
         {/* Medicine search & grid */}

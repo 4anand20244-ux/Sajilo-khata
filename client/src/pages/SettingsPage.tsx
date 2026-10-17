@@ -420,7 +420,7 @@ export default function SettingsPage() {
                       <CardContent>
                         <ul className="mb-4 space-y-2 text-sm">
                           <li>✓ Unlimited billing</li>
-                          <li>✓ Barcode & thermal printing</li>
+                          <li>✓ Barcode lookup & thermal printing</li>
                           <li>✓ Advanced analytics</li>
                           <li>✓ Priority support</li>
                         </ul>
