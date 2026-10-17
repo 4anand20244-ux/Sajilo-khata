@@ -26,6 +26,7 @@ type LicensePayload = {
 @Injectable()
 export class LicenseService {
   private readonly logger = new Logger(LicenseService.name);
+  private lastWritten = 0;
 
   private licensePath(): string {
     return path.join(dataDir(), 'license.json');
@@ -33,6 +34,86 @@ export class LicenseService {
 
   private metaPath(): string {
     return path.join(dataDir(), 'meta.json');
+  }
+
+  /**
+   * A second, less obvious copy. Deleting meta.json alone no longer buys a
+   * fresh trial because the database's own creation time still anchors it.
+   */
+  private rcPath(): string {
+    return path.join(dataDir(), '.sajilo-rc');
+  }
+
+  private dbPath(): string {
+    return path.join(dataDir(), 'sajilo-pharmacy.db');
+  }
+
+  /**
+   * Filesystem objects created on first run. Their creation time is not
+   * something a shop can edit with Notepad, and wiping all of them means
+   * destroying their own database.
+   */
+  private bornAnchors(): string[] {
+    return [
+      this.dbPath(),
+      dataDir(),
+      path.join(dataDir(), 'uploads'),
+      path.join(dataDir(), 'jwt-secret'),
+      this.licensePath(),
+    ];
+  }
+
+  private anchorPaths(): string[] {
+    return [this.metaPath(), this.rcPath()];
+  }
+
+  private readTime(p: string, field: 'firstRunAt' | 'lastSeenAt'): number | null {
+    try {
+      const raw = JSON.parse(fs.readFileSync(p, 'utf-8'));
+      if (!raw || typeof raw !== 'object' || !raw[field]) return null;
+      const t = new Date(raw[field]).getTime();
+      return Number.isFinite(t) ? t : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * File creation time, but only trusted when it looks plausible — some
+   * filesystems report 0 or nonsense, and a bogus value here would expire a
+   * legitimate shop's trial on day one.
+   */
+  private fileBornAt(p: string): number | null {
+    try {
+      const st = fs.statSync(p);
+      const born = st.birthtimeMs || st.ctimeMs;
+      // after 2020, and not in the future
+      if (born > Date.UTC(2020, 0, 1) && born <= Date.now() + 86400000) return born;
+    } catch {
+      // no database yet
+    }
+    return null;
+  }
+
+  private persistAnchors(firstRunAt: number, lastSeenAt: number): void {
+    // This runs on every guarded request, so writing each time would hammer
+    // the disk during a busy counter session. Rollback is caught by a large
+    // backwards jump, so an hourly checkpoint is plenty.
+    if (lastSeenAt - this.lastWritten < 3600000) return;
+    this.lastWritten = lastSeenAt;
+
+    fs.mkdirSync(dataDir(), { recursive: true });
+    const body = JSON.stringify({
+      firstRunAt: new Date(firstRunAt).toISOString(),
+      lastSeenAt: new Date(lastSeenAt).toISOString(),
+    });
+    for (const p of this.anchorPaths()) {
+      try {
+        fs.writeFileSync(p, body);
+      } catch {
+        // a locked/read-only anchor must not stop the app booting
+      }
+    }
   }
 
   /** Stable-ish fingerprint of this PC (hostname + MACs). */
@@ -76,23 +157,65 @@ export class LicenseService {
   }
 
   private firstRunAt(): Date {
-    try {
-      const meta = JSON.parse(fs.readFileSync(this.metaPath(), 'utf-8'));
-      if (meta.firstRunAt) return new Date(meta.firstRunAt);
-    } catch {
-      // fall through — first boot
+    return new Date(this.trialAnchor());
+  }
+
+  /**
+   * When this install first started, as the EARLIEST of every anchor we can
+   * find. A shop that deletes one file to restart the trial has to delete all
+   * of them.
+   */
+  private trialAnchor(): number {
+    const starts: number[] = [];
+    for (const p of this.anchorPaths()) {
+      const at = this.readTime(p, 'firstRunAt');
+      if (at !== null) starts.push(at);
     }
-    const now = new Date();
-    fs.mkdirSync(dataDir(), { recursive: true });
-    fs.writeFileSync(this.metaPath(), JSON.stringify({ firstRunAt: now.toISOString() }));
+
+    // Filesystem creation times are the backstop: Notepad cannot edit them,
+    // and removing them all means deleting the shop's own database.
+    for (const p of this.bornAnchors()) {
+      const born = this.fileBornAt(p);
+      if (born !== null) starts.push(born);
+    }
+
+    if (starts.length) {
+      const earliest = Math.min(...starts);
+      this.persistAnchors(earliest, this.lastSeen());
+      return earliest;
+    }
+
+    const now = Date.now();
+    this.persistAnchors(now, now);
     return now;
   }
 
+  /** The latest clock reading we have ever observed. */
+  private lastSeen(): number {
+    let newest = 0;
+    for (const p of this.anchorPaths()) {
+      const at = this.readTime(p, 'lastSeenAt');
+      if (at !== null && at > newest) newest = at;
+    }
+    return newest;
+  }
+
   trialDaysLeft(): number {
-    const ms = TRIAL_DAYS * 86400000 - (Date.now() - this.firstRunAt().getTime());
-    // ceil keeps it at "30" for the whole first day instead of flipping to 29
-    // seconds after install; the clamp is what stops it reading 31 on a
-    // 30-day trial.
+    const now = Date.now();
+    const anchor = this.trialAnchor();
+    const seen = this.lastSeen();
+
+    // The clock went backwards. Never hand out trial time for a rollback —
+    // that used to reset the trial to a full month.
+    if (seen > now) return 0;
+
+    // Record this reading so a later rollback is detectable.
+    this.persistAnchors(anchor, now);
+
+    const ms = TRIAL_DAYS * 86400000 - (now - anchor);
+    // ceil keeps it at "30" for the whole first day; the clamp only stops a
+    // sub-second rounding artefact reading "31". Rollbacks are already
+    // handled above, so this no longer hands a pirate a fresh month.
     return Math.min(TRIAL_DAYS, Math.max(0, Math.ceil(ms / 86400000)));
   }
 
