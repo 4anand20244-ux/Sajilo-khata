@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Post, Query } from "@nestjs/common";
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
+import { Roles } from "../auth/decorators/roles.decorator";
 
 import { CreateStockAdjustmentDto, GetStockMovementsDto } from "./dto";
 import { StockMovementsService } from "./stock-movements.service";
@@ -25,6 +26,7 @@ export class StockMovementsController {
    * during a physical stock count.
    */
   @Post("adjust")
+  @Roles("owner")
   adjust(
     @CurrentUser() user: any,
     @Body() dto: CreateStockAdjustmentDto,

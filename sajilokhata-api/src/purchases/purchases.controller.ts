@@ -9,6 +9,7 @@ import {
 } from "@nestjs/common";
 
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
+import { Roles } from "../auth/decorators/roles.decorator";
 import { CreatePurchaseDto } from "./dto";
 import { PurchasesService } from "./purchases.service";
 
@@ -18,6 +19,7 @@ export class PurchasesController {
   constructor(private readonly purchasesService: PurchasesService) { }
 
   @Post()
+  @Roles("owner")
   create(@Body() dto: CreatePurchaseDto, @CurrentUser() user: any) {
     return this.purchasesService.create(dto, user.shopId, user.id);
   }
@@ -36,6 +38,7 @@ export class PurchasesController {
   }
 
   @Delete(":id")
+  @Roles("owner")
   remove(
     @Param("id", ParseIntPipe) id: number,
     @CurrentUser() user: any,

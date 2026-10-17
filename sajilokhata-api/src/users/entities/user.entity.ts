@@ -37,7 +37,7 @@ export class User {
     password: string;
 
     @Column({ type: 'varchar', default: 'owner' })
-    role: string; // always 'owner' — this edition is single-user
+    role: 'owner' | 'staff';
 
     @CreateDateColumn({ name: 'created_at' })
     createdAt: Date;

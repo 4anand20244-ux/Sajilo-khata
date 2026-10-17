@@ -6,12 +6,12 @@ import { Check } from "lucide-react"
 import { Link } from "react-router-dom"
 
 const included = [
-  "14-day free trial, full features, no card needed",
+  "1 month free trial, full features, no card needed",
   "Lifetime use on this computer — no monthly payment",
   "All modules: batches, expiry, Rx, khata, returns, reports",
   "80mm & 58mm thermal bill printing",
   "WhatsApp receipts and thermal bills",
-  "Backup and restore to a file you keep yourself",
+  "Staff accounts with owner-only reports and backups",
   "Backup and restore to a file you keep yourself",
   "Works with no internet connection",
 ]
@@ -37,7 +37,7 @@ export default function PricingSection() {
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
                 <span>
-                  <strong className="font-semibold">14 days free</strong> before
+                  <strong className="font-semibold">A full month free</strong> before
                   you pay anything.
                 </span>
               </li>
@@ -83,7 +83,7 @@ export default function PricingSection() {
               to="/dashboard"
               className="bg-gradient-primary shadow-glow mt-7 block w-full rounded-xl px-4 py-3 text-center text-sm font-semibold text-primary-foreground transition hover:scale-[1.01]"
             >
-              Start the 14-day trial
+              Start the free trial
             </Link>
             <p className="mt-3 text-center text-[11px] text-muted-foreground">
               Activation happens on the License screen after you register your shop.

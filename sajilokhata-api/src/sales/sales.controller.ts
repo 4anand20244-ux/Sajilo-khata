@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { Roles } from "../auth/decorators/roles.decorator";
 
 import { CreateSaleDto, FindSalesDto } from './dto';
 import { SalesService } from './sales.service';
@@ -62,6 +63,7 @@ export class SalesController {
 
     // DELETE SALE
     @Delete(':id')
+    @Roles("owner")
     remove(
         @Param('id', ParseIntPipe) id: number,
         @CurrentUser() user: any,

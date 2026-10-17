@@ -27,11 +27,13 @@ import {
   Settings,
   ShoppingCart,
   Sparkles,
+  UserCog,
   Users,
 } from "lucide-react"
 import { PharmacyMark } from "./PharmacyMark"
 import { IS_OFFLINE_BUILD } from "@/lib/server"
 import { Link, useLocation } from "react-router-dom"
+import { getRoleFromToken } from "@/utils/auth"
 const items = [
   {
     title: "Dashboard",
@@ -50,6 +52,7 @@ const items = [
     icon: ShoppingCart,
     url: "/dashboard/purchase",
     group: "Main",
+    ownerOnly: true,
   },
   {
     title: "Medicines",
@@ -112,6 +115,13 @@ const items = [
     group: "Manage",
   },
   {
+    title: "Staff",
+    icon: UserCog,
+    url: "/dashboard/staff",
+    ownerOnly: true,
+    group: "Manage",
+  },
+  {
     title: "Settings",
     icon: Settings,
     url: "/dashboard/settings",
@@ -136,6 +146,7 @@ const items = [
 export function AppSidebar() {
   const shop = JSON.parse(localStorage.getItem("shop") || "null")
   const location = useLocation()
+  const isOwner = getRoleFromToken() === "owner"
   const getInitials = (name?: string) => {
     if (!name) return "?"
     return name
@@ -213,6 +224,7 @@ export function AppSidebar() {
             const groupItems = items.filter(
               (item: any) =>
                 item.group === group &&
+                (!item.ownerOnly || isOwner) &&
                 !(IS_OFFLINE_BUILD && item.onlineOnly) &&
                 !(!IS_OFFLINE_BUILD && item.offlineOnly)
             )

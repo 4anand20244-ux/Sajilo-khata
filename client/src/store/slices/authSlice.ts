@@ -6,7 +6,7 @@ type User = {
     id: number
     name: string
     email: string
-    role: string
+    role: 'owner' | 'staff'
 }
 
 type AuthState = {
@@ -21,10 +21,9 @@ const initialState: AuthState = {
     isAuthenticated: false,
 }
 
-function getRoleFromToken(token: string): string {
-    // Single-user edition: every login is the shop owner.
+function getRoleFromToken(token: string): 'owner' | 'staff' {
     const payload = decodeJwtPayload(token)
-    return payload?.role ?? 'owner'
+    return payload?.role === 'staff' ? 'staff' : 'owner'
 }
 
 const authSlice = createSlice({

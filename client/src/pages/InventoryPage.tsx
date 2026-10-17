@@ -28,6 +28,7 @@ import {
   isRxProduct,
 } from "@/components/shared/medicine-badges"
 import { useInventoryStats, useProducts } from "@/query/useInventory"
+import { getRoleFromToken } from "@/utils/auth"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { AlertTriangle, Pencil, Pill, Plus, Scale, Search, Trash2 } from "lucide-react"
 import { useState } from "react"
@@ -43,6 +44,8 @@ import {
 } from "@/components/ui/pagination"
 export default function InventoryPage() {
   const queryClient = useQueryClient()
+  // Price/stock edits and adding medicines are owner-only on the API.
+  const isOwner = getRoleFromToken() === "owner"
   const [page, setPage] = useState(1)
   const limit = 10
   const [search, setSearch] = useState("")
@@ -146,7 +149,8 @@ export default function InventoryPage() {
               : `${stats?.total ?? 0} medicines · Rs ${stats?.stockValue?.toLocaleString() ?? 0} stock value`}
           </p>
         </div>
-                  <div className="flex items-center gap-2">
+        {isOwner && (
+          <div className="flex items-center gap-2">
             <Button
               size="sm"
               className="bg-gradient-primary shadow-glow gap-1.5 text-primary-foreground"
@@ -155,7 +159,8 @@ export default function InventoryPage() {
               <Plus className="h-4 w-4" /> Add medicine
             </Button>
           </div>
-        </div>
+        )}
+      </div>
 
       {/* Stat cards */}
       <div className="mt-4 grid gap-4 sm:grid-cols-4">
@@ -410,41 +415,49 @@ export default function InventoryPage() {
                           </TableCell>
 
                           <TableCell>
-                            <div className="flex justify-center gap-1">
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                title="Adjust stock"
-                                onClick={() => {
-                                  setAdjustProduct(p)
-                                  setAdjustOpen(true)
-                                }}
-                              >
-                                <Scale className="h-4 w-4" />
-                              </Button>
+                            {/* Editing price or stock is owner-only on the
+                                API, so staff simply don't see these. */}
+                            {isOwner ? (
+                              <div className="flex justify-center gap-1">
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  title="Adjust stock"
+                                  onClick={() => {
+                                    setAdjustProduct(p)
+                                    setAdjustOpen(true)
+                                  }}
+                                >
+                                  <Scale className="h-4 w-4" />
+                                </Button>
 
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                title="Edit medicine"
-                                onClick={() => {
-                                  setSelectedProduct(p)
-                                  setEditOpen(true)
-                                }}
-                              >
-                                <Pencil className="h-4 w-4" />
-                              </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  title="Edit medicine"
+                                  onClick={() => {
+                                    setSelectedProduct(p)
+                                    setEditOpen(true)
+                                  }}
+                                >
+                                  <Pencil className="h-4 w-4" />
+                                </Button>
 
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                title="Delete medicine"
-                                className="text-red-500"
-                                onClick={() => handleDelete(p.id)}
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </div>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  title="Delete medicine"
+                                  className="text-red-500"
+                                  onClick={() => handleDelete(p.id)}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            ) : (
+                              <span className="text-xs text-muted-foreground">
+                                view only
+                              </span>
+                            )}
                           </TableCell>
                         </TableRow>
                       )

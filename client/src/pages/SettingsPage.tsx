@@ -702,6 +702,7 @@ export default function SettingsPage() {
                   <option value="Product">Products</option>
                   <option value="Expense">Expenses</option>
                   <option value="Khata">Khata</option>
+                  <option value="Staff">Staff</option>
                   <option value="Auth">Auth</option>
                   <option value="Shop">Shop</option>
                 </select>
@@ -715,6 +716,8 @@ export default function SettingsPage() {
                   <option value="UPDATE">Updated</option>
                   <option value="DELETE">Deleted</option>
                   <option value="LOGIN">Login</option>
+                  <option value="STAFF_ADD">Staff Added</option>
+                  <option value="STAFF_REMOVE">Staff Removed</option>
                 </select>
               </div>
             </CardContent>
@@ -774,14 +777,19 @@ export default function SettingsPage() {
                               className={
                                 log.action === "DELETE"
                                   ? "border-red-500/30 text-red-600"
-                                  : log.action === "CREATE"
+                                  : log.action === "CREATE" ||
+                                    log.action === "STAFF_ADD"
                                     ? "border-green-500/30 text-green-600"
                                     : log.action === "LOGIN"
                                       ? "border-blue-500/30 text-blue-600"
                                       : ""
                               }
                             >
-                              {log.action.toLowerCase()}
+                              {log.action === "STAFF_ADD"
+                                ? "Staff Added"
+                                : log.action === "STAFF_REMOVE"
+                                  ? "Staff Removed"
+                                  : log.action.toLowerCase()}
                             </Badge>
                           </TableCell>
                           <TableCell className="max-w-xs truncate text-sm text-muted-foreground">

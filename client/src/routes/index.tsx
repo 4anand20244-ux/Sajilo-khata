@@ -23,6 +23,7 @@ import InventoryPage from "@/pages/InventoryPage"
 import StockPage from "@/pages/StockPage"
 import PurchasePage from "@/pages/PurchasePage"
 import SettingsPage from "@/pages/SettingsPage"
+import StaffPage from "@/pages/StaffPage"
 import TrialExpiredPage from "@/pages/TrialExpiredPage"
 import ProtectedRoute from "./ProtectedRoute"
 import ProtectedAdminRoute from "./ProtectedAdminRoute"
@@ -63,26 +64,24 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // Admin routes — SaaS operator panel. Never shipped in the offline .exe:
-  // there is no server, no payments and no staff to administer there.
-  ...(IS_OFFLINE_BUILD
-    ? []
-    : [
-        { path: "/admin/login", element: <AdminLoginPage /> },
-        {
-          element: (
-            <ProtectedAdminRoute>
-              <AdminLayout />
-            </ProtectedAdminRoute>
-          ),
-          children: [
-            { path: "/admin", element: <AdminDashboardPage /> },
-            { path: "/admin/shops", element: <AdminShopsPage /> },
-            { path: "/admin/users", element: <AdminUsersPage /> },
-            { path: "/admin/payments", element: <AdminPaymentsPage /> },
-          ],
-        },
-      ]),
+  // Admin routes
+  {
+    path: "/admin/login",
+    element: <AdminLoginPage />,
+  },
+  {
+    element: (
+      <ProtectedAdminRoute>
+        <AdminLayout />
+      </ProtectedAdminRoute>
+    ),
+    children: [
+      { path: "/admin", element: <AdminDashboardPage /> },
+      { path: "/admin/shops", element: <AdminShopsPage /> },
+      { path: "/admin/users", element: <AdminUsersPage /> },
+      { path: "/admin/payments", element: <AdminPaymentsPage /> },
+    ],
+  },
 
   // Dashboard routes
   {
@@ -105,6 +104,7 @@ export const router = createBrowserRouter([
       { path: "/dashboard/customers", element: <CustomersPage /> },
       { path: "/dashboard/analytics", element: <AnalyticsPage /> },
       { path: "/dashboard/settings", element: <SettingsPage /> },
+      { path: "/dashboard/staff", element: <StaffPage /> },
       { path: "/dashboard/khata", element: <KhataPage /> },
       { path: "/dashboard/expenses", element: <ExpensePage /> },
       // Offline .exe: no Khalti subscription — the licence screen replaces it.

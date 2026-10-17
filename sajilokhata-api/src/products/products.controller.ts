@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put, Query, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { Roles } from "../auth/decorators/roles.decorator";
 import { CreateProductDto, UpdateProductDto } from './dto';
 import { ProductsService } from './products.service';
 
@@ -13,6 +14,7 @@ export class ProductsController {
 
     // CREATE PRODUCT
     @Post()
+    @Roles("owner")
     // @UseGuards(JwtAuthGuard)
     @UseInterceptors(FileInterceptor('image'))
     create(
@@ -109,6 +111,7 @@ export class ProductsController {
 
     // UPDATE PRODUCT
     @Put(":id")
+    @Roles("owner")
     // @UseGuards(JwtAuthGuard)
     @UseInterceptors(FileInterceptor("image"))
     update(
@@ -134,6 +137,7 @@ export class ProductsController {
 
     // DELETE PRODUCT
     @Delete(":id")
+    @Roles("owner")
     // @UseGuards(JwtAuthGuard)
     remove(
         @Param("id", ParseIntPipe)
