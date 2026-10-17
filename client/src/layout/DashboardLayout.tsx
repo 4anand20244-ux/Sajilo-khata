@@ -17,6 +17,7 @@ const TITLES: Record<string, string> = {
   "/dashboard/purchase": "Purchase / Stock In",
   "/dashboard/inventory": "Medicines",
   "/dashboard/expiry": "Expiry Tracking",
+  "/dashboard/stock": "Stock",
   "/dashboard/prescriptions": "Prescriptions",
   "/dashboard/returns": "Returns & Controlled Register",
   "/dashboard/customers": "Patients",

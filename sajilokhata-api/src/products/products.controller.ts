@@ -71,6 +71,14 @@ export class ProductsController {
     }
 
 
+    // REORDER LIST — what to buy, how much, from whom
+    @Get('reorder')
+    // @UseGuards(JwtAuthGuard)
+    reorder(@CurrentUser() user: any) {
+        return this.productService.reorderList(user.shopId)
+    }
+
+
     // LOW STOCK PRODUCTS
     @Get('low-stock')
     // @UseGuards(JwtAuthGuard)

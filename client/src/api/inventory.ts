@@ -163,7 +163,40 @@ export const adjustStock = async (data: AdjustStockInput) => {
   return response.data;
 };
 
+export type ReorderItem = {
+  id: number
+  name: string
+  genericName?: string | null
+  strength?: string | null
+  packSize?: number | null
+  stock: number
+  sellableStock: number
+  lowStockLimit: number
+  suggestedQty: number
+  supplierName?: string | null
+  lastPurchasePrice: number
+  outOfStock: boolean
+}
+
+export const getReorderList = () =>
+  api.get<{
+    data: { items: ReorderItem[]; outOfStockCount: number; totalCount: number }
+  }>("/products/reorder")
+
+export type StockMovement = {
+  id: number
+  type: "in" | "out" | "adjust"
+  quantity: number
+  referenceType?: string | null
+  referenceId?: number | null
+  reason?: string | null
+  note?: string | null
+  createdAt: string
+  product?: { id: number; name: string } | null
+}
+
 export const getStockMovements = (params?: {
-  type?: "in" | "out" | "adjust";
-  productId?: number;
+  type?: "in" | "out" | "adjust"
+  productId?: number
+  limit?: number
 }) => api.get("/stock-movements", { params });

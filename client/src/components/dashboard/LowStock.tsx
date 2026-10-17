@@ -36,32 +36,41 @@ export default function LowStock() {
             All medicines are well stocked
           </div>
         ) : (
-          items.slice(0, 5).map((p) => (
-            <div key={p.id} className="rounded-xl border border-border p-3">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <div className="text-sm font-semibold">{p.name}</div>
-                  <div className="mt-0.5 text-xs text-muted-foreground">
-                    Min stock: {p.lowStockLimit}
+          items.slice(0, 5).map((p) => {
+            const left = Number(p.sellableStock ?? p.stock)
+            return (
+              <div key={p.id} className="rounded-xl border border-border p-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="text-sm font-semibold">{p.name}</div>
+                    <div className="mt-0.5 text-xs text-muted-foreground">
+                      Min stock: {p.lowStockLimit} pcs
+                      {Number(p.stock) - left > 0 && (
+                        <span className="text-destructive">
+                          {" "}
+                          · {Number(p.stock) - left} expired
+                        </span>
+                      )}
+                    </div>
                   </div>
+                  <Badge
+                    variant={left <= 2 ? "destructive" : "outline"}
+                    className={left > 2 ? "text-warning border-warning" : ""}
+                  >
+                    {left} left
+                  </Badge>
                 </div>
-                <Badge
-                  variant={p.stock <= 2 ? "destructive" : "outline"}
-                  className={p.stock > 2 ? "text-warning border-warning" : ""}
-                >
-                  {p.stock} left
-                </Badge>
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
+                  <div
+                    className="h-full rounded-full bg-destructive transition-all"
+                    style={{
+                      width: `${Math.min((left / (p.lowStockLimit || 1)) * 100, 100)}%`,
+                    }}
+                  />
+                </div>
               </div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
-                <div
-                  className="h-full rounded-full bg-destructive transition-all"
-                  style={{
-                    width: `${Math.min((p.stock / p.lowStockLimit) * 100, 100)}%`,
-                  }}
-                />
-              </div>
-            </div>
-          ))
+            )
+          })
         )}
         <Button
           variant="outline"

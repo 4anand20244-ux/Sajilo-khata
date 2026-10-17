@@ -18,6 +18,7 @@ import {
   DollarSign,
   FileText,
   KeyRound,
+  Layers,
   LayoutDashboard,
   Package,
   Receipt,
@@ -56,6 +57,12 @@ const items = [
     title: "Medicines",
     icon: Package,
     url: "/dashboard/inventory",
+    group: "Main",
+  },
+  {
+    title: "Stock",
+    icon: Layers,
+    url: "/dashboard/stock",
     group: "Main",
   },
   {

@@ -36,6 +36,10 @@ export class StockMovementsService {
       });
     }
 
+    if (query.limit) {
+      qb.take(query.limit);
+    }
+
     return qb.orderBy("sm.createdAt", "DESC").getMany();
   }
 

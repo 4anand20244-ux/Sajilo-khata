@@ -10,6 +10,7 @@ import { Expense } from "../expenses/entities";
 import { Product } from "../products/entities";
 import { MedicineBatch } from "../medicine-batches/entities";
 import { KhataTransaction } from "../khata-transactions/entities";
+import { sellableSummary, todayISO } from "../common/sellable-stock";
 
 @Injectable()
 export class DashboardService {
@@ -353,18 +354,19 @@ export class DashboardService {
   // LOW STOCK PRODUCTS
   // =====================================
   async lowStock(shopId: number) {
-    return this.productRepo.find({
+    const products = await this.productRepo.find({
       where: {
         shop: {
           id: shopId,
         },
       },
-    }).then((products) =>
-      products.filter(
-        (p) =>
-          p.stock <= p.lowStockLimit,
-      ),
-    );
+    });
+    // Compared against sellable stock — expired batches must not mask a stockout.
+    const { quantity } = await sellableSummary(this.batchRepo, shopId, products);
+
+    return products
+      .filter((p) => (quantity.get(p.id) ?? 0) <= p.lowStockLimit)
+      .map((p) => ({ ...p, sellableStock: quantity.get(p.id) ?? 0 }));
   }
 
   // =====================================
@@ -507,16 +509,15 @@ export class DashboardService {
     const products = await this.productRepo.find({
       where: { shop: { id: shopId } },
     });
+    const { quantity, value } = await sellableSummary(this.batchRepo, shopId, products);
 
     const totalProducts = products.length;
     const lowStockCount = products.filter(
-      (p) => p.stock <= p.lowStockLimit,
+      (p) => (quantity.get(p.id) ?? 0) <= p.lowStockLimit,
     ).length;
 
-    const stockValue = products.reduce(
-      (sum, p) => sum + Number(p.purchasePrice) * p.stock,
-      0,
-    );
+    let stockValue = 0;
+    for (const p of products) stockValue += value.get(p.id) ?? 0;
 
     return {
       totalProducts,

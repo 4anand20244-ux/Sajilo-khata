@@ -509,7 +509,8 @@ export default function AddProductSheet({
 
             <div className="grid grid-cols-2 gap-4">
               <Field
-                label="Current Stock"
+                label="Current Stock (pcs)"
+                hint="Pieces, not strips. 1 strip of 10 = 10 pcs. Buying stock is recorded on the Purchase screen so batches and expiry are tracked."
                 error={errors.stock?.message}
                 required
               >
@@ -527,7 +528,8 @@ export default function AddProductSheet({
               </Field>
 
               <Field
-                label="Low Stock Alert"
+                label="Low Stock Alert (pcs)"
+                hint="Warn me when sellable stock drops to this many pieces. Expired batches do not count."
                 error={errors.lowStockLimit?.message}
                 required
               >
@@ -579,11 +581,13 @@ export default function AddProductSheet({
 // Helper component for form fields
 function Field({
   label,
+  hint,
   error,
   required,
   children,
 }: {
   label: string
+  hint?: string
   error?: string
   required?: boolean
   children: React.ReactNode
@@ -595,6 +599,7 @@ function Field({
         {required && <span className="ml-0.5 text-destructive">*</span>}
       </Label>
       {children}
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
       {error && <p className="text-xs text-destructive">{error}</p>}
     </div>
   )

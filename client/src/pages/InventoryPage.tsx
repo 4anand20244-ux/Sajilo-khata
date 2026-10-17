@@ -326,7 +326,13 @@ export default function InventoryPage() {
                     </TableRow>
                   ) : (
                     products.map((p: Product) => {
-                      const low = p.stock <= p.lowStockLimit
+                      // Sellable = what a customer can actually buy. Expired
+                      // batches sit in p.stock but cannot be handed over.
+                      const sellable = Number(
+                        (p as any).sellableStock ?? p.stock ?? 0
+                      )
+                      const dead = Number(p.stock ?? 0) - sellable
+                      const low = sellable <= p.lowStockLimit
 
                       return (
                         <TableRow key={p.id}>
@@ -381,18 +387,28 @@ export default function InventoryPage() {
                           </TableCell>
 
                           <TableCell className="text-right">
-                            <div className="flex items-center justify-end gap-1">
-                              {low && (
-                                <AlertTriangle className="h-4 w-4 text-destructive" />
+                            <div className="flex flex-col items-end gap-0.5">
+                              <div className="flex items-center justify-end gap-1">
+                                {low && (
+                                  <AlertTriangle className="h-4 w-4 text-destructive" />
+                                )}
+                                <span
+                                  className={
+                                    low ? "font-semibold text-destructive" : ""
+                                  }
+                                  title={`${sellable} pcs sellable`}
+                                >
+                                  {formatStripPcs(sellable, (p as any).packSize)}
+                                </span>
+                              </div>
+                              {dead > 0 && (
+                                <span
+                                  className="text-[11px] text-muted-foreground"
+                                  title="Expired stock — cannot be sold, counted separately"
+                                >
+                                  +{dead} expired
+                                </span>
                               )}
-                              <span
-                                className={
-                                  low ? "font-semibold text-destructive" : ""
-                                }
-                                title={`${p.stock} pcs`}
-                              >
-                                {formatStripPcs(p.stock, (p as any).packSize)}
-                              </span>
                             </div>
                           </TableCell>
 

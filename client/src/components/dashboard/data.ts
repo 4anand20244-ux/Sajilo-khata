@@ -48,7 +48,11 @@ export type LowStockProduct = {
   id: number
   name: string
   stock: number
+  /** Pcs that can actually be sold (expired batches excluded). */
+  sellableStock?: number
   lowStockLimit: number
+  packSize?: number | null
+  supplierName?: string | null
 }
 
 export type ExpenseBreakdownData = {

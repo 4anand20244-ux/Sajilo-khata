@@ -7,6 +7,12 @@ import { ImageKitService } from '../imagekit/imagekit.service';
 import { Shop } from '../shops/entities';
 import { CreateProductDto, UpdateProductDto } from './dto';
 import { Product } from './entities';
+import { MedicineBatch } from '../medicine-batches/entities';
+import {
+  sellableStockSQL,
+  sellableSummary,
+  todayISO,
+} from '../common/sellable-stock';
 
 @Injectable()
 export class ProductsService {
@@ -15,6 +21,8 @@ export class ProductsService {
     private productRepo: Repository<Product>,
     @InjectRepository(Shop)
     private shopRepo: Repository<Shop>,
+    @InjectRepository(MedicineBatch)
+    private batchRepo: Repository<MedicineBatch>,
     private imageKitService: ImageKitService,
     private categoriesService: CategoriesService,
   ) { }
@@ -60,10 +68,13 @@ export class ProductsService {
   ) {
     const page = Number(filters.page) || 1;
     const limit = Number(filters.limit) || 10;
+    const sellable = sellableStockSQL("product");
 
     const qb = this.productRepo
       .createQueryBuilder("product")
       .leftJoinAndSelect("product.category", "category") // ← always
+      .addSelect(`(${sellable})`, "sellableStock")
+      .setParameter("sellableToday", todayISO())
       .where("product.shop_id = :shopId", { shopId });
 
     if (filters.search) {
@@ -102,15 +113,15 @@ export class ProductsService {
 
     // Stock Filter
     if (filters.stockFilter === "low") {
+      // Sellable stock only: expired stock must not hide a real stockout.
       qb.andWhere(
-        "product.stock <= product.lowStockLimit AND product.stock > 0",
+        `(${sellable}) <= product.lowStockLimit AND (${sellable}) > 0`,
+        { sellableToday: todayISO() },
       );
     }
 
     if (filters.stockFilter === "out") {
-      qb.andWhere(
-        "product.stock = 0",
-      );
+      qb.andWhere(`(${sellable}) <= 0`, { sellableToday: todayISO() });
     }
 
     // Sorting
@@ -133,10 +144,12 @@ export class ProductsService {
         ? "ASC"
         : "DESC";
 
-    qb.orderBy(
-      `product.${sortBy}`,
-      sortOrder,
-    );
+    // "stock" sorts by what a customer could actually buy, matching the
+    // low/out filters — product.stock still counts expired batches.
+    const sortExpression =
+      sortBy === "stock" ? `(${sellable})` : `product.${sortBy}`;
+
+    qb.orderBy(sortExpression, sortOrder);
 
     // Pagination
     qb.skip((page - 1) * limit);
@@ -164,18 +177,121 @@ export class ProductsService {
       relations: ['category'],
     });
 
+    const batches = await this.batchRepo.find({
+      where: { shop: { id: shopId } },
+    });
+    const { quantity, value } = await sellableSummary(this.batchRepo, shopId, products);
+
     const total = products.length;
-    const lowStock = products.filter((p) => p.stock <= p.lowStockLimit).length;
+    // Counted against sellable stock, so an expired batch can never mask a
+    // stockout or inflate the value of what is on the shelf.
+    const lowStock = products.filter(
+      (p) => (quantity.get(p.id) ?? 0) <= p.lowStockLimit,
+    ).length;
     const categories = new Set(
       products.map(p => p.category?.id),
     ).size;
-    const stockValue = products.reduce(
-      (sum, p) => sum + Number(p.purchasePrice) * p.stock,
-      0,
-    );
-    const rxCount = products.filter((p) => p.requiresPrescription).length;
 
-    return { total, lowStock, expiringSoon: 0, categories, stockValue, rxCount, otcCount: total - rxCount };
+    let stockValue = 0;
+    for (const p of products) stockValue += value.get(p.id) ?? 0;
+
+    const rxCount = products.filter((p) => p.requiresPrescription).length;
+    const today = todayISO();
+    const soon = new Date();
+    soon.setDate(soon.getDate() + 90);
+    const soonISO = soon.toISOString().split('T')[0];
+    const expiringSoon = batches.filter(
+      (b) =>
+        Number(b.quantity) > 0 &&
+        b.expiryDate &&
+        b.expiryDate >= today &&
+        b.expiryDate <= soonISO,
+    ).length;
+
+    return {
+      total,
+      lowStock,
+      expiringSoon,
+      categories,
+      stockValue,
+      rxCount,
+      otcCount: total - rxCount,
+    };
+  }
+
+  /**
+ * What to reorder, how much, and who sold it to us last.
+ *
+ * Uses sellable stock, so a medicine sitting entirely in an expired batch is
+ * flagged instead of looking healthy. Suggested quantity tops the shelf up to
+ * twice the shop's own alert level.
+ */
+async reorderList(shopId: number) {
+    const products = await this.productRepo.find({ where: { shop: { id: shopId } } });
+    const { quantity } = await sellableSummary(this.batchRepo, shopId, products);
+
+    const batchInfo = await this.batchRepo
+      .createQueryBuilder('b')
+      .leftJoin('b.product', 'p')
+      .select('b.product_id', 'productId')
+      .addSelect('b.supplierName', 'supplierName')
+      .addSelect('b.purchasePrice', 'purchasePrice')
+      .addSelect('b.expiryDate', 'expiryDate')
+      .addSelect('b.quantity', 'quantity')
+      .addSelect('p.name', 'productName')
+      .where('b.shop_id = :shopId', { shopId })
+      .orderBy('b.expiryDate', 'ASC')
+      .getRawMany();
+
+    // Newest usable batch per product gives the supplier we last bought from.
+    const lastGood = new Map<number, { supplier?: string; price?: number }>();
+    for (const row of batchInfo) {
+      const pid = Number(row.productId);
+      if (Number(row.quantity) <= 0) continue;
+      if (row.expiryDate && row.expiryDate < todayISO()) continue;
+      lastGood.set(pid, {
+        supplier: row.supplierName ?? undefined,
+        price:
+          row.purchasePrice === null || row.purchasePrice === undefined
+            ? undefined
+            : Number(row.purchasePrice),
+      });
+    }
+
+    const rows = products
+      .map((p) => {
+        const sellable = quantity.get(p.id) ?? 0;
+        if (sellable > p.lowStockLimit) return null;
+        const target = p.lowStockLimit * 2;
+        const info = lastGood.get(p.id);
+        return {
+          id: p.id,
+          name: p.name,
+          genericName: p.genericName,
+          strength: p.strength,
+          packSize: p.packSize,
+          stock: Number(p.stock),
+          sellableStock: sellable,
+          lowStockLimit: p.lowStockLimit,
+          suggestedQty: Math.max(0, target - sellable),
+          supplierName: info?.supplier ?? null,
+          lastPurchasePrice: info?.price ?? Number(p.purchasePrice),
+          outOfStock: sellable <= 0,
+        };
+      })
+      .filter((r): r is NonNullable<typeof r> => r !== null);
+
+    // Deeper shortfalls first — those are the ones that empty the shelf today.
+    rows.sort((a, b) => {
+      if (a.outOfStock !== b.outOfStock) return a.outOfStock ? -1 : 1;
+      return a.sellableStock - b.sellableStock;
+    });
+
+    return {
+      items: rows,
+      outOfStockCount: rows.filter((r) => r.outOfStock).length,
+      totalCount: rows.length,
+    };
   }
 
   async findOne(id: number, shopId: number) {
