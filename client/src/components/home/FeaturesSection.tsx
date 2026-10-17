@@ -54,8 +54,8 @@ const features = [
   },
   {
     icon: BookUser,
-    title: "Staff with access limits",
-    desc: "Give a helper the billing screen only. Stock price, reports and backups stay with the owner.",
+    title: "Runs on your own computer",
+    desc: "One shop, one login. Your medicine data is a file on this PC that you back up yourself.",
   },
 ]
 

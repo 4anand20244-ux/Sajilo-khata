@@ -4,7 +4,6 @@ import type { Response } from 'express';
 import * as fs from 'fs';
 import * as path from 'path';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { Roles } from '../auth/decorators/roles.decorator';
 import { OFFLINE, dataDir } from '../common/offline';
 
 function dbPath(): string {
@@ -18,7 +17,6 @@ function dbPath(): string {
  *   afterwards (Electron prompts this automatically).
  */
 @Controller('backup')
-@Roles('owner')
 export class BackupController {
   @Get('download')
   download(@CurrentUser() _user: any, @Res() res: Response) {

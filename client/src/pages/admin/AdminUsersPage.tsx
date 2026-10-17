@@ -61,7 +61,6 @@ export default function AdminUsersPage() {
                     >
                         <option value="">All Roles</option>
                         <option value="owner">Owner</option>
-                        <option value="staff">Staff</option>
                     </select>
                     <Button size="sm" onClick={loadUsers}>Search</Button>
                 </CardContent>

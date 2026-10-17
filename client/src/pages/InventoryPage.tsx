@@ -146,16 +146,16 @@ export default function InventoryPage() {
               : `${stats?.total ?? 0} medicines · Rs ${stats?.stockValue?.toLocaleString() ?? 0} stock value`}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Button
-            size="sm"
-            className="bg-gradient-primary shadow-glow gap-1.5 text-primary-foreground"
-            onClick={() => setAddOpen(true)}
-          >
-            <Plus className="h-4 w-4" /> Add medicine
-          </Button>
+                  <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              className="bg-gradient-primary shadow-glow gap-1.5 text-primary-foreground"
+              onClick={() => setAddOpen(true)}
+            >
+              <Plus className="h-4 w-4" /> Add medicine
+            </Button>
+          </div>
         </div>
-      </div>
 
       {/* Stat cards */}
       <div className="mt-4 grid gap-4 sm:grid-cols-4">
@@ -438,6 +438,7 @@ export default function InventoryPage() {
                               <Button
                                 variant="ghost"
                                 size="icon"
+                                title="Delete medicine"
                                 className="text-red-500"
                                 onClick={() => handleDelete(p.id)}
                               >

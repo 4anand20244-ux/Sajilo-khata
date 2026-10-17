@@ -10,7 +10,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
-import { getRoleFromToken } from "@/utils/auth"
 import { BadgeCheck, Copy, DatabaseBackup, KeyRound, Upload } from "lucide-react"
 import { useEffect, useState } from "react"
 import toast from "react-hot-toast"
@@ -22,8 +21,6 @@ export default function LicensePage() {
   const [activating, setActivating] = useState(false)
   const [restoreFile, setRestoreFile] = useState<File | null>(null)
   const [restoring, setRestoring] = useState(false)
-  const isOwner = getRoleFromToken() === "owner"
-
   const load = async () => {
     try {
       const res = await getLicenseStatus()
@@ -181,8 +178,7 @@ export default function LicensePage() {
       </Card>
 
       {/* Backup */}
-      {isOwner && (
-        <Card>
+              <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <DatabaseBackup className="h-5 w-5 text-primary" />
@@ -215,7 +211,6 @@ export default function LicensePage() {
             </div>
           </CardContent>
         </Card>
-      )}
     </div>
   )
 }

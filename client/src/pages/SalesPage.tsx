@@ -77,7 +77,6 @@ const STATUS_BADGE_VARIANT: Record<PaymentStatus, string> = {
 
 export default function SalesPage() {
   const navigate = useNavigate()
-
   const [range, setRange] = useState<DateRangeFilter>("today")
   const [searchInput, setSearchInput] = useState("")
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | "all">(
@@ -343,9 +342,10 @@ export default function SalesPage() {
                       >
                         <Eye className="h-4 w-4" />
                       </Button>
-                      <Button
+                                              <Button
                         variant="ghost"
                         size="icon"
+                        title="Delete sale"
                         onClick={() => setSaleToDelete(sale.id)}
                       >
                         <Trash2 className="h-4 w-4 text-red-500" />

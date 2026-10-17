@@ -11,7 +11,7 @@ const included = [
   "All modules: batches, expiry, Rx, khata, returns, reports",
   "80mm & 58mm thermal bill printing",
   "WhatsApp receipts and thermal bills",
-  "Staff accounts with owner-only reports and backups",
+  "Backup and restore to a file you keep yourself",
   "Backup and restore to a file you keep yourself",
   "Works with no internet connection",
 ]

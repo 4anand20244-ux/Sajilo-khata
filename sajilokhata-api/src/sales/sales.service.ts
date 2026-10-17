@@ -594,6 +594,21 @@ export class SalesService {
 
         const sale = await this.findOne(id, shopId);
 
+        // Deleting a credit sale removes its khata entry, but a patient's
+        // payments are not linked to a sale — they would survive and leave the
+        // customer showing a phantom credit ("the shop owes them"). Refuse
+        // instead of corrupting the ledger.
+        if (sale.customer?.id) {
+          const payments = await khataRepo.count({
+            where: { customer: { id: sale.customer.id }, type: 'payment' },
+          });
+          if (payments > 0) {
+            throw new BadRequestException(
+              `${sale.customer.name} has khata payments recorded. Reversing this bill would leave their balance wrong — remove the bill from the khata ledger first.`,
+            );
+          }
+        }
+
         const oldValues = {
             invoiceNumber: sale.invoiceNumber,
             totalAmount: sale.totalAmount,
