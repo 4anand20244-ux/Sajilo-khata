@@ -76,9 +76,6 @@ export class Product {
     @Column({ nullable: true })
     imageFileId: string; // for delete/update later
 
-    @Column({ nullable: true })
-    barcode: string;
-
     // @Column({ default: 'General' })
     // category: string;
 

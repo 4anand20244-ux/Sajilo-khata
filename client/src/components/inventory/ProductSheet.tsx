@@ -26,7 +26,6 @@ type Props = {
 
 type FormValues = {
   name: string
-  barcode: string
   purchasePrice: number
   sellingPrice: number
   stock: number
@@ -45,7 +44,6 @@ type FormValues = {
 
 const defaultValues: FormValues = {
   name: "",
-  barcode: "",
   purchasePrice: 0,
   sellingPrice: 0,
   stock: 0,
@@ -132,7 +130,6 @@ export default function AddProductSheet({
     if (product) {
       reset({
         name: product.name,
-        barcode: product.barcode || "",
         purchasePrice: product.purchasePrice,
         sellingPrice: product.sellingPrice,
         stock: product.stock,
@@ -177,7 +174,6 @@ export default function AddProductSheet({
     try {
       const payload = {
         name: data.name,
-        barcode: data.barcode,
         purchasePrice: data.purchasePrice,
         sellingPrice: data.sellingPrice,
         stock: data.stock,
@@ -282,19 +278,7 @@ export default function AddProductSheet({
               />
             </Field>
 
-            <Field label="Barcode" error={errors.barcode?.message} required>
-              <Input
-                placeholder="e.g. 8901234567890"
-                className="font-mono"
-                {...register("barcode", {
-                  required: "Barcode is required",
-                  minLength: {
-                    value: 3,
-                    message: "Barcode must be valid",
-                  },
-                })}
-              />
-            </Field>
+            
 
             {/* Pharmacy details — batch/expiry is tracked per purchase & batch entry */}
             <div className="grid grid-cols-2 gap-4">

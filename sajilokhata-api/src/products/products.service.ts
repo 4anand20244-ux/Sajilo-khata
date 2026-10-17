@@ -101,7 +101,7 @@ export class ProductsService {
         // dosageForm 'tablet' and dumped the entire shop in the list.
         const enumCols = ["dosageForm", "schedule"];
 
-        const params: Record<string, string> = { exactBarcode: raw };
+        const params: Record<string, string> = {};
         const clauses = terms.map((term, i) => {
           params[`t${i}`] = `%${term.toLowerCase()}%`;
           const parts = openCols.map(
@@ -114,8 +114,7 @@ export class ProductsService {
           }
           return `(${parts.join(" OR ")})`;
         });
-        // Barcode still matches exactly, on top of the term search.
-        qb.andWhere(`(product.barcode = :exactBarcode OR ${clauses.join(" AND ")})`, params);
+        qb.andWhere(clauses.join(" AND "), params);
       }
     }
 
@@ -201,7 +200,7 @@ export class ProductsService {
     const [products, total] =
       await qb.getManyAndCount();
 
-    // Nothing matched and it wasn't a barcode: try to forgive a typo before
+    // Nothing matched: try to forgive a typo before
     // giving up. A helper typing "paracemidol" at the counter should still
     // land on Paracetamol instead of scrolling the whole list.
     if (filters.search && products.length === 0) {
@@ -427,24 +426,11 @@ async reorderList(shopId: number) {
   }
 
   async lowStock(shopId: number) {
-    return this.productRepo
-      .createQueryBuilder('product')
-      .leftJoinAndSelect('product.category', 'category')
-      .where('product.shop_id = :shopId', { shopId })
-      .andWhere('product.stock <= product.lowStockLimit')
-      .getMany();
-  }
-
-
-  async findByBarcode(barcode: string, shopId: number) {
-    const product = await this.productRepo.findOne({
-      where: {
-        barcode,
-        shop: {
-          id: shopId,
-        },
-      },
-    });
-    return product
+    const products = await this.productRepo.find({ where: { shop: { id: shopId } } });
+    // Same rule as the list filter: expired batches must not hide a stockout.
+    const { quantity } = await sellableSummary(this.batchRepo, shopId, products);
+    return products
+      .filter((p) => (quantity.get(p.id) ?? 0) <= p.lowStockLimit)
+      .map((p) => ({ ...p, sellableStock: quantity.get(p.id) ?? 0 }));
   }
 }

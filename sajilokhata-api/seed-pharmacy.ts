@@ -129,7 +129,6 @@ async function main() {
     const { batchNo, mfg, exp, ...rest } = m;
     const product = await prodRepo.save({
       ...rest,
-      barcode: `MED-${Math.floor(100000 + Math.random() * 899999)}`,
       category: catFor(m.dosageForm),
       shop,
       isActive: true,

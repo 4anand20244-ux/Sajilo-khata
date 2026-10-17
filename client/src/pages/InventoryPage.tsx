@@ -297,7 +297,6 @@ export default function InventoryPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Medicine</TableHead>
-                    <TableHead>Barcode</TableHead>
                     <TableHead>Pack</TableHead>
                     <TableHead className="text-right">Buy</TableHead>
                     <TableHead className="text-right">Sell</TableHead>
@@ -369,8 +368,6 @@ export default function InventoryPage() {
                               </div>
                             </div>
                           </TableCell>
-
-                          <TableCell className="font-mono">{p.barcode}</TableCell>
 
                           <TableCell className="text-muted-foreground">
                             {(p as any).packSize && (p as any).packSize > 1

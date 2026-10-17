@@ -15,9 +15,6 @@ export class UpdateProductDto {
     @IsNumber()
     categoryId?: number;
 
-    @IsOptional()
-    @IsString()
-    barcode?: string;
 
     @IsOptional()
     @Type(() => Number)

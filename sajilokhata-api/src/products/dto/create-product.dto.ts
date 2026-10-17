@@ -8,9 +8,6 @@ export class CreateProductDto {
     // @IsString()
     // sku: string;
 
-    @IsOptional()
-    @IsString()
-    barcode?: string;
 
     @IsOptional()
     @Type(() => Number)

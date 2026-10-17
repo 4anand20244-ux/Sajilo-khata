@@ -3,7 +3,6 @@ import { api } from "@/services/api-client";
 export type Product = {
   id: number;
   name: string;
-  barcode: string;
   category?: {
     id: number;
     name: string;
@@ -61,7 +60,6 @@ const PHARMACY_KEYS = [
 
 function appendProductForm(formData: FormData, data: any) {
   formData.append("name", data.name ?? "");
-  if (data.barcode) formData.append("barcode", data.barcode);
   if (data.categoryId) formData.append("categoryId", String(data.categoryId));
   formData.append("purchasePrice", String(data.purchasePrice ?? 0));
   formData.append("sellingPrice", String(data.sellingPrice ?? 0));

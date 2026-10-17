@@ -34,8 +34,8 @@ const features = [
   },
   {
     icon: Search,
-    title: "Find it any way",
-    desc: "Search by brand, generic name, strength or manufacturer — or look up the barcode with a handheld scanner or by typing it.",
+    title: "Find it fast",
+    desc: "Search by brand, generic name, strength, manufacturer or rack location — and forgive a typo or two.",
   },
   {
     icon: MessageCircle,
