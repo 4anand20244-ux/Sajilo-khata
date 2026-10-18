@@ -482,13 +482,13 @@ export class SalesService {
             qb.andWhere(
                 new Brackets((sub) => {
                     sub
-                        .where('sale.invoiceNumber ILIKE :search', {
+                        .where('LOWER(sale.invoiceNumber) LIKE LOWER(:search)', {
                             search: `%${query.search}%`,
                         })
-                        .orWhere('customer.name ILIKE :search', {
+                        .orWhere('LOWER(customer.name) LIKE LOWER(:search)', {
                             search: `%${query.search}%`,
                         })
-                        .orWhere('customer.phone ILIKE :search', {
+                        .orWhere('LOWER(customer.phone) LIKE LOWER(:search)', {
                             search: `%${query.search}%`,
                         });
                 }),
@@ -526,10 +526,10 @@ export class SalesService {
             qb.andWhere(
                 new Brackets((sub) => {
                     sub
-                        .where('sale.invoiceNumber ILIKE :search', {
+                        .where('LOWER(sale.invoiceNumber) LIKE LOWER(:search)', {
                             search: `%${query.search}%`,
                         })
-                        .orWhere('customer.name ILIKE :search', {
+                        .orWhere('LOWER(customer.name) LIKE LOWER(:search)', {
                             search: `%${query.search}%`,
                         });
                 }),

@@ -3,9 +3,9 @@ import { Reflector } from '@nestjs/core';
 import { LicenseService } from './license.service';
 
 /**
- * Offline replacement for SubscriptionGuard.
+ * The single activation gate for the app.
  * Allows the request when the install is activated (lifetime key)
- * or inside the 1-month trial. Honors @Public() / @SkipSubscription().
+ * or inside the 1-month trial. Honors @Public() / @SkipActivation().
  */
 @Injectable()
 export class LicenseGuard implements CanActivate {
@@ -21,7 +21,7 @@ export class LicenseGuard implements CanActivate {
     ]);
     if (isPublic) return true;
 
-    const skip = this.reflector.getAllAndOverride<boolean>('skipSubscription', [
+    const skip = this.reflector.getAllAndOverride<boolean>('skipActivation', [
       context.getHandler(),
       context.getClass(),
     ]);

@@ -5,6 +5,7 @@ import {
   getPrescriptions,
   setPrescriptionStatus,
 } from "@/api/prescriptions"
+import { PaginationBar } from "@/components/shared/PaginationBar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -27,16 +28,24 @@ import toast from "react-hot-toast"
 
 export default function PrescriptionsPage() {
   const queryClient = useQueryClient()
+  const limit = 10
   const [addOpen, setAddOpen] = useState(false)
   const [statusFilter, setStatusFilter] = useState("")
+  const [page, setPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [total, setTotal] = useState(0)
 
   const { data, isLoading } = useQuery({
-    queryKey: ["prescriptions", statusFilter],
+    queryKey: ["prescriptions", statusFilter, page],
     queryFn: async () => {
-      const res = await getPrescriptions(
-        statusFilter ? { status: statusFilter } : undefined
-      )
-      return res.data.data ?? res.data
+      const res = await getPrescriptions({
+        status: statusFilter || undefined,
+        page,
+        limit,
+      })
+      setTotalPages(res.data.meta?.totalPages ?? 1)
+      setTotal(res.data.meta?.total ?? 0)
+      return res.data.data ?? []
     },
   })
   const list = data ?? []
@@ -77,14 +86,17 @@ export default function PrescriptionsPage() {
             Prescriptions
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {list.length} records · Rx sales require a valid prescription (DDA rule)
+            {total} records · Rx sales require a valid prescription (DDA rule)
           </p>
         </div>
         <div className="flex items-center gap-2">
           <select
             className="rounded-lg border border-input bg-background px-3 py-2 text-sm"
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => {
+              setStatusFilter(e.target.value)
+              setPage(1)
+            }}
           >
             <option value="">All statuses</option>
             <option value="active">Active</option>
@@ -204,6 +216,7 @@ export default function PrescriptionsPage() {
               )}
             </TableBody>
           </Table>
+          <PaginationBar page={page} totalPages={totalPages} onChange={setPage} />
         </CardContent>
       </Card>
 
@@ -238,7 +251,7 @@ function AddPrescriptionDialog({
   const { data } = useQuery({
     queryKey: ["customers-for-rx", search],
     queryFn: async () => {
-      const res = await getCustomers(search || undefined)
+      const res = await getCustomers({ search: search || undefined, limit: 50 })
       return res.data.data ?? res.data ?? []
     },
   })

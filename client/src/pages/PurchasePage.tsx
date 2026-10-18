@@ -1,11 +1,13 @@
-import type { Purchase, PurchaseLineInput } from "@/api/purchases"
+import type { Purchase } from "@/api/purchases"
 import {
   createPurchase,
   deletePurchase,
+  getPurchaseSummary,
   getPurchases,
 } from "@/api/purchases"
 import { getProducts } from "@/api/inventory"
 import { PurchaseForm } from "@/components/purchase/PurchaseForm"
+import { PaginationBar } from "@/components/shared/PaginationBar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
@@ -39,16 +41,30 @@ const statusVariant: Record<string, "default" | "secondary" | "outline"> = {
  */
 export default function PurchasePage() {
   const queryClient = useQueryClient()
+  const limit = 10
   const [search, setSearch] = useState("")
-  const [history, setHistory] = useState<Purchase[]>([])
+  const [page, setPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
   const debouncedSearch = useDebounce(search, 400)
 
   const purchasesQuery = useQuery({
-    queryKey: ["purchases"],
+    queryKey: ["purchases", page, debouncedSearch],
     queryFn: async () => {
-      const res = await getPurchases()
-      const data = res.data.data ?? res.data
-      return (Array.isArray(data) ? data : []) as Purchase[]
+      const res = await getPurchases({
+        search: debouncedSearch || undefined,
+        page,
+        limit,
+      })
+      setTotalPages(res.data.meta?.totalPages ?? 1)
+      return (res.data.data ?? []) as Purchase[]
+    },
+  })
+
+  const summaryQuery = useQuery({
+    queryKey: ["purchases", "summary"],
+    queryFn: async () => {
+      const res = await getPurchaseSummary()
+      return res.data.data ?? res.data
     },
   })
 
@@ -68,7 +84,6 @@ export default function PurchasePage() {
       queryClient.invalidateQueries({ queryKey: ["products"] })
       queryClient.invalidateQueries({ queryKey: ["inventory-stats"] })
       queryClient.invalidateQueries({ queryKey: ["expiry-analytics"] })
-      setHistory([])
       toast.success("Purchase saved — stock and batches added")
     },
     onError: (err: any) => {
@@ -79,7 +94,15 @@ export default function PurchasePage() {
   const deleteMutation = useMutation({
     mutationFn: deletePurchase,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["purchases"] })
+      // Server-side paging: if this was the page's only row, step back rather
+      // than leaving the shop looking at an empty page.
+      const emptiedPage = (purchasesQuery.data ?? []).length === 1 && page > 1
+      queryClient.invalidateQueries({ queryKey: ["purchases", "summary"] })
+      if (emptiedPage) {
+        setPage((p) => p - 1)
+      } else {
+        queryClient.invalidateQueries({ queryKey: ["purchases"] })
+      }
       queryClient.invalidateQueries({ queryKey: ["products"] })
       queryClient.invalidateQueries({ queryKey: ["inventory-stats"] })
       queryClient.invalidateQueries({ queryKey: ["expiry-analytics"] })
@@ -91,11 +114,7 @@ export default function PurchasePage() {
   })
 
   const purchases = purchasesQuery.data ?? []
-  const totalBilled = purchases.reduce(
-    (sum, p) => sum + Number(p.totalAmount || 0),
-    0,
-  )
-  const totalDue = purchases.reduce((sum, p) => sum + Number(p.dueAmount || 0), 0)
+  const summary = summaryQuery.data
 
   return (
     <div className="flex flex-col gap-4 p-6">
@@ -114,19 +133,19 @@ export default function PurchasePage() {
           <div>
             <div className="text-xs text-muted-foreground">Purchases</div>
             <div className="font-display text-lg font-bold">
-              {purchases.length}
+              {summary?.count ?? 0}
             </div>
           </div>
           <div>
             <div className="text-xs text-muted-foreground">Total billed</div>
             <div className="font-display text-lg font-bold">
-              {formatNPR(totalBilled)}
+              {formatNPR(summary?.totalBilled ?? 0)}
             </div>
           </div>
           <div>
             <div className="text-xs text-muted-foreground">Outstanding</div>
             <div className="font-display text-lg font-bold text-warning">
-              {formatNPR(totalDue)}
+              {formatNPR(summary?.totalDue ?? 0)}
             </div>
           </div>
         </div>
@@ -148,7 +167,10 @@ export default function PurchasePage() {
         <CardContent>
           <Input
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value)
+              setPage(1)
+            }}
             placeholder="Filter purchase history…"
             className="mb-3 max-w-xs"
           />
@@ -168,67 +190,74 @@ export default function PurchasePage() {
               </p>
             </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Invoice</TableHead>
-                  <TableHead>Supplier</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Items</TableHead>
-                  <TableHead>Total</TableHead>
-                  <TableHead>Due</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {purchases.map((p) => (
-                  <TableRow key={p.id}>
-                    <TableCell className="font-medium">{p.invoiceNumber}</TableCell>
-                    <TableCell>{p.supplierName || "—"}</TableCell>
-                    <TableCell className="text-xs">
-                      {new Date(p.createdAt).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell>
-                      <span className="text-xs">
-                        {p.items?.length ?? 0} item
-                        {(p.items?.length ?? 0) === 1 ? "" : "s"}
-                      </span>
-                    </TableCell>
-                    <TableCell>{formatNPR(Number(p.totalAmount))}</TableCell>
-                    <TableCell>
-                      {Number(p.dueAmount) > 0 ? (
-                        <span className="text-warning">
-                          {formatNPR(Number(p.dueAmount))}
-                        </span>
-                      ) : (
-                        "—"
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={statusVariant[p.paymentStatus] ?? "outline"}>
-                        {p.paymentStatus}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        title="Reverse this purchase and return the stock"
-                        onClick={() => {
-                          const ok = window.confirm(
-                            "Reverse this purchase? The stock and batch quantities will be removed again.",
-                          )
-                          if (ok) deleteMutation.mutate(p.id)
-                        }}
-                      >
-                        <Trash2 className="h-4 w-4 text-red-500" />
-                      </Button>
-                    </TableCell>
+            <>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Invoice</TableHead>
+                    <TableHead>Supplier</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Items</TableHead>
+                    <TableHead>Total</TableHead>
+                    <TableHead>Due</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead />
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {purchases.map((p) => (
+                    <TableRow key={p.id}>
+                      <TableCell className="font-medium">{p.invoiceNumber}</TableCell>
+                      <TableCell>{p.supplierName || "—"}</TableCell>
+                      <TableCell className="text-xs">
+                        {new Date(p.createdAt).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell>
+                        <span className="text-xs">
+                          {p.items?.length ?? 0} item
+                          {(p.items?.length ?? 0) === 1 ? "" : "s"}
+                        </span>
+                      </TableCell>
+                      <TableCell>{formatNPR(Number(p.totalAmount))}</TableCell>
+                      <TableCell>
+                        {Number(p.dueAmount) > 0 ? (
+                          <span className="text-warning">
+                            {formatNPR(Number(p.dueAmount))}
+                          </span>
+                        ) : (
+                          "—"
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={statusVariant[p.paymentStatus] ?? "outline"}>
+                          {p.paymentStatus}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          title="Reverse this purchase and return the stock"
+                          onClick={() => {
+                            const ok = window.confirm(
+                              "Reverse this purchase? The stock and batch quantities will be removed again.",
+                            )
+                            if (ok) deleteMutation.mutate(p.id)
+                          }}
+                        >
+                          <Trash2 className="h-4 w-4 text-red-500" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              <PaginationBar
+                page={page}
+                totalPages={totalPages}
+                onChange={setPage}
+              />
+            </>
           )}
         </CardContent>
       </Card>

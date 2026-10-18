@@ -19,8 +19,11 @@ export type CreateSalePayload = {
 export const createSale = (data: CreateSalePayload) =>
   api.post("/sales", data);
 
-export const getCustomers = (search?: string) =>
-  api.get("/customers", { params: search ? { search } : {} });
+export const getCustomers = (params?: {
+  search?: string;
+  page?: number;
+  limit?: number;
+}) => api.get("/customers", { params });
 
 export const createCustomer = (data: {
   name: string;

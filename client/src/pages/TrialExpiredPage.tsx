@@ -1,11 +1,8 @@
 // src/pages/TrialExpiredPage.tsx
-import { api } from "@/services/api-client"
-import { ArrowRight, Database, KeyRound, ShieldCheck } from "lucide-react"
-import toast from "react-hot-toast"
+import { Database, KeyRound, ShieldCheck } from "lucide-react"
 import { Link } from "react-router-dom"
-import { IS_OFFLINE_BUILD } from "@/lib/server"
 
-const PLAN_FEATURES = [
+const INCLUDED_FEATURES = [
   "Unlimited pharmacy billing & DDA invoices",
   "Medicine, batch & expiry management",
   "Prescriptions & patient ledger",
@@ -14,16 +11,6 @@ const PLAN_FEATURES = [
 ]
 
 export default function TrialExpiredPage() {
-  const handleUpgrade = async () => {
-    try {
-      const res = await api.post("/payments/initiate")
-      console.log("Payment initiation response:", res)
-      // Redirect to Khalti payment page
-      window.location.href = res.data.data.payment_url
-    } catch (err) {
-      toast.error("Could not initiate payment. Try again.")
-    }
-  }
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-5 py-16">
       {/* Brand */}
@@ -71,35 +58,22 @@ export default function TrialExpiredPage() {
             </p>
           </div>
 
-          {/* CTA — offline .exe activates a licence key, the SaaS upgrades online.
-              There is no /upgrade route in either flavour. */}
+          {/* The lifetime licence is the only way to keep using the app. */}
           <Link
-            to={IS_OFFLINE_BUILD ? "/dashboard/license" : "/dashboard/subscription"}
+            to="/dashboard/license"
             className="bg-gradient-primary shadow-glow mt-6 flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-primary-foreground transition"
           >
-            {IS_OFFLINE_BUILD ? (
-              <>
-                <KeyRound className="h-4 w-4" /> Activate your licence
-              </>
-            ) : (
-              <>
-                Upgrade now <ArrowRight className="h-4 w-4" />
-              </>
-            )}
+            <KeyRound className="h-4 w-4" /> Activate your licence
           </Link>
-
-          {/* The old "Talk to us" link pointed at a placeholder phone number
-              (+977XXXXXXXXXX), which is not a working contact. Removed rather
-              than shipped as a dead promise. */}
         </div>
 
         {/* Features included */}
         <div className="mt-6 rounded-2xl border border-border bg-card p-6">
           <p className="mb-4 text-xs font-medium tracking-wider text-muted-foreground uppercase">
-            What you get with Pro
+            What&apos;s included
           </p>
           <ul className="space-y-2.5">
-            {PLAN_FEATURES.map((feature) => (
+            {INCLUDED_FEATURES.map((feature) => (
               <li
                 key={feature}
                 className="flex items-center gap-2.5 text-sm text-foreground"
@@ -122,12 +96,6 @@ export default function TrialExpiredPage() {
           </a>
         </p>
       </div>
-      <button
-        onClick={handleUpgrade}
-        className="bg-gradient-primary mt-6 cursor-pointer rounded-lg px-4 py-2 text-sm font-medium text-primary-foreground"
-      >
-        Upgrade now — Rs 5/month
-      </button>
     </div>
   )
 }

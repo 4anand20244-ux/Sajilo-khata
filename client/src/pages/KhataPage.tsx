@@ -1,6 +1,7 @@
 import type {
   CustomerBalance,
   KhataCustomer,
+  KhataSummary,
   KhataTransaction,
 } from "@/api/khata"
 import {
@@ -8,7 +9,9 @@ import {
   getCustomerBalance,
   getCustomerLedger,
   getKhataCustomers,
+  getKhataSummary,
 } from "@/api/khata"
+import { PaginationBar } from "@/components/shared/PaginationBar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -30,6 +33,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { useDebounce } from "@/hooks/useDebounce"
 import {
   ArrowDownCircle,
   ArrowUpCircle,
@@ -43,9 +47,14 @@ import { useEffect, useState } from "react"
 import toast from "react-hot-toast"
 
 export default function KhataPage() {
+  const limit = 10
   const [customers, setCustomers] = useState<KhataCustomer[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState("")
+  const [page, setPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [summary, setSummary] = useState<KhataSummary | null>(null)
+  const debouncedSearch = useDebounce(search, 300)
 
   // Detail sheet
   const [selectedCustomer, setSelectedCustomer] =
@@ -63,8 +72,13 @@ export default function KhataPage() {
   const loadCustomers = async () => {
     setLoading(true)
     try {
-      const res = await getKhataCustomers()
-      setCustomers(res.data?.data ?? res.data ?? [])
+      const res = await getKhataCustomers({
+        search: debouncedSearch || undefined,
+        page,
+        limit,
+      })
+      setCustomers(res.data.data ?? [])
+      setTotalPages(res.data.meta?.totalPages ?? 1)
     } catch {
       toast.error("Failed to load khata data")
     } finally {
@@ -72,12 +86,31 @@ export default function KhataPage() {
     }
   }
 
+  // Whole-shop totals for the cards — the visible list is only one page.
+  const loadSummary = async () => {
+    try {
+      const res = await getKhataSummary(debouncedSearch || undefined)
+      setSummary(res.data?.data ?? res.data)
+    } catch {
+      toast.error("Failed to load khata summary")
+    }
+  }
+
+  // Reset to the first page whenever the search term changes
+  useEffect(() => {
+    setPage(1)
+  }, [debouncedSearch])
+
   useEffect(() => {
     loadCustomers()
-  }, [])
+  }, [page, debouncedSearch])
 
-  const totalDue = customers.reduce((sum, c) => sum + c.balance, 0)
-  const totalCustomers = customers.length
+  useEffect(() => {
+    loadSummary()
+  }, [debouncedSearch])
+
+  const totalDue = summary?.totalDue ?? 0
+  const totalCustomers = summary?.customers ?? 0
 
   const openDetail = async (item: KhataCustomer) => {
     setSelectedCustomer(item)
@@ -114,7 +147,7 @@ export default function KhataPage() {
       toast.success("Payment recorded")
       setPayAmount("")
       setPayNote("")
-      // Refresh detail + main list
+      // Refresh detail + main list + summary
       const [ledgerRes, balRes] = await Promise.all([
         getCustomerLedger(selectedCustomer.customer.id),
         getCustomerBalance(selectedCustomer.customer.id),
@@ -122,6 +155,7 @@ export default function KhataPage() {
       setLedger(ledgerRes.data?.data ?? ledgerRes.data ?? [])
       setBalance(balRes.data?.data ?? balRes.data)
       loadCustomers()
+      loadSummary()
     } catch (err: any) {
       const msg = err?.response?.data?.message ?? "Failed to record payment"
       toast.error(Array.isArray(msg) ? msg[0] : msg)
@@ -129,12 +163,6 @@ export default function KhataPage() {
       setPaying(false)
     }
   }
-
-  const filtered = customers.filter(
-    (c) =>
-      c.customer.name.toLowerCase().includes(search.toLowerCase()) ||
-      (c.customer.phone && c.customer.phone.includes(search))
-  )
 
   return (
     <div className="flex flex-col gap-6 p-6">
@@ -229,7 +257,7 @@ export default function KhataPage() {
                 <Skeleton key={i} className="h-12 w-full" />
               ))}
             </div>
-          ) : filtered.length === 0 ? (
+          ) : customers.length === 0 ? (
             <div className="py-12 text-center">
               <BookOpen className="mx-auto h-12 w-12 text-muted-foreground/30" />
               <p className="mt-2 text-sm text-muted-foreground">
@@ -239,6 +267,7 @@ export default function KhataPage() {
               </p>
             </div>
           ) : (
+            <>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -249,33 +278,37 @@ export default function KhataPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filtered
-                  .sort((a, b) => b.balance - a.balance)
-                  .map((item) => (
-                    <TableRow key={item.customer.id}>
-                      <TableCell className="font-medium">
-                        {item.customer.name}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {item.customer.phone || "-"}
-                      </TableCell>
-                      <TableCell className="text-right font-semibold text-red-600">
-                        Rs {item.balance.toFixed(2)}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => openDetail(item)}
-                        >
-                          <BookOpen className="mr-1 h-4 w-4" />
-                          View Ledger
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                {customers.map((item) => (
+                  <TableRow key={item.customer.id}>
+                    <TableCell className="font-medium">
+                      {item.customer.name}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {item.customer.phone || "-"}
+                    </TableCell>
+                    <TableCell className="text-right font-semibold text-red-600">
+                      Rs {item.balance.toFixed(2)}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => openDetail(item)}
+                      >
+                        <BookOpen className="mr-1 h-4 w-4" />
+                        View Ledger
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
               </TableBody>
             </Table>
+            <PaginationBar
+              page={page}
+              totalPages={totalPages}
+              onChange={setPage}
+            />
+            </>
           )}
         </CardContent>
       </Card>

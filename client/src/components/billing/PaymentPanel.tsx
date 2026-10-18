@@ -3,6 +3,8 @@ import { Banknote, BookUser, QrCode } from "lucide-react"
 type Props = {
   method: "qr" | "cash" | "credit"
   total: number
+  loading?: boolean
+  disabled?: boolean
   onMethodChange: (method: "qr" | "cash" | "credit") => void
   onCompleteSale: () => void
 }
@@ -10,6 +12,8 @@ type Props = {
 export function PaymentPanel({
   method,
   total,
+  loading,
+  disabled,
   onMethodChange,
   onCompleteSale,
 }: Props) {
@@ -41,9 +45,10 @@ export function PaymentPanel({
       <div className="mt-4">
         <button
           onClick={onCompleteSale}
-          className="w-full rounded-xl bg-green-600 py-3 font-medium text-white transition hover:bg-green-700"
+          disabled={disabled || loading}
+          className="w-full rounded-xl bg-green-600 py-3 font-medium text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Complete Sale • Rs {total}
+          {loading ? "Processing…" : `Complete Sale • Rs ${total}`}
         </button>
       </div>
     </>

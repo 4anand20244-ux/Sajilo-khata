@@ -25,8 +25,15 @@ export type CustomerBalance = {
   balance: number
 }
 
-export const getCustomers = (search?: string) =>
-  api.get("/customers", { params: search ? { search } : {} })
+/**
+ * Paged on the server. `page`/`limit` are optional so selector callers (customer
+ * pickers) can just pass a search term.
+ */
+export const getCustomers = (params?: {
+  search?: string
+  page?: number
+  limit?: number
+}) => api.get("/customers", { params })
 
 export const getCustomer = (id: number) => api.get(`/customers/${id}`)
 

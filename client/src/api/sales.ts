@@ -1,4 +1,5 @@
 import { api } from "@/services/api-client";
+import type { ApiEnvelope } from "@/types/pagination";
 import type {
     PaginatedSales,
     Sale,
@@ -33,16 +34,16 @@ export async function getSales(
 export async function getSalesSummary(
     filters: Partial<SalesFilters>,
 ): Promise<SalesSummary> {
-    const { data } = await api.get<SalesSummary>("/sales/summary", {
-        params: buildParams(filters),
-    });
-    console.log("Sales Summary Data:", data);
+    const { data } = await api.get<ApiEnvelope<SalesSummary>>(
+        "/sales/summary",
+        { params: buildParams(filters) },
+    );
     return data.data;
 }
 
 export async function getSaleById(id: number): Promise<Sale> {
-    const { data } = await api.get<Sale>(`/sales/${id}`);
-    return data;
+    const { data } = await api.get<ApiEnvelope<Sale>>(`/sales/${id}`);
+    return data.data;
 }
 
 export async function deleteSale(id: number): Promise<void> {

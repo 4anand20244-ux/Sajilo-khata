@@ -1,10 +1,13 @@
 type Props = {
   subtotal: number
-  discount: number
+  discount?: number
+  tax?: number
   total: number
+  onDiscountChange?: (value: number) => void
+  onTaxChange?: (value: number) => void
 }
 
-export function BillingSummary({ subtotal, discount, total }: Props) {
+export function BillingSummary({ subtotal, total }: Props) {
   return (
     <div className="rounded-2xl p-4">
       <div className="flex justify-between text-sm opacity-80">

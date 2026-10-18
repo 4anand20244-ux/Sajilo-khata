@@ -74,7 +74,6 @@ export class AuditInterceptor implements NestInterceptor {
         if (url.includes('/shops')) return 'Shop';
         if (url.includes('/users')) return 'User';
         if (url.includes('/auth')) return 'Auth';
-        if (url.includes('/payments')) return 'Payment';
         return 'Other';
     }
 

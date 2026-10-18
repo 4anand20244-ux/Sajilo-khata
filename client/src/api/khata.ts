@@ -26,14 +26,28 @@ export type CustomerBalance = {
   balance: number
 }
 
-export const getKhataCustomers = () =>
-  api.get<KhataCustomer[]>("/khata")
+export type KhataSummary = {
+  totalDue: number
+  customers: number
+}
+
+export const getKhataCustomers = (params?: {
+  search?: string
+  page?: number
+  limit?: number
+}) => api.get("/khata", { params })
+
+/** Whole-shop totals for the metric cards (the ledger list is paged). */
+export const getKhataSummary = (search?: string) =>
+  api.get("/khata/summary", {
+    params: search ? { search } : {},
+  })
 
 export const getCustomerLedger = (customerId: number) =>
-  api.get<KhataTransaction[]>(`/khata/customer/${customerId}`)
+  api.get(`/khata/customer/${customerId}`)
 
 export const getCustomerBalance = (customerId: number) =>
-  api.get<CustomerBalance>(`/khata/customer/${customerId}/balance`)
+  api.get(`/khata/customer/${customerId}/balance`)
 
 export const createKhataPayment = (data: {
   customerId: number

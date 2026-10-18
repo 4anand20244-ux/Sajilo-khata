@@ -1,3 +1,5 @@
+import type { PageMeta } from "./pagination";
+
 export type PaymentMethod = "cash" | "qr" | "bank" | "credit" | "mixed";
 export type PaymentStatus = "paid" | "partial" | "due";
 
@@ -44,10 +46,7 @@ export interface Sale {
 
 export interface PaginatedSales {
   data: Sale[];
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
+  meta: PageMeta;
 }
 
 export interface SalesSummary {

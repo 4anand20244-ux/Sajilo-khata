@@ -5,7 +5,8 @@ import {
   Get,
   Param,
   ParseIntPipe,
-  Post
+  Post,
+  Query
 } from "@nestjs/common";
 
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
@@ -25,8 +26,23 @@ export class PurchasesController {
   }
 
   @Get()
-  findAll(@CurrentUser() user: any) {
-    return this.purchasesService.findAll(user.shopId);
+  findAll(
+    @CurrentUser() user: any,
+    @Query("search") search?: string,
+    @Query("page") page?: number,
+    @Query("limit") limit?: number,
+  ) {
+    return this.purchasesService.findAll(user.shopId, {
+      search,
+      page,
+      limit,
+    });
+  }
+
+  // SUMMARY — must stay above ":id"
+  @Get("summary")
+  summary(@CurrentUser() user: any) {
+    return this.purchasesService.summary(user.shopId);
   }
 
   @Get(":id")

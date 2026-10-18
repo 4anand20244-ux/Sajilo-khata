@@ -11,7 +11,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
 import { Package, Plus, Trash2 } from "lucide-react"
 import { useMemo, useState } from "react"
 
@@ -48,7 +47,6 @@ export function PurchaseForm({ products, onSubmit, saving }: Props) {
     "cash" | "bank" | "credit" | "mixed"
   >("cash")
   const [paidAmount, setPaidAmount] = useState("")
-  const [note, setNote] = useState("")
   const [lines, setLines] = useState<Line[]>([newLine()])
 
   const byId = useMemo(
@@ -83,7 +81,6 @@ export function PurchaseForm({ products, onSubmit, saving }: Props) {
       items: payload,
       paymentMethod,
       paidAmount: paidAmount === "" ? total : Number(paidAmount),
-      note: note || undefined,
     })
   }
 
@@ -142,7 +139,7 @@ export function PurchaseForm({ products, onSubmit, saving }: Props) {
           </p>
         </CardHeader>
         <CardContent className="space-y-3">
-          {lines.map((l, idx) => {
+          {lines.map((l) => {
             const p = byId.get(Number(l.productId))
             return (
               <div
@@ -190,9 +187,9 @@ export function PurchaseForm({ products, onSubmit, saving }: Props) {
                         patch(l.key, { quantity: Number(e.target.value) })
                       }
                     />
-                    {p?.packSize > 1 && (
+                    {Number(p?.packSize ?? 0) > 1 && (
                       <p className="mt-0.5 text-[10px] text-muted-foreground">
-                        = {Number(l.quantity) / Number(p.packSize)} strip
+                        = {Number(l.quantity) / Number(p?.packSize ?? 1)} strip
                       </p>
                     )}
                   </div>

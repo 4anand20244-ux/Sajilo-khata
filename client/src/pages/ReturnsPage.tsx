@@ -7,6 +7,7 @@ import {
   getReturns,
   getReturnStats,
 } from "@/api/returns"
+import { PaginationBar } from "@/components/shared/PaginationBar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -31,13 +32,17 @@ type Tab = "returns" | "controlled" | "doctors"
 
 export default function ReturnsPage() {
   const queryClient = useQueryClient()
+  const limit = 10
   const [tab, setTab] = useState<Tab>("returns")
   const [addOpen, setAddOpen] = useState(false)
+  const [page, setPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
 
   const { data: returns, isLoading } = useQuery({
-    queryKey: ["supplier-returns"],
+    queryKey: ["supplier-returns", page],
     queryFn: async () => {
-      const res = await getReturns()
+      const res = await getReturns({ page, limit })
+      setTotalPages(res.data.meta?.totalPages ?? 1)
       return res.data.data ?? res.data ?? []
     },
   })
@@ -192,6 +197,7 @@ export default function ReturnsPage() {
                   )}
                 </TableBody>
               </Table>
+              <PaginationBar page={page} totalPages={totalPages} onChange={setPage} />
             </CardContent>
           </Card>
         </>
@@ -317,7 +323,7 @@ function AddReturnDialog({
   const { data: batches } = useQuery({
     queryKey: ["batches-for-return", productId],
     queryFn: async () => {
-      const res = await getBatches({ productId: Number(productId) })
+      const res = await getBatches({ productId: Number(productId), limit: 100 })
       return res.data.data ?? res.data ?? []
     },
     enabled: !!productId,

@@ -16,6 +16,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { CustomerSheet } from "@/components/customers/CustomerSheet"
 import { CustomerDetailSheet } from "@/components/customers/CustomerDetailSheet"
+import { PaginationBar } from "@/components/shared/PaginationBar"
 import { Eye, Pencil, Plus, Search, Trash2, Users } from "lucide-react"
 import toast from "react-hot-toast"
 
@@ -25,6 +26,9 @@ export default function CustomersPage() {
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState("")
   const debouncedSearch = useDebounce(search, 400)
+  const limit = 10
+  const [page, setPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
 
   // Sheets
   const [addOpen, setAddOpen] = useState(false)
@@ -33,15 +37,17 @@ export default function CustomersPage() {
   const [detailId, setDetailId] = useState<number | null>(null)
   const [detailOpen, setDetailOpen] = useState(false)
 
-  const loadCustomers = async (searchQuery?: string) => {
+  const loadCustomers = async () => {
     setLoading(true)
     try {
-      const res = await getCustomers(searchQuery)
-      const data = res.data?.data ?? res.data ?? []
-      setCustomers(data)
-      if (!searchQuery) {
-        setTotalCount(data.length)
-      }
+      const res = await getCustomers({
+        search: debouncedSearch || undefined,
+        page,
+        limit,
+      })
+      setCustomers(res.data.data ?? [])
+      setTotalCount(res.data.meta?.total ?? 0)
+      setTotalPages(res.data.meta?.totalPages ?? 1)
     } catch {
       toast.error("Failed to load patients")
     } finally {
@@ -49,9 +55,14 @@ export default function CustomersPage() {
     }
   }
 
+  // Reset to the first page whenever the search term changes
   useEffect(() => {
-    loadCustomers(debouncedSearch || undefined)
+    if (page !== 1) setPage(1)
   }, [debouncedSearch])
+
+  useEffect(() => {
+    loadCustomers()
+  }, [debouncedSearch, page])
 
   const handleDelete = async (id: number) => {
     const ok = window.confirm("Delete this patient? This cannot be undone.")
@@ -59,7 +70,12 @@ export default function CustomersPage() {
     try {
       await deleteCustomer(id)
       toast.success("Patient deleted")
-      loadCustomers(debouncedSearch || undefined)
+      // The last row on this page is gone, so step back a page if we can
+      if (customers.length === 1 && page > 1) {
+        setPage(page - 1)
+      } else {
+        loadCustomers()
+      }
     } catch {
       toast.error("Failed to delete patient")
     }
@@ -187,6 +203,11 @@ export default function CustomersPage() {
               </TableBody>
             </Table>
           )}
+          <PaginationBar
+            page={page}
+            totalPages={totalPages}
+            onChange={setPage}
+          />
         </CardContent>
       </Card>
 
@@ -194,14 +215,14 @@ export default function CustomersPage() {
       <CustomerSheet
         open={addOpen}
         onOpenChange={setAddOpen}
-        onSaved={() => loadCustomers(debouncedSearch || undefined)}
+        onSaved={() => loadCustomers()}
       />
 
       <CustomerSheet
         open={editOpen}
         onOpenChange={setEditOpen}
         customer={editCustomer}
-        onSaved={() => loadCustomers(debouncedSearch || undefined)}
+        onSaved={() => loadCustomers()}
       />
 
       <CustomerDetailSheet

@@ -1,6 +1,7 @@
-import type { Expense } from "@/api/expenses"
+import type { Expense, ExpenseStats } from "@/api/expenses"
 import { expenseApi } from "@/api/expenses"
 import ExpenseForm from "@/components/expenses/ExpenseForm"
+import { PaginationBar } from "@/components/shared/PaginationBar"
 import { useEffect, useState } from "react"
 
 const CATEGORY_STYLES: Record<
@@ -18,31 +19,49 @@ const CATEGORY_STYLES: Record<
 }
 
 export default function ExpensesPage() {
+  const limit = 10
   const [expenses, setExpenses] = useState<Expense[]>([])
+  const [stats, setStats] = useState<ExpenseStats | null>(null)
+  const [page, setPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
   const [loading, setLoading] = useState(true)
   const [open, setOpen] = useState(false)
 
   const fetchExpenses = async () => {
     setLoading(true)
-    const data = await expenseApi.getAll()
+    const { data, meta } = await expenseApi.getAll({ page, limit })
     setExpenses(data)
+    setTotalPages(meta?.totalPages ?? 1)
     setLoading(false)
+  }
+
+  const fetchStats = async () => {
+    setStats(await expenseApi.getStats())
   }
 
   useEffect(() => {
     fetchExpenses()
+  }, [page])
+
+  useEffect(() => {
+    fetchStats()
   }, [])
 
   const deleteExpense = async (id: number) => {
     if (!confirm("Delete this expense?")) return
     await expenseApi.remove(id)
-    fetchExpenses()
+    // If the last row on this page is gone, step back a page (the page effect
+    // refetches); otherwise refetch the current page in place.
+    if (expenses.length === 1 && page > 1) {
+      setPage(page - 1)
+    } else {
+      fetchExpenses()
+    }
+    fetchStats()
   }
 
-  const total = expenses.reduce((sum, e) => sum + Number(e.amount), 0)
-  const largest = expenses.length
-    ? Math.max(...expenses.map((e) => Number(e.amount)))
-    : 0
+  const total = Number(stats?.total ?? 0)
+  const largest = Number(stats?.largest ?? 0)
 
   return (
     <div className="min-h-screen bg-background p-6">
@@ -73,7 +92,7 @@ export default function ExpensesPage() {
           icon="📋"
           iconBg="bg-purple-50"
           label="Transactions"
-          value={expenses.length}
+          value={stats?.count ?? 0}
           sub="Recorded entries"
         />
         <MetricCard
@@ -109,7 +128,8 @@ export default function ExpensesPage() {
             <tbody>
               {expenses.map((e) => {
                 const style =
-                  CATEGORY_STYLES[e.category] ?? CATEGORY_STYLES["Other"]
+                  CATEGORY_STYLES[e.category ?? "Other"] ??
+                  CATEGORY_STYLES["Other"]
                 return (
                   <tr key={e.id} className="border-t hover:bg-muted/50">
                     <td className="px-4 py-3 font-medium">{e.title}</td>
@@ -140,6 +160,8 @@ export default function ExpensesPage() {
             </tbody>
           </table>
         )}
+
+        <PaginationBar page={page} totalPages={totalPages} onChange={setPage} />
       </div>
 
       {/* Modal */}
@@ -150,6 +172,7 @@ export default function ExpensesPage() {
               onClose={() => {
                 setOpen(false)
                 fetchExpenses()
+                fetchStats()
               }}
             />
           </div>

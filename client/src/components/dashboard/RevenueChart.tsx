@@ -58,7 +58,7 @@ export default function RevenueChart() {
                 <Tooltip
                   contentStyle={{ borderRadius: 12, border: "1px solid var(--color-border)", background: "var(--color-card)" }}
                   labelFormatter={(v) => new Date(v).toLocaleDateString()}
-                  formatter={(v: number) => [`Rs ${v.toLocaleString()}`, "Revenue"]}
+                  formatter={(v) => [`Rs ${Number(v).toLocaleString()}`, "Revenue"]}
                 />
                 <Area dataKey="amount" stroke="var(--color-primary)" strokeWidth={2.5} fill="url(#revenueGradient)" />
               </AreaChart>

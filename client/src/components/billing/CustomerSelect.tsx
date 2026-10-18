@@ -41,7 +41,9 @@ export function CustomerSelect({ open, onOpenChange, selected, onSelect }: Props
     if (!open) return
 
     setLoading(true)
-    getCustomers(debouncedSearch || undefined)
+    // The list endpoint is paged now; the picker only needs the top matches
+    // because the search itself runs in the database.
+    getCustomers({ search: debouncedSearch || undefined, limit: 20 })
       .then((res) => setCustomers(res.data?.data ?? res.data ?? []))
       .catch(() => toast.error("Failed to load patients"))
       .finally(() => setLoading(false))

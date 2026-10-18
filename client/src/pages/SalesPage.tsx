@@ -103,7 +103,7 @@ export default function SalesPage() {
     limit: 20,
   }
 
-  const { data: salesData, isLoading, isFetching } = useSales(filters)
+  const { data: salesData, isLoading } = useSales(filters)
   const { data: summary } = useSalesSummary(filters)
   const deleteMutation = useDeleteSale()
   const handleRangeChange = (value: DateRangeFilter) => {

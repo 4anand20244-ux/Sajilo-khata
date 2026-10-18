@@ -7,6 +7,7 @@ import { Shop } from '../shops/entities';
 import { StockMovement } from '../stock-movements/entities';
 import { CreateSupplierReturnDto } from './dto';
 import { SupplierReturn } from './entities';
+import { paginateQuery, resolvePage } from '../common/pagination';
 
 @Injectable()
 export class SupplierReturnsService {
@@ -84,12 +85,20 @@ export class SupplierReturnsService {
     });
   }
 
-  findAll(shopId: number) {
-    return this.returnRepo.find({
-      where: { shop: { id: shopId } },
-      relations: { product: true, batch: true },
-      order: { createdAt: 'DESC' },
-    });
+  findAll(
+    shopId: number,
+    opts: { page?: unknown; limit?: unknown } = {},
+  ) {
+    const resolved = resolvePage(opts.page, opts.limit);
+
+    const qb = this.returnRepo
+      .createQueryBuilder('ret')
+      .leftJoinAndSelect('ret.product', 'product')
+      .leftJoinAndSelect('ret.batch', 'batch')
+      .where('ret.shop_id = :shopId', { shopId })
+      .orderBy('ret.createdAt', 'DESC');
+
+    return paginateQuery(qb, resolved);
   }
 
   async stats(shopId: number) {

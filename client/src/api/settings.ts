@@ -11,8 +11,6 @@ export interface UserProfile {
     name: string
     address: string
     phone: string
-    plan: "trial" | "pro"
-    expiresAt: string | null
     createdAt: string
     ddaRegNo?: string | null
     pharmacistName?: string | null

@@ -1,6 +1,6 @@
 import { AppShell } from "@/components/billing/app-shell"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 
 import { Search, User, X } from "lucide-react"
@@ -267,7 +267,10 @@ export default function BillingPage() {
 
           {/* Cart items */}
           <Card>
-            <CardHeader title="Cart" subtitle={`${cart.length} items`} />
+            <CardHeader>
+              <CardTitle>Cart</CardTitle>
+              <CardDescription>{cart.length} items</CardDescription>
+            </CardHeader>
 
             <CardContent className="space-y-2">
               {cart.length === 0 && (
@@ -304,7 +307,9 @@ export default function BillingPage() {
 
           {/* Payment */}
           <Card>
-            <CardHeader title="Payment Method" />
+            <CardHeader>
+              <CardTitle>Payment Method</CardTitle>
+            </CardHeader>
 
             <CardContent>
               <PaymentPanel

@@ -12,6 +12,7 @@ import { Shop } from "../shops/entities";
 import { Purchase, PurchaseItem, PurchaseStatus } from "./entities";
 import { StockMovement } from "../stock-movements/entities";
 import { CreatePurchaseDto } from "./dto";
+import { paginateQuery, resolvePage } from "../common/pagination";
 
 @Injectable()
 export class PurchasesService {
@@ -197,16 +198,52 @@ async create(dto: CreatePurchaseDto, shopId: number, userId: number) {
   }
 
   // =========================
-  // GET ALL
+  // GET ALL (paginated)
   // =========================
-  async findAll(shopId: number) {
-    return this.purchaseRepo.find({
-      where: { shop: { id: shopId } },
-      relations: {
-        items: { product: true },
-      },
-      order: { createdAt: "DESC" },
-    });
+  async findAll(
+    shopId: number,
+    opts: { search?: string; page?: unknown; limit?: unknown } = {},
+  ) {
+    const resolved = resolvePage(opts.page, opts.limit);
+
+    const qb = this.purchaseRepo
+      .createQueryBuilder("purchase")
+      .leftJoinAndSelect("purchase.items", "items")
+      .leftJoinAndSelect("items.product", "product")
+      .where("purchase.shop_id = :shopId", { shopId });
+
+    if (opts.search) {
+      qb.andWhere(
+        `(
+          LOWER(COALESCE(purchase.supplier_name, '')) LIKE LOWER(:q)
+          OR LOWER(purchase.invoice_number) LIKE LOWER(:q)
+        )`,
+        { q: `%${opts.search}%` },
+      );
+    }
+
+    qb.orderBy("purchase.createdAt", "DESC");
+
+    return paginateQuery(qb, resolved);
+  }
+
+  // =========================
+  // SUMMARY (metric cards)
+  // =========================
+  async summary(shopId: number) {
+    const raw = await this.purchaseRepo
+      .createQueryBuilder("purchase")
+      .select("COUNT(purchase.id)", "count")
+      .addSelect("COALESCE(SUM(purchase.total_amount), 0)", "totalBilled")
+      .addSelect("COALESCE(SUM(purchase.due_amount), 0)", "totalDue")
+      .where("purchase.shop_id = :shopId", { shopId })
+      .getRawOne();
+
+    return {
+      count: Number(raw?.count ?? 0),
+      totalBilled: Number(raw?.totalBilled ?? 0),
+      totalDue: Number(raw?.totalDue ?? 0),
+    };
   }
 
   // =========================

@@ -70,8 +70,8 @@ export default function WeeklySales() {
                     border: "1px solid var(--color-border)",
                     background: "var(--color-card)",
                   }}
-                  formatter={(v: number) => [
-                    `Rs ${v.toLocaleString()}`,
+                  formatter={(v) => [
+                    `Rs ${Number(v).toLocaleString()}`,
                     "Sales",
                   ]}
                 />

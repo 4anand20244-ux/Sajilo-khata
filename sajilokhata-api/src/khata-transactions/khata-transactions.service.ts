@@ -15,6 +15,13 @@ import { Shop } from "../shops/entities";
 
 import { CreatePaymentDto } from "./dto";
 import { AuditLogService } from "../audit-log/audit-log.service";
+import { buildPage, resolvePage } from "../common/pagination";
+
+/**
+ * Credit minus payments, aggregated per patient, as portable SQL (works on both
+ * Postgres and the SQLite build).
+ */
+const KHATA_BALANCE_SQL = `COALESCE(SUM(CASE WHEN tx.type = 'credit' THEN tx.amount ELSE 0 END), 0) - COALESCE(SUM(CASE WHEN tx.type = 'payment' THEN tx.amount ELSE 0 END), 0)`;
 
 @Injectable()
 export class KhataTransactionsService {
@@ -200,39 +207,90 @@ export class KhataTransactionsService {
     }
 
     // =====================================
-    // ALL KHATA CUSTOMERS
+    // ALL KHATA CUSTOMERS (paginated)
     // =====================================
-    async findAll(shopId: number) {
-        const customers =
-            await this.customerRepo.find({
-                where: {
-                    shop: {
-                        id: shopId,
-                    },
-                },
-            });
+    /**
+     * One row per patient who owes money, with their live balance.
+     *
+     * Aggregated in SQL: the previous version loaded every patient and then ran
+     * a separate balance query per row (N+1), which made the whole table load
+     * just to show ten rows. The HAVING clause keeps only positive balances, so
+     * fully-paid patients do not appear (and do not inflate `total`).
+     */
+    private dueCustomersQb(shopId: number, search?: string) {
+        const qb = this.customerRepo
+            .createQueryBuilder("customer")
+            .innerJoin("customer.khataTransactions", "tx")
+            .where("customer.shop_id = :shopId", { shopId })
+            .andWhere("tx.shop_id = :shopId", { shopId });
 
-        const result: {
-            customer: Customer;
-            balance: number;
-        }[] = [];
-
-        for (const customer of customers) {
-            const balance =
-                await this.getCustomerBalance(
-                    customer.id,
-                    shopId,
-                );
-
-            if (balance.balance > 0) {
-                result.push({
-                    customer,
-                    balance:
-                        balance.balance,
-                });
-            }
+        if (search) {
+            qb.andWhere(
+                "(LOWER(customer.name) LIKE LOWER(:q) OR customer.phone LIKE :q)",
+                { q: `%${search}%` },
+            );
         }
 
-        return result;
+        return qb
+            .groupBy("customer.id")
+            .having(`${KHATA_BALANCE_SQL} > 0`);
+    }
+
+    /** Every due patient's balance, one number per row — cheap enough to total. */
+    private dueBalances(shopId: number, search?: string) {
+        return this.dueCustomersQb(shopId, search)
+            .select(KHATA_BALANCE_SQL, "balance")
+            .getRawMany<{ balance: string | number }>();
+    }
+
+    async findAll(
+        shopId: number,
+        opts: { search?: string; page?: unknown; limit?: unknown } = {},
+    ) {
+        const resolved = resolvePage(opts.page, opts.limit);
+
+        const rows = await this.dueCustomersQb(shopId, opts.search)
+            .select("customer.id", "id")
+            .addSelect("customer.name", "name")
+            .addSelect("customer.phone", "phone")
+            .addSelect("customer.address", "address")
+            .addSelect("customer.created_at", "createdAt")
+            .addSelect(KHATA_BALANCE_SQL, "balance")
+            .orderBy("balance", "DESC")
+            .offset(resolved.skip)
+            .limit(resolved.limit)
+            .getRawMany<{
+                id: number;
+                name: string;
+                phone: string | null;
+                address: string | null;
+                createdAt: string;
+                balance: string | number;
+            }>();
+
+        const total = (await this.dueBalances(shopId, opts.search)).length;
+
+        const data = rows.map((r) => ({
+            customer: {
+                id: Number(r.id),
+                name: r.name,
+                phone: r.phone ?? undefined,
+                address: r.address ?? undefined,
+                createdAt: r.createdAt,
+            },
+            balance: Number(r.balance),
+        }));
+
+        return buildPage(data, total, resolved);
+    }
+
+    /** Cards on the Khata page: what is owed in total, across every patient. */
+    async summary(shopId: number, search?: string) {
+        const rows = await this.dueBalances(shopId, search);
+
+        return {
+            totalDue: rows.reduce((sum, r) => sum + Number(r.balance), 0),
+            customers: rows.length,
+        };
     }
 }

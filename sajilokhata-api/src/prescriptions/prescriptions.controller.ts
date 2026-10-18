@@ -23,10 +23,14 @@ export class PrescriptionsController {
     @CurrentUser() user: any,
     @Query('customerId') customerId?: string,
     @Query('status') status?: string,
+    @Query('page') page?: number,
+    @Query('limit') limit?: number,
   ) {
     return this.service.findAll(user.shopId, {
       customerId: customerId ? Number(customerId) : undefined,
       status,
+      page,
+      limit,
     });
   }
 

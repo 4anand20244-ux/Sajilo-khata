@@ -10,6 +10,8 @@ import { Repository } from "typeorm";
 
 import { Customer } from "./entities/customer.entity";
 
+import { paginateQuery, resolvePage } from "../common/pagination";
+
 import {
     CreateCustomerDto,
     UpdateCustomerDto,
@@ -39,8 +41,15 @@ export class CustomersService {
         return this.customerRepo.save(customer);
     }
 
-    // GET ALL CUSTOMERS
-    async findAll(shopId: number, search?: string) {
+    // GET ALL CUSTOMERS (paginated; search runs in the DB)
+    async findAll(
+        shopId: number,
+        search?: string,
+        page?: unknown,
+        limit?: unknown,
+    ) {
+        const resolved = resolvePage(page, limit);
+
         const qb = this.customerRepo
             .createQueryBuilder("customer")
             .where("customer.shop_id = :shopId", { shopId });
@@ -56,9 +65,9 @@ export class CustomersService {
             );
         }
 
-        qb.orderBy("customer.created_at", "DESC");
+        qb.orderBy("customer.createdAt", "DESC");
 
-        return qb.getMany();
+        return paginateQuery(qb, resolved);
     }
 
     // GET SINGLE CUSTOMER

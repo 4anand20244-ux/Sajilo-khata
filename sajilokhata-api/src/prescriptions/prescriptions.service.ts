@@ -6,6 +6,7 @@ import { ImageKitService } from '../imagekit/imagekit.service';
 import { Shop } from '../shops/entities';
 import { CreatePrescriptionDto } from './dto';
 import { Prescription } from './entities';
+import { paginateQuery, resolvePage } from '../common/pagination';
 
 @Injectable()
 export class PrescriptionsService {
@@ -40,20 +41,46 @@ export class PrescriptionsService {
     return this.rxRepo.save(rx);
   }
 
-  findAll(shopId: number, opts: { customerId?: number; status?: string } = {}) {
+  findAll(
+    shopId: number,
+    opts: {
+      customerId?: number;
+      status?: string;
+      page?: unknown;
+      limit?: unknown;
+    } = {},
+  ) {
+    const resolved = resolvePage(opts.page, opts.limit);
+
     const qb = this.rxRepo
       .createQueryBuilder('rx')
       .leftJoinAndSelect('rx.customer', 'customer')
       .where('rx.shop_id = :shopId', { shopId })
-      .orderBy('rx.created_at', 'DESC');
+      .orderBy('rx.createdAt', 'DESC');
     if (opts.customerId) qb.andWhere('rx.customer_id = :customerId', { customerId: opts.customerId });
     if (opts.status) qb.andWhere('rx.status = :status', { status: opts.status });
-    return qb.getMany();
+
+    return paginateQuery(qb, resolved);
   }
 
-  /** Active, non-expired prescriptions — valid choices at POS. */
+  /**
+   * Active, non-expired prescriptions — valid choices at POS.
+   *
+   * Deliberately NOT paginated: it feeds the prescription picker in billing,
+   * where the result is already bounded by one patient. `findAll` (the list
+   * page) is the paginated one.
+   */
   async findValid(shopId: number, customerId?: number) {
-    const all = await this.findAll(shopId, { customerId, status: 'active' });
+    const qb = this.rxRepo
+      .createQueryBuilder('rx')
+      .leftJoinAndSelect('rx.customer', 'customer')
+      .where('rx.shop_id = :shopId', { shopId })
+      .andWhere('rx.status = :status', { status: 'active' })
+      .orderBy('rx.created_at', 'DESC');
+
+    if (customerId) qb.andWhere('rx.customer_id = :customerId', { customerId });
+
+    const all = await qb.getMany();
     const today = new Date().toISOString().split('T')[0];
     return all.filter((rx) => !rx.validTill || rx.validTill >= today);
   }

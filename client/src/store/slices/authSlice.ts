@@ -21,8 +21,7 @@ const initialState: AuthState = {
     isAuthenticated: false,
 }
 
-// Every login on this edition is the shop owner. Operator accounts carry
-// 'admin'; nothing else signs in here.
+// Every login on this edition is the shop owner.
 function getRoleFromToken(token: string): string {
     const payload = decodeJwtPayload(token)
     return payload?.role ?? 'owner'

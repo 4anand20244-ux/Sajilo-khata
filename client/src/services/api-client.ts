@@ -27,16 +27,7 @@ api.interceptors.response.use(
             window.location.href = "/login"
         }
 
-        // ✅ add this
-        if (
-            err.response?.status === 403 &&
-            err.response?.data?.message === "SUBSCRIPTION_EXPIRED"
-        ) {
-            // store.dispatch(logout())
-            window.location.href = "/trial-expired"
-        }
-
-        // Offline .exe: lifetime license required (trial over, not activated)
+        // Lifetime licence required (trial over, not activated)
         if (
             err.response?.status === 403 &&
             err.response?.data?.message === "LICENSE_REQUIRED"

@@ -28,7 +28,6 @@ const TITLES: Record<string, string> = {
   
   "/dashboard/settings": "Settings",
   "/dashboard/license": "Licence",
-  "/dashboard/subscription": "Subscription",
 }
 
 export default function DashboardLayout() {

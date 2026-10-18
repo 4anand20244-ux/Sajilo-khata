@@ -213,8 +213,6 @@ async function seed() {
         name: DEMO_SHOP.name,
         address: DEMO_SHOP.address,
         phone: DEMO_SHOP.phone,
-        plan: 'pro',
-        expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
     });
     await shopRepo.save(shop);
 

@@ -1,4 +1,5 @@
 import { api } from "@/services/api-client";
+import type { ApiEnvelope } from "@/types/pagination";
 
 export type Product = {
   id: number;
@@ -95,7 +96,7 @@ export const getProducts = (params?: {
 };
 
 export const getInventoryStats = () =>
-  api.get<InventoryStats>("/products/stats");
+  api.get<ApiEnvelope<InventoryStats>>("/products/stats");
 
 export const createProduct = async (data: any, imageFile?: File) => {
   const formData = new FormData();
@@ -196,5 +197,7 @@ export type StockMovement = {
 export const getStockMovements = (params?: {
   type?: "in" | "out" | "adjust"
   productId?: number
+  search?: string
+  page?: number
   limit?: number
 }) => api.get("/stock-movements", { params });

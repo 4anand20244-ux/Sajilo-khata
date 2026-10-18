@@ -52,18 +52,6 @@ export class Shop {
     @OneToMany(() => Product, (product) => product.shop)
     products: Product[];
 
-    @Column({
-        type: 'varchar',
-        default: 'trial',
-    })
-    plan: 'trial' | 'pro';
-
-    @Column({
-        type: 'datetime',
-        nullable: true,
-    })
-    expiresAt: Date;
-
     @OneToMany(() => Customer, (customer) => customer.shop)
     customers: Customer[];
 

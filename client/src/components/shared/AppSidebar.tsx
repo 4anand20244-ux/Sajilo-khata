@@ -14,7 +14,6 @@ import {
   BarChart3,
   BookOpen,
   CalendarClock,
-  Crown,
   DollarSign,
   FileText,
   KeyRound,
@@ -26,12 +25,10 @@ import {
   RotateCcw,
   Settings,
   ShoppingCart,
-  Sparkles,
-  
+
   Users,
 } from "lucide-react"
 import { PharmacyMark } from "./PharmacyMark"
-import { IS_OFFLINE_BUILD } from "@/lib/server"
 import { Link, useLocation } from "react-router-dom"
 import { getRoleFromToken } from "@/utils/auth"
 const items = [
@@ -122,18 +119,10 @@ const items = [
     group: "Manage",
   },
   {
-    title: "Subscription",
-    icon: Crown,
-    url: "/dashboard/subscription",
-    group: "Manage",
-    onlineOnly: true,
-  },
-  {
     title: "License",
     icon: KeyRound,
     url: "/dashboard/license",
     group: "Manage",
-    offlineOnly: true,
   },
 ]
 
@@ -151,22 +140,6 @@ export function AppSidebar() {
       .toUpperCase()
   }
 
-  const plan = shop?.plan || "free"
-
-  const getPlanIcon = (plan?: string) => {
-    switch (plan) {
-      case "trial":
-        return <Sparkles className="h-3 w-3 text-yellow-500" />
-
-      case "pro":
-      case "paid":
-      case "premium":
-        return <Crown className="h-3 w-3 text-yellow-500" />
-
-      default:
-        return <Sparkles className="h-3 w-3 text-muted-foreground" />
-    }
-  }
   return (
     <Sidebar collapsible="icon">
       {/* HEADER */}
@@ -201,13 +174,6 @@ export function AppSidebar() {
                   <div className="text-md truncate font-semibold">
                     {shop.name}
                   </div>
-
-                  <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                    <span className="flex gap-1 capitalize">
-                      {getPlanIcon(shop?.plan)}
-                      {shop?.plan || "free"} plan
-                    </span>
-                  </div>
                 </div>
               </button>
             </div>
@@ -218,9 +184,7 @@ export function AppSidebar() {
             const groupItems = items.filter(
               (item: any) =>
                 item.group === group &&
-                (!item.ownerOnly || isOwner) &&
-                !(IS_OFFLINE_BUILD && item.onlineOnly) &&
-                !(!IS_OFFLINE_BUILD && item.offlineOnly)
+                (!item.ownerOnly || isOwner)
             )
             if (groupItems.length === 0) return null
             return (

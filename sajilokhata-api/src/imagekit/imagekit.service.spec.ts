@@ -1,15 +1,15 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ImagekitService } from './imagekit.service';
+import { ImageKitService } from './imagekit.service';
 
 describe('ImagekitService', () => {
-  let service: ImagekitService;
+  let service: ImageKitService;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      providers: [ImagekitService],
+      providers: [ImageKitService],
     }).compile();
 
-    service = module.get<ImagekitService>(ImagekitService);
+    service = module.get<ImageKitService>(ImageKitService);
   });
 
   it('should be defined', () => {

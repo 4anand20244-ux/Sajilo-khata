@@ -42,7 +42,7 @@ export class CustomersController {
     );
   }
 
-  // GET ALL CUSTOMERS
+  // GET ALL CUSTOMERS (paginated)
   @Get()
   // @UseGuards(JwtAuthGuard)
   findAll(
@@ -51,10 +51,18 @@ export class CustomersController {
 
     @Query("search")
     search?: string,
+
+    @Query("page")
+    page?: number,
+
+    @Query("limit")
+    limit?: number,
   ) {
     return this.customersService.findAll(
       user.shopId,
       search,
+      page,
+      limit,
     );
   }
 

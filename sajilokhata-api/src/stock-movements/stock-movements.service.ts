@@ -7,6 +7,7 @@ import { StockMovement } from "./entities";
 import { CreateStockAdjustmentDto, GetStockMovementsDto } from "./dto";
 import { MedicineBatch } from "../medicine-batches/entities";
 import { Product } from "../products/entities";
+import { paginateQuery, resolvePage } from "../common/pagination";
 
 @Injectable()
 export class StockMovementsService {
@@ -17,9 +18,11 @@ export class StockMovementsService {
   ) { }
 
   // =========================
-  // GET REPORT
+  // GET REPORT (paginated)
   // =========================
   async findAll(shopId: number, query: GetStockMovementsDto) {
+    const resolved = resolvePage(query.page, query.limit);
+
     const qb = this.stockRepo
       .createQueryBuilder("sm")
       .leftJoinAndSelect("sm.product", "product")
@@ -36,11 +39,20 @@ export class StockMovementsService {
       });
     }
 
-    if (query.limit) {
-      qb.take(query.limit);
+    if (query.search) {
+      qb.andWhere(
+        `(
+          LOWER(COALESCE(product.name, '')) LIKE LOWER(:q)
+          OR LOWER(COALESCE(sm.reason, '')) LIKE LOWER(:q)
+          OR LOWER(COALESCE(sm.note, '')) LIKE LOWER(:q)
+        )`,
+        { q: `%${query.search}%` },
+      );
     }
 
-    return qb.orderBy("sm.createdAt", "DESC").getMany();
+    qb.orderBy("sm.createdAt", "DESC");
+
+    return paginateQuery(qb, resolved);
   }
 
   // =========================

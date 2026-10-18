@@ -227,7 +227,7 @@ export default function AnalyticsPage() {
                       border: "1px solid var(--color-border)",
                       background: "var(--color-card)",
                     }}
-                    formatter={(v: number) => [fmt(v), "Sales"]}
+                    formatter={(v) => [fmt(Number(v)), "Sales"]}
                     labelFormatter={(l) => new Date(l).toLocaleDateString()}
                   />
                   <Area
@@ -326,7 +326,7 @@ export default function AnalyticsPage() {
                           <Cell key={i} fill={entry.fill} />
                         ))}
                       </Pie>
-                      <Tooltip formatter={(v: number) => fmt(v)} />
+                      <Tooltip formatter={(v) => fmt(Number(v))} />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
@@ -449,7 +449,7 @@ export default function AnalyticsPage() {
                         border: "1px solid var(--color-border)",
                         background: "var(--color-card)",
                       }}
-                      formatter={(v: number) => [fmt(v)]}
+                      formatter={(v) => [fmt(Number(v))]}
                     />
                     <Bar dataKey="value" radius={[6, 6, 0, 0]}>
                       {[

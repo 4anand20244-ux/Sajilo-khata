@@ -61,15 +61,11 @@ export class AuthService {
                     );
                 }
             }
-            // 1. Create Shop (offline installs are lifetime, not trial)
+            // 1. Create Shop
             const shop = shopRepo.create({
                 name: dto.shopName,
                 address: dto.shopAddress,
                 phone: dto.shopPhone,
-                plan: OFFLINE ? 'pro' : 'trial',
-                expiresAt: OFFLINE
-                    ? new Date(Date.now() + 100 * 365 * 24 * 60 * 60 * 1000)
-                    : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
             });
 
             const savedShop = await shopRepo.save(shop);
@@ -95,8 +91,6 @@ export class AuthService {
                 shop: {
                     id: savedShop.id,
                     name: savedShop.name,
-                    plan: savedShop.plan,
-                    expiresAt: savedShop.expiresAt,
                 },
             };
         });
@@ -145,8 +139,6 @@ export class AuthService {
             shop: {
                 id: user.shop.id,
                 name: user.shop.name,
-                plan: user.shop.plan,
-                expiresAt: user.shop.expiresAt,
             },
         }
     }

@@ -78,10 +78,10 @@ export class AuditLogService {
             qb.andWhere(
                 new Brackets((sub) => {
                     sub
-                        .where('log.description ILIKE :search', {
+                        .where('LOWER(log.description) LIKE LOWER(:search)', {
                             search: `%${query.search}%`,
                         })
-                        .orWhere('log.user_name ILIKE :search', {
+                        .orWhere('LOWER(log.user_name) LIKE LOWER(:search)', {
                             search: `%${query.search}%`,
                         });
                 }),

@@ -14,10 +14,12 @@ export type Prescription = {
 export const getPrescriptions = (params?: {
   customerId?: number;
   status?: string;
-}) => api.get<Prescription[]>("/prescriptions", { params });
+  page?: number;
+  limit?: number;
+}) => api.get("/prescriptions", { params });
 
 export const getValidPrescriptions = (customerId?: number) =>
-  api.get<Prescription[]>("/prescriptions/valid", {
+  api.get("/prescriptions/valid", {
     params: customerId ? { customerId } : {},
   });
 

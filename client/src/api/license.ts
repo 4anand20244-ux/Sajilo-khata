@@ -1,4 +1,5 @@
 import { api } from "@/services/api-client";
+import type { ApiEnvelope } from "@/types/pagination";
 
 export type LicenseStatus = {
   mode: string;
@@ -9,13 +10,13 @@ export type LicenseStatus = {
 };
 
 export const getLicenseStatus = () =>
-  api.get<LicenseStatus>("/license/status");
+  api.get<ApiEnvelope<LicenseStatus>>("/license/status");
 
 export const getMachineId = () =>
-  api.get<{ machineId: string }>("/license/machine");
+  api.get<ApiEnvelope<{ machineId: string }>>("/license/machine");
 
 export const activateLicense = (key: string) =>
-  api.post("/license/activate", { key });
+  api.post<ApiEnvelope<{ message?: string }>>("/license/activate", { key });
 
 export const downloadBackup = () =>
   api.get("/backup/download", { responseType: "blob" });

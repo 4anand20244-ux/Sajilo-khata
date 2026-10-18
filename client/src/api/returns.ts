@@ -20,9 +20,10 @@ export type ReturnStats = {
   byReason: Record<string, { qty: number; value: number }>;
 };
 
-export const getReturns = () => api.get<SupplierReturn[]>("/supplier-returns");
+export const getReturns = (params?: { page?: number; limit?: number }) =>
+  api.get("/supplier-returns", { params });
 
-export const getReturnStats = () => api.get<ReturnStats>("/supplier-returns/stats");
+export const getReturnStats = () => api.get("/supplier-returns/stats");
 
 export const createReturn = (data: {
   productId: number;

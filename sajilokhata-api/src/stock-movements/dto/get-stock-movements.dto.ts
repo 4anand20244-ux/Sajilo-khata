@@ -1,4 +1,4 @@
-import { IsEnum, IsNumber, IsOptional } from "class-validator";
+import { IsEnum, IsNumber, IsOptional, IsString } from "class-validator";
 import { Type } from "class-transformer";
 
 export enum StockMovementType {
@@ -18,9 +18,20 @@ export class GetStockMovementsDto {
   @IsNumber()
   productId?: number;
 
-  /** The ledger screen asks for the most recent movements. */
+  /** The ledger screen pages through the movements server-side. */
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
   limit?: number;
+
+  /** 1-based page number. */
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  page?: number;
+
+  /** Free-text filter on medicine name, reason or note. */
+  @IsOptional()
+  @IsString()
+  search?: string;
 }

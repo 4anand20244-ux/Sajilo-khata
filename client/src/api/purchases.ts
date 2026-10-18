@@ -35,7 +35,20 @@ export type PurchaseLineInput = {
   freeQty?: number
 }
 
-export const getPurchases = () => api.get<Purchase[]>("/purchases")
+export type PurchaseSummary = {
+  count: number
+  totalBilled: number
+  totalDue: number
+}
+
+export const getPurchases = (params?: {
+  search?: string
+  page?: number
+  limit?: number
+}) => api.get("/purchases", { params })
+
+/** Whole-shop totals for the metric cards (the list itself is paged). */
+export const getPurchaseSummary = () => api.get("/purchases/summary")
 
 export const getPurchase = (id: number) => api.get<Purchase>(`/purchases/${id}`)
 

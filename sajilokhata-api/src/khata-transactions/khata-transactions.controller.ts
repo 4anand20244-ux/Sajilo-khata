@@ -4,7 +4,8 @@ import {
   Get,
   Param,
   ParseIntPipe,
-  Post
+  Post,
+  Query
 } from "@nestjs/common";
 
 
@@ -73,15 +74,39 @@ export class KhataTransactionsController {
   }
 
   // =====================================
-  // ALL DUE CUSTOMERS
+  // ALL DUE CUSTOMERS (paginated)
   // =====================================
   @Get()
   findAll(
     @CurrentUser()
     user: any,
+
+    @Query("search")
+    search?: string,
+
+    @Query("page")
+    page?: number,
+
+    @Query("limit")
+    limit?: number,
   ) {
     return this.khataService.findAll(
       user.shopId,
+      { search, page, limit },
     );
+  }
+
+  // =====================================
+  // SUMMARY (metric cards)
+  // =====================================
+  @Get("summary")
+  summary(
+    @CurrentUser()
+    user: any,
+
+    @Query("search")
+    search?: string,
+  ) {
+    return this.khataService.summary(user.shopId, search);
   }
 }

@@ -11,6 +11,8 @@ import { Shop } from "../shops/entities/shop.entity";
 import { User } from "../users/entities/user.entity";
 import { Expense } from "./entities";
 
+import { paginateQuery, resolvePage } from "../common/pagination";
+
 import { CreateExpenseDto } from "./dto";
 
 @Injectable()
@@ -58,21 +60,44 @@ export class ExpensesService {
     }
 
     // =====================================
-    // GET ALL EXPENSES
+    // GET ALL EXPENSES (paginated)
     // =====================================
-    async findAll(shopId: number) {
-        return this.expenseRepo.find({
-            where: {
-                shop: {
-                    id: shopId,
-                },
-            },
+    async findAll(
+        shopId: number,
+        page?: unknown,
+        limit?: unknown,
+    ) {
+        const resolved = resolvePage(page, limit);
 
-           
-            order: {
-                createdAt: "DESC",
-            },
-        });
+        const qb = this.expenseRepo
+            .createQueryBuilder("expense")
+            .where("expense.shop_id = :shopId", { shopId })
+            .orderBy("expense.createdAt", "DESC");
+
+        return paginateQuery(qb, resolved);
+    }
+
+    // =====================================
+    // SUMMARY (metric cards)
+    // =====================================
+    /**
+     * Totals across the whole shop. The page only receives one page of rows, so
+     * these cards can no longer be summed on the client.
+     */
+    async stats(shopId: number) {
+        const raw = await this.expenseRepo
+            .createQueryBuilder("expense")
+            .select("COUNT(expense.id)", "count")
+            .addSelect("COALESCE(SUM(expense.amount), 0)", "total")
+            .addSelect("COALESCE(MAX(expense.amount), 0)", "largest")
+            .where("expense.shop_id = :shopId", { shopId })
+            .getRawOne();
+
+        return {
+            count: Number(raw?.count ?? 0),
+            total: Number(raw?.total ?? 0),
+            largest: Number(raw?.largest ?? 0),
+        };
     }
 
     // =====================================

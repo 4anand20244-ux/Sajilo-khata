@@ -5,7 +5,8 @@ import {
   Get,
   Param,
   ParseIntPipe,
-  Post
+  Post,
+  Query
 } from "@nestjs/common";
 
 
@@ -40,16 +41,35 @@ export class ExpensesController {
   }
 
   // =====================================
-  // GET ALL
+  // GET ALL (paginated)
   // =====================================
   @Get()
   findAll(
     @CurrentUser()
     user: any,
+
+    @Query("page")
+    page?: number,
+
+    @Query("limit")
+    limit?: number,
   ) {
     return this.expensesService.findAll(
       user.shopId,
+      page,
+      limit,
     );
+  }
+
+  // =====================================
+  // SUMMARY — must stay above ":id"
+  // =====================================
+  @Get("stats")
+  stats(
+    @CurrentUser()
+    user: any,
+  ) {
+    return this.expensesService.stats(user.shopId);
   }
 
   // =====================================

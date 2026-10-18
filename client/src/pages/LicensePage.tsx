@@ -27,7 +27,7 @@ export default function LicensePage() {
   const load = async () => {
     try {
       const res = await getLicenseStatus()
-      setStatus(res.data.data ?? res.data)
+      setStatus(res.data.data)
     } catch {
       toast.error("Could not reach the local server")
     } finally {

@@ -3,6 +3,7 @@ import { getBatches } from "@/api/expiry"
 import type { ReorderItem, StockMovement } from "@/api/inventory"
 import { getReorderList, getStockMovements } from "@/api/inventory"
 import { formatStripPcs } from "@/lib/format"
+import { PaginationBar } from "@/components/shared/PaginationBar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -56,7 +57,13 @@ function expiryState(expiryDate?: string | null) {
  */
 export default function StockPage() {
   const [tab, setTab] = useState("reorder")
-  const [search, setSearch] = useState("")
+  const [reorderSearch, setReorderSearch] = useState("")
+  const [batchesSearch, setBatchesSearch] = useState("")
+  const [batchesPage, setBatchesPage] = useState(1)
+  const [batchesTotalPages, setBatchesTotalPages] = useState(1)
+  const [ledgerSearch, setLedgerSearch] = useState("")
+  const [ledgerPage, setLedgerPage] = useState(1)
+  const [ledgerTotalPages, setLedgerTotalPages] = useState(1)
 
   const reorder = useQuery({
     queryKey: ["reorder"],
@@ -67,35 +74,40 @@ export default function StockPage() {
   })
 
   const batches = useQuery({
-    queryKey: ["all-batches"],
+    queryKey: ["all-batches", batchesSearch, batchesPage],
     queryFn: async () => {
-      const res = await getBatches()
-      return (res.data.data ?? res.data ?? []) as MedicineBatch[]
+      const res = await getBatches({
+        search: batchesSearch.trim() || undefined,
+        page: batchesPage,
+        limit: 10,
+      })
+      setBatchesTotalPages(res.data.meta?.totalPages ?? 1)
+      return (res.data.data ?? []) as MedicineBatch[]
     },
   })
 
   const movements = useQuery({
-    queryKey: ["stock-movements"],
+    queryKey: ["stock-movements", ledgerSearch, ledgerPage],
     queryFn: async () => {
-      const res = await getStockMovements({ limit: 200 })
-      const d = res.data.data ?? res.data
-      return (Array.isArray(d) ? d : []) as StockMovement[]
+      const res = await getStockMovements({
+        page: ledgerPage,
+        limit: 10,
+        search: ledgerSearch.trim() || undefined,
+      })
+      setLedgerTotalPages(res.data.meta?.totalPages ?? 1)
+      return (res.data.data ?? []) as StockMovement[]
     },
   })
 
-  const q = search.trim().toLowerCase()
+  const q = reorderSearch.trim().toLowerCase()
   const matches = (...parts: Array<string | null | undefined>) =>
     !q || parts.some((p) => p?.toLowerCase().includes(q))
 
   const reorderItems = (reorder.data?.items ?? []).filter((i) =>
     matches(i.name, i.genericName, i.supplierName),
   )
-  const batchRows = (batches.data ?? []).filter((b: any) =>
-    matches(b.batchNo, b.product?.name, b.product?.genericName, b.supplierName),
-  )
-  const movementRows = (movements.data ?? []).filter((m) =>
-    matches(m.product?.name, m.reason, m.note),
-  )
+  const batchRows = (batches.data ?? []) as MedicineBatch[]
+  const movementRows = (movements.data ?? []) as StockMovement[]
 
   return (
     <div className="flex flex-col gap-4 p-6">
@@ -142,8 +154,8 @@ export default function StockPage() {
                 <div className="flex items-center gap-2">
                   <SlidersHorizontal className="h-4 w-4 text-muted-foreground" />
                   <Input
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
+                    value={reorderSearch}
+                    onChange={(e) => setReorderSearch(e.target.value)}
                     placeholder="Search medicine or supplier…"
                     className="max-w-xs"
                   />
@@ -233,8 +245,11 @@ export default function StockPage() {
             <CardContent className="pt-6">
               <div className="mb-4 flex items-center gap-2">
                 <Input
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  value={batchesSearch}
+                  onChange={(e) => {
+                    setBatchesSearch(e.target.value)
+                    setBatchesPage(1)
+                  }}
                   placeholder="Search batch, medicine or supplier…"
                   className="max-w-xs"
                 />
@@ -248,6 +263,7 @@ export default function StockPage() {
                   and expiry dates.
                 </div>
               ) : (
+                <>
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -305,6 +321,12 @@ export default function StockPage() {
                     })}
                   </TableBody>
                 </Table>
+                <PaginationBar
+                  page={batchesPage}
+                  totalPages={batchesTotalPages}
+                  onChange={setBatchesPage}
+                />
+                </>
               )}
             </CardContent>
           </Card>
@@ -316,8 +338,11 @@ export default function StockPage() {
             <CardContent className="pt-6">
               <div className="mb-4">
                 <Input
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  value={ledgerSearch}
+                  onChange={(e) => {
+                    setLedgerSearch(e.target.value)
+                    setLedgerPage(1)
+                  }}
                   placeholder="Search medicine or reason…"
                   className="max-w-xs"
                 />
@@ -330,6 +355,7 @@ export default function StockPage() {
                   No stock movements recorded yet.
                 </div>
               ) : (
+                <>
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -395,6 +421,12 @@ export default function StockPage() {
                     })}
                   </TableBody>
                 </Table>
+                <PaginationBar
+                  page={ledgerPage}
+                  totalPages={ledgerTotalPages}
+                  onChange={setLedgerPage}
+                />
+                </>
               )}
             </CardContent>
           </Card>

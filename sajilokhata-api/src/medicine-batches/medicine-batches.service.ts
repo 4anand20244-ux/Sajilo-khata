@@ -5,6 +5,7 @@ import { Product } from '../products/entities';
 import { Shop } from '../shops/entities';
 import { CreateBatchDto } from './dto';
 import { MedicineBatch } from './entities';
+import { paginateQuery, resolvePage } from '../common/pagination';
 
 function todayISO(): string {
   return new Date().toISOString().split('T')[0];
@@ -39,7 +40,19 @@ export class MedicineBatchesService {
     return saved;
   }
 
-  async findAll(shopId: number, opts: { productId?: number; expiringWithinDays?: number; expired?: boolean } = {}) {
+  async findAll(
+    shopId: number,
+    opts: {
+      productId?: number;
+      expiringWithinDays?: number;
+      expired?: boolean;
+      search?: string;
+      page?: unknown;
+      limit?: unknown;
+    } = {},
+  ) {
+    const resolved = resolvePage(opts.page, opts.limit);
+
     const qb = this.batchRepo
       .createQueryBuilder('b')
       .leftJoinAndSelect('b.product', 'product')
@@ -56,16 +69,34 @@ export class MedicineBatchesService {
         limit: limit.toISOString().split('T')[0],
       });
     }
-    return qb.getMany();
+    if (opts.search) {
+      qb.andWhere(
+        `(
+          LOWER(COALESCE(b.batchNo, '')) LIKE LOWER(:q)
+          OR LOWER(COALESCE(product.name, '')) LIKE LOWER(:q)
+          OR LOWER(COALESCE(b.supplierName, '')) LIKE LOWER(:q)
+        )`,
+        { q: `%${opts.search}%` },
+      );
+    }
+
+    return paginateQuery(qb, resolved);
   }
 
   /** Batches expiring within `days` (default 90), still in stock. */
-  nearExpiry(shopId: number, days = 90) {
-    return this.findAll(shopId, { expiringWithinDays: days });
+  nearExpiry(
+    shopId: number,
+    days = 90,
+    opts: { search?: string; page?: unknown; limit?: unknown } = {},
+  ) {
+    return this.findAll(shopId, { ...opts, expiringWithinDays: days });
   }
 
-  expired(shopId: number) {
-    return this.findAll(shopId, { expired: true });
+  expired(
+    shopId: number,
+    opts: { search?: string; page?: unknown; limit?: unknown } = {},
+  ) {
+    return this.findAll(shopId, { ...opts, expired: true });
   }
 
   /** FEFO-ordered non-expired batches with stock for a product. */

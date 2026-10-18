@@ -1,5 +1,6 @@
 // api/expenses.ts
 import { api } from "@/services/api-client";
+import type { PageMeta } from "@/types/pagination";
 
 export type Expense = {
   id: number;
@@ -10,14 +11,26 @@ export type Expense = {
   date: string;
 };
 
-type ApiResponse<T> = {
-  data: T;
+/** Whole-shop totals for the metric cards (the list itself is paged). */
+export type ExpenseStats = {
+  count: number;
+  total: number;
+  largest: number;
 };
 
 export const expenseApi = {
-  getAll: async (): Promise<Expense[]> => {
-    const res = await api.get<ApiResponse<Expense[]>>("/expenses");
-    return res.data.data || [];
+  /** One server-side page of expenses, plus its paging meta. */
+  getAll: async (params?: { page?: number; limit?: number }) => {
+    const res = await api.get("/expenses", { params });
+    return {
+      data: (res.data.data ?? []) as Expense[],
+      meta: res.data.meta as PageMeta | undefined,
+    };
+  },
+
+  getStats: async (): Promise<ExpenseStats> => {
+    const res = await api.get("/expenses/stats");
+    return res.data.data as ExpenseStats;
   },
 
   create: async (payload: any) => {

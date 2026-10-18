@@ -32,15 +32,24 @@ export const getBatches = (params?: {
   productId?: number;
   days?: number;
   expired?: boolean;
-}) => api.get<MedicineBatch[]>("/medicine-batches", { params });
+  search?: string;
+  page?: number;
+  limit?: number;
+}) => api.get("/medicine-batches", { params });
 
-export const getNearExpiry = (days = 90) =>
-  api.get<MedicineBatch[]>("/medicine-batches/near-expiry", {
-    params: { days },
+export const getNearExpiry = (
+  days = 90,
+  params?: { search?: string; page?: number; limit?: number },
+) =>
+  api.get("/medicine-batches/near-expiry", {
+    params: { days, ...params },
   });
 
-export const getExpiredBatches = () =>
-  api.get<MedicineBatch[]>("/medicine-batches/expired");
+export const getExpiredBatches = (params?: {
+  search?: string;
+  page?: number;
+  limit?: number;
+}) => api.get("/medicine-batches/expired", { params });
 
 export const getBatchStats = (days = 90) =>
   api.get("/medicine-batches/stats", { params: { days } });
@@ -60,6 +69,6 @@ export const deleteBatch = (id: number) =>
   api.delete(`/medicine-batches/${id}`);
 
 export const getExpiryAnalytics = (days = 90) =>
-  api.get<ExpiryAnalytics>("/dashboard/expiry-analytics", {
+  api.get("/dashboard/expiry-analytics", {
     params: { days },
   });

@@ -45,8 +45,7 @@ export function SaleDetailSheet({
   open,
   onOpenChange,
 }: SaleDetailSheetProps) {
-  let { data: sale, isLoading, isError } = useSaleDetail(saleId)
-  sale = sale?.data
+  const { data: sale, isLoading, isError } = useSaleDetail(saleId)
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full overflow-y-auto sm:max-w-md">
