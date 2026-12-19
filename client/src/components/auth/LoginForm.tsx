@@ -6,6 +6,12 @@ import { useState } from "react"
 import toast from "react-hot-toast"
 import { Link, useNavigate } from "react-router-dom"
 
+// Public demo account (created by seed-demo.ts), shown so anyone can try the app.
+const DEMO_ACCOUNT = {
+  email: "demo@sajilokhata.com",
+  password: "demo1234",
+}
+
 export default function LoginForm() {
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
@@ -77,6 +83,25 @@ export default function LoginForm() {
     >
       <h1 className="text-2xl font-bold">Welcome back</h1>
       <p className="text-sm text-gray-500">Sign in to your shop dashboard</p>
+
+      {/* DEMO ACCOUNT */}
+      <div className="rounded-lg border border-dashed p-3 text-sm">
+        <p className="font-medium">Try the demo account</p>
+        <p className="mt-1 text-gray-500">
+          Email: <span className="text-foreground">{DEMO_ACCOUNT.email}</span>
+        </p>
+        <p className="text-gray-500">
+          Password:{" "}
+          <span className="text-foreground">{DEMO_ACCOUNT.password}</span>
+        </p>
+        <button
+          type="button"
+          onClick={() => setForm(DEMO_ACCOUNT)}
+          className="mt-2 cursor-pointer font-medium text-primary underline"
+        >
+          Use demo account
+        </button>
+      </div>
 
       {/* EMAIL */}
       <div>
