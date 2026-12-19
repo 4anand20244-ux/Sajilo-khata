@@ -1,15 +1,13 @@
-import { IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsIn, IsNumber, IsOptional, IsString } from 'class-validator';
+import type { Shop } from '../../shops/entities/shop.entity';
 
 export class ExtendShopDto {
-    @IsNumber()
-    shopId: number;
-
     @IsNumber()
     durationDays: number;
 
     @IsOptional()
-    @IsString()
-    plan?: string;
+    @IsIn(['trial', 'pro'])
+    plan?: Shop['plan'];
 }
 
 export class ToggleShopDto {

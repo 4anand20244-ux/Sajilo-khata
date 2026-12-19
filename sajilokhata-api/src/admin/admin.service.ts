@@ -151,7 +151,7 @@ export class AdminService {
         };
     }
 
-    async extendShop(shopId: number, durationDays: number, plan?: string) {
+    async extendShop(shopId: number, durationDays: number, plan?: Shop['plan']) {
         const shop = await this.shopRepo.findOne({ where: { id: shopId } });
         if (!shop) throw new Error('Shop not found');
 

@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { AdminService } from './admin.service';
 import { AdminLoginDto } from './dto/admin-login.dto';
+import { ExtendShopDto } from './dto/shop-action.dto';
 import { Public } from '../auth/decorators/public.decorator';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { SkipSubscription } from '../auth/decorators/skip-subscription.decorator';
@@ -45,7 +46,7 @@ export class AdminController {
     @Patch('shops/:id/extend')
     extendShop(
         @Param('id') id: string,
-        @Body() body: { durationDays: number; plan?: string },
+        @Body() body: ExtendShopDto,
     ) {
         return this.adminService.extendShop(Number(id), body.durationDays, body.plan);
     }
