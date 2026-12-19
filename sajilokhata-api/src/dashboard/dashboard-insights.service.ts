@@ -49,7 +49,7 @@ export class DashboardInsightsService {
       model: this.aiSdk.getModel(),
       system: `You are a business analyst for a small Nepali shop. Given the shop data below, write a 2-4 sentence daily insight. Be specific with numbers (use Rs for currency). Highlight: top-performing area, any low-stock warnings, expense patterns, and due amount risk. Reply in the same language the user typically uses (English or Nepali). Keep it concise and actionable.`,
       prompt: `Here is today's shop data:\n${dataSummary}`,
-      temperature: 0.3,
+      temperature: this.aiSdk.getTemperature(),
     });
 
     return { insight: result.text };

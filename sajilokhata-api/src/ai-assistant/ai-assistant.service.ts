@@ -49,7 +49,7 @@ export class AiAssistantService {
       })),
       tools: this.toolDefinitions(shopId, userId),
       stopWhen: stepCountIs(10),
-      temperature: 0.3,
+      temperature: this.aiSdkService.getTemperature(),
     });
 
     const parsed = this.parseChartFromText(result.text);
@@ -83,7 +83,7 @@ export class AiAssistantService {
       })),
       tools: this.toolDefinitions(shopId, userId),
       stopWhen: stepCountIs(10),
-      temperature: 0.3,
+      temperature: this.aiSdkService.getTemperature(),
     });
   }
 

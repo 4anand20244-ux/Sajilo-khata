@@ -51,9 +51,12 @@ export class AiAssistantController {
       );
 
       let fullText = "";
-      for await (const chunk of result.textStream) {
-        fullText += chunk;
-        res.write(`data: ${JSON.stringify({ type: "text", text: chunk })}\n\n`);
+      // fullStream (not textStream) so provider errors are not silently lost
+      for await (const part of result.fullStream) {
+        if (part.type === "error") throw part.error;
+        if (part.type !== "text-delta") continue;
+        fullText += part.text;
+        res.write(`data: ${JSON.stringify({ type: "text", text: part.text })}\n\n`);
       }
 
       const { conversationId, chart } =
